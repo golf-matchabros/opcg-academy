@@ -2,9 +2,13 @@
 // Board.animate()가 이벤트 순서대로 부른다. 보드 DOM은 이미 "행동 후" 상태라서,
 // 행동 전 위치(board.geo)로 복제 카드를 띄워 움직이고, 끝나면 지운다. 실제 카드의 transform은 건드리지 않는다.
 const COLOR = { red: '#ff4d4d', green: '#2fd27a', blue: '#3fa9ff', purple: '#b07bff', black: '#a7b0c0', yellow: '#ffd54a' };
+const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
+// 카드에 인쇄된 【 】 표기를 그대로 쓴다. 【턴 1회】·【두웅!!×N】은 "언제"가 아니라 조건이라 뺀다.
+export function timingTag(text) { for (const m of String(text || '').matchAll(/【([^】]+)】/g)) { const t = m[1].trim(); if (!/^(턴 1회|두웅)/.test(t)) return t; } return ''; }
+export const tagHtml = t => t ? '<span class="kw-tag ' + (/카운터/.test(t) ? 'k-counter' : /트리거/.test(t) ? 'k-trigger' : /블로커/.test(t) ? 'k-blocker' : 'k-timing') + '">' + escH(t) + '</span>' : '';
 const TIMING = {
-  onPlay: '등장 시', activateMain: '기동 메인', main: '메인', whenAttacking: '어택 시', onBlock: '블록 시', onOppAttack: '상대 어택 시',
-  onKO: 'KO 시', onKOByOppEffect: 'KO 시', counter: '카운터', trigger: '트리거', endOfYourTurn: '턴 종료 시', endOfOppTurn: '상대 턴 종료 시',
+  onPlay: '등장 시', activateMain: '기동 메인', main: '메인', whenAttacking: '어택 시', onBlock: '블록 시', onOppAttack: '상대의 어택 시',
+  onKO: 'KO 시', onKOByOppEffect: 'KO 시', counter: '카운터', trigger: '트리거', endOfYourTurn: '자신의 턴 종료 시', endOfOppTurn: '상대의 턴 종료 시',
 };
 const wait = ms => new Promise(r => setTimeout(r, ms));
 const ease = 'cubic-bezier(.2,.8,.2,1)';
@@ -183,7 +187,8 @@ export class BattleFx {
   versus(e) {
     const r = this.b.el.getBoundingClientRect();
     const v = document.createElement('div'); v.className = 'fx-versus ' + (e.win ? 'win' : 'lose');
-    v.innerHTML = `<span class="ap">${e.ap ?? ''}</span><b>VS</b><span class="tp">${e.tp ?? ''}</span><em>${e.win ? '공격 성공!' : '방어 성공!'}</em>`;
+    const leader = this.b.G?.players?.some(P => P.leader === e.target);
+    v.innerHTML = `<span class="ap">${e.ap ?? ''}</span><b>VS</b><span class="tp">${e.tp ?? ''}</span><em>${e.win ? (leader ? '리더 적중' : '격파') : '막아 냈다'}</em>`;
     Object.assign(v.style, { left: r.left + r.width / 2 + 'px', top: r.top + r.height / 2 + 'px' }); this.layer().append(v);
     v.animate([{ transform: 'translate(-50%,-50%) scale(.4)', opacity: 0 }, { transform: 'translate(-50%,-50%) scale(1.08)', opacity: 1, offset: .18 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 1, offset: .8 }, { transform: 'translate(-50%,-50%) scale(1)', opacity: 0 }], { duration: this.ms(1150), easing: 'ease-out', fill: 'forwards' })
       .finished.then(() => v.remove(), () => v.remove());
@@ -225,7 +230,8 @@ export class BattleFx {
   // ---------- 이벤트·트리거·카운터 이벤트: 카드 컷인 ----------
   async cutIn(uid, kind, from) {
     const c = this.card(uid); if (this.off || !c) return;
-    const label = { event: '이벤트 발동!', counter: '카운터 이벤트!', trigger: '트리거 발동!', stage: '스테이지 등장!' }[kind] || '효과 발동!';
+    const label = { event: '이벤트 사용', counter: '카운터 사용', trigger: '트리거 발동', stage: '스테이지 등장' }[kind] || '효과';
+    const tag = kind === 'trigger' ? '트리거' : kind === 'counter' ? '카운터' : timingTag(c.text) || '';
     const tint = this.tint(uid), L = this.layer(), vw = innerWidth, vh = innerHeight;
     const h = Math.min(vh * .5, 380, vw * .62 / .716), w = h * .716;
     const start = from || this.pileGeo(`hand${this.b.me}`) || { x: vw / 2, y: vh, w: w * .4, h: h * .4 };
@@ -246,7 +252,7 @@ export class BattleFx {
       { transform: `translate(${ex}px,${ey}px) scale(${es}) rotate(12deg)`, opacity: .2 },
     ], { duration: this.ms(1500), easing: 'cubic-bezier(.4,0,.3,1)', fill: 'forwards' });
     const rib = document.createElement('div'); rib.className = 'fx-ribbon ' + kind; rib.style.setProperty('--fx-tint', tint);
-    rib.innerHTML = `<b>${label}</b><span>${c.name.replace(/[<>&]/g, '')}</span>`;
+    rib.innerHTML = `<small>${tagHtml(tag)}${label}</small><b>${escH(c.name)}</b>`;
     Object.assign(rib.style, { left: vw / 2 + 'px', top: Math.min(vh - 40, vh / 2 + h / 2 + 8) + 'px' }); L.append(rib);
     rib.animate([{ transform: 'translate(-50%,0) scaleX(0)', opacity: 0 }, { transform: 'translate(-50%,0) scaleX(1)', opacity: 1, offset: .28 }, { transform: 'translate(-50%,0) scaleX(1)', opacity: 1, offset: .78 }, { transform: 'translate(-50%,0) scaleX(1)', opacity: 0 }], { duration: this.ms(1500), fill: 'forwards' });
     setTimeout(() => this.burst(vw / 2, vh / 2, tint, 'shield', 2), this.ms(360));
@@ -274,7 +280,7 @@ export class BattleFx {
   }
 
   // ---------- 카드 효과 발동: 그 카드가 빛나며 커진다 ----------
-  async ability(uid, timing) {
+  async ability(uid, timing, srcText) {
     const c = this.card(uid); if (this.off || !c || c.type === 'event') return;
     const g = this.geo(uid); if (!g) return;
     const tint = this.tint(uid), L = this.layer();
@@ -291,11 +297,17 @@ export class BattleFx {
       { transform: `translate(0,${up}px) rotate(0deg) scale(${lift})`, offset: .75 },
       { transform: `translate(0,0) rotate(${g.rot}deg) scale(1)` },
     ], { duration: this.ms(1000), easing: ease, fill: 'forwards' });
-    const label = TIMING[timing] ? `${TIMING[timing]} 효과!` : '효과 발동!';
-    setTimeout(() => this.stamp(g.x, g.y + up + (up < 0 ? -1 : 1) * g.h * lift * .55, label, 'skill', 820), this.ms(260));
+    const tag = timingTag(srcText) || TIMING[timing] || '';
+    setTimeout(() => this.plate(g.x, g.y + up + (up < 0 ? -1 : 1) * g.h * lift * .62, tag, c.name), this.ms(240));
     await anim.finished.catch(() => {}); el.remove(); this.show(real);
   }
 
+  plate(x, y, tag, name) {
+    const p = document.createElement('div'); p.className = 'fx-plate'; p.innerHTML = tagHtml(tag) + '<b>' + escH(name) + '</b>';
+    Object.assign(p.style, { left: x + 'px', top: y + 'px' }); this.layer().append(p);
+    p.animate([{ transform: 'translate(-50%,-50%) translateY(8px)', opacity: 0 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: .2 }, { transform: 'translate(-50%,-50%)', opacity: 1, offset: .85 }, { transform: 'translate(-50%,-50%) translateY(-6px)', opacity: 0 }], { duration: this.ms(900), easing: 'ease-out', fill: 'forwards' })
+      .finished.then(() => p.remove(), () => p.remove());
+  }
   // ---------- 캐릭터 등장: 착지 충격파 ----------
   async enter(uid) {
     const g = this.geo(uid); if (this.off || !g) return;
