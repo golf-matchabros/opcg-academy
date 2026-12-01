@@ -1,17 +1,22 @@
-import {patchSearchCards,playSearchedCard} from './search-card-fixes.js?v=202612012200';
-import {peerEvents} from './peer-view.js?v=202612012200';
-import {patchStaticKeywords} from './static-keyword-fixes.js?v=202612012200';
-import {patchBattleSwap, swapBattleBase, mayReplaceLawExit, lawExitTargets} from './law-exceptions.js?v=202612012200';
-import {correctLawCharacterEffects} from './law-characters.js?v=202612012200';
-import {patchActivation,turnAllows} from './activation-corrections.js?v=202612012200';
+import {patchSearchCards,playSearchedCard} from './search-card-fixes.js?v=202612012300';
+import {peerEvents} from './peer-view.js?v=202612012300';
+import {patchStaticKeywords} from './static-keyword-fixes.js?v=202612012300';
+import {patchBattleSwap, swapBattleBase, mayReplaceLawExit, lawExitTargets} from './law-exceptions.js?v=202612012300';
+import {correctLawCharacterEffects} from './law-characters.js?v=202612012300';
+import {patchActivation,turnAllows} from './activation-corrections.js?v=202612012300';
 // 원피스 카드게임 엔진 (브라우저/Node 공용, 의존성 없음)
 // G(상태)는 JSON 직렬화 가능. 카드/효과 DB는 G 밖에서 db 로 전달.
 // apply(G, db, playerIndex, action) -> G 를 직접 변경. G.events 에 연출용 이벤트 누적.
 
-import * as oracle from './oracle-fixes.js?v=202612012200';
+import * as oracle from './oracle-fixes.js?v=202612012300';
 
-import { normalizeLawLeader, canPayLawBottom, resolveLawLeader } from './law-leaders.js?v=202612012200';
+import { normalizeLawLeader, canPayLawBottom, resolveLawLeader } from './law-leaders.js?v=202612012300';
+import EXT from './ext/index.js?v=202612012300';
 export const MAX_CHARS = 5;
+// 확장 효과(engine/ext/*.js)가 쓰는 엔진 도구 모음. 확장 파일은 core.js를 import하지 않고 이 도구만 쓴다.
+function extHelpers() {
+  return { opp, def, effectsOf, zoneOf, drawN, lose, fieldUids, power, basePower, costOf, hasKw, isNegated, addMod, matchFilter, targetCandidates, pushFront, fireEvt, moveCard, koCard, onCharEnter, shuffle, ev, log, nm, abilitySteps, canPay, evalCond, aiPickTargets, MAX_CHARS };
+}
 
 // ---------- 유틸 ----------
 function rand(G) {
@@ -308,6 +313,8 @@ export function matchFilter(G, db, uid, f = {}, ctx = {}) {
   const c = def(G, db, uid); const i = G.cards[uid];
   const onField = ['chars', 'stage', 'leader'].includes(zoneOf(G, uid));
   const cost = onField || zoneOf(G, uid) === 'hand' ? costOf(G, db, uid) : (c.cost || 0);
+  if (f.vanilla === true && String(c.text || '').trim()) return false; // “원래 효과가 없는” 카드
+  if (f.vanilla === false && !String(c.text || '').trim()) return false;
   if (f.costMax != null && cost > f.costMax) return false;
   if (f.costMin != null && cost < f.costMin) return false;
   if (f.cost != null && cost !== f.cost) return false;
@@ -342,6 +349,12 @@ export function matchFilter(G, db, uid, f = {}, ctx = {}) {
   if (f.hasCounter && !(c.counter > 0)) return false;
   return true;
 }
+// 플레이어 제한(“이번 턴 동안 자신은 …할 수 없다”). 확장 효과의 G.playBan도 같은 뜻으로 본다.
+function restricted(G, db, p, kind, uid) {
+  const list = (G.restrictions || []).filter(r => r.p === p && r.restrict === kind && (r.duration !== 'turn' || r.turn === G.turn));
+  if (kind === 'playFromHand' && G.playBan && G.playBan.p === p && G.playBan.turn === G.turn) list.push({ filter: G.playBan.filter || { type: 'character' } });
+  return list.some(r => !uid || !r.filter || matchFilter(G, db, uid, r.filter, { p }));
+}
 export function targetCandidates(G, db, t, ctx, staticMode = false) {
   if (t.thisCard) return ctx.src ? [ctx.src] : [];
   const sides = t.side === 'opp' ? [opp(ctx.p)] : t.side === 'self' ? [ctx.p] : [ctx.p, opp(ctx.p)];
@@ -353,6 +366,7 @@ export function targetCandidates(G, db, t, ctx, staticMode = false) {
     if (z === 'leader' || z === 'leaderOrCharacter' || z === 'leaderOrStage') list.push(P.leader);
     if (z === 'character' || z === 'leaderOrCharacter') list.push(...P.chars);
     if ((z === 'stage' || z === 'leaderOrStage') && P.stage) list.push(P.stage);
+    if (z === 'card') { list.push(P.leader, ...P.chars); if (P.stage) list.push(P.stage); }
     if (z === 'hand') list.push(...P.hand);
     if (z === 'trash') list.push(...P.trash);
     if (z === 'deck') list.push(...P.deck);
@@ -405,6 +419,7 @@ export function evalCond(G, db, c, ctx) {
     lifeLessThanOpp: () => P.life.length < O.life.length,
     leaderPowerAtLeast: v => power(G, db, P.leader) >= v,
   };
+  for (const [k, fn] of Object.entries(EXT.conds)) if (!checks[k]) checks[k] = v => fn(G, db, v, ctx, extHelpers());
   let result = true, known = false, unknown = false;
   for (const k of Object.keys(c)) {
     if (k === 'raw') continue;
@@ -462,14 +477,15 @@ function startAbility(G, db, item) {
   if (ab.steps?.[0]?.do === 'lawBattleSwap' && (!G.battle || G.battle.p === ctx.p || G.cards[ctx.src]?.zone !== 'chars' || isNegated(G, ctx.src))) return;
   const key = abilityKey(ctx.src, ab);
   if (ab.oncePerTurn && G.used[key] === G.turn) return;
-  if (ab.donReq && (G.cards[ctx.src]?.don || 0) < ab.donReq && ab.timing !== 'activateMain') return;
+  const donNow = ['onKO', 'onKOByOppEffect'].includes(ab.timing) && G.cards[ctx.src]?.zone === 'trash' ? (G.cards[ctx.src]?.lastDon || 0) : (G.cards[ctx.src]?.don || 0);
+  if (ab.donReq && donNow < ab.donReq && ab.timing !== 'activateMain') return;
   // 조건
   if (ab.condition) {
     const v = evalCond(G, db, ab.condition, ctx);
     if (v === false) { log(G, `${nm(G, db, ctx.src)} 효과 조건 불충족`, ctx.p); return; }
     if (v === 'unknown' && G.sandbox !== true) return unsupportedStep(G, ctx, '엔진이 확인하지 못한 발동 조건: ' + (ab.condition.raw || ab.src));
     if (v === 'unknown' && !item.condOk) {
-      if (G.ai[ctx.p]) { /* AI는 만족으로 간주 */ }
+      if (G.ai[ctx.p]) { log(G, `${nm(G, db, ctx.src)} 효과: 판정할 수 없는 조건이라 건너뜀`, ctx.p); return; }
       else { item.condOk = true; pushFront(G, [item]); G.pending = { type: 'yesno', p: ctx.p, text: `조건 확인: "${ab.condition.raw || '조건'}" 을(를) 만족하나요?`, key: 'cond', src: ctx.src }; return 'wait'; }
     }
     if (item.condAnswer === false) return;
@@ -488,7 +504,7 @@ function startAbility(G, db, item) {
   pushFront(G, abilitySteps(G, db, ab, ctx));
 }
 // Unknown future cost operations must not fall through to an unpaid reward.
-const COST_OPS = new Set(['discard', 'power', 'rest', 'toDeckBottom', 'toTrash', 'bounce', 'returnDon', 'lifeFace', 'trashToDeck', 'trashFromDeckTop', 'lifeToHand', 'restDon', 'trashLife', 'attachDon', 'handToDeck', 'ko', 'revealFromHand']);
+const COST_OPS = new Set(['discard', 'power', 'rest', 'toDeckBottom', 'toTrash', 'bounce', 'returnDon', 'lifeFace', 'trashToDeck', 'trashFromDeckTop', 'lifeToHand', 'restDon', 'trashLife', 'attachDon', 'handToDeck', 'ko', 'revealFromHand', ...Object.keys(EXT.costs)]);
 function abilitySteps(G, db, ab, ctx) {
   // Acknowledging an unsupported cost cannot pay it or unlock its reward.
   const unsupported = ab.cost?.find(a => !COST_OPS.has(a.do) || (a.condition && evalCond(G, db, a.condition, ctx) !== true));
@@ -504,6 +520,7 @@ export function canPay(G, db, cost, ctx) {
     if (a.do === 'rest' && a.target?.thisCard && G.cards[ctx.src].rested) return false;
     if (a.do === 'trashLife' && P.life.length < (a.n || 1)) return false;
     if (a.do === 'lifeToHand' && P.life.length < (a.n || 1)) return false;
+    if (EXT.costs[a.do] && !EXT.costs[a.do](G, db, a, ctx, extHelpers())) return false;
   }
   return true;
 }
@@ -584,6 +601,10 @@ export function aiPickTargets(G, db, a, cands, n, ctx, chooser) {
   if (!list.length) list = cands;
   list.sort((x, y) => score(y) - score(x));
   if (a.do === 'discard') list.sort((x, y) => score(x) - score(y));
+  // 내 효과가 아니라 상대 효과로 내 카드를 골라야 하면(예: “상대는 자신의 캐릭터 1장을…”) 가장 덜 중요한 카드를 고른다.
+  if (ctx && chooser !== ctx.p && !good) list.sort((x, y) => score(x) - score(y));
+  // 배틀 중 파워를 올리는 효과(카운터 등)는 지금 싸우는 내 카드에 먼저 준다.
+  if (a.do === 'power' && a.amount > 0 && G.battle) { const mineInBattle = [G.battle.target, G.battle.attacker].find(u => u && list.includes(u) && mine(u)); if (mineInBattle) list = [mineInBattle, ...list.filter(u => u !== mineInBattle)]; }
   return list.slice(0, n);
 }
 
@@ -786,7 +807,8 @@ function execAction(G, db, item) {
       ev(G, { t: 'don', p: a.side === 'opp' ? opp(ctx.p) : ctx.p, add: k, state: a.state || 'active' }); return;
     }
     case 'restDon': { const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p; const tp = G.players[pi]; const k = Math.min(a.n || 1, tp.donActive); tp.donActive -= k; tp.donRested += k; ev(G, { t: 'don', p: pi, rest: k }); return; }
-    case 'setDonActive': { const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p; const tp = G.players[pi]; const k = Math.min(a.n || 1, tp.donRested); tp.donRested -= k; tp.donActive += k; ev(G, { t: 'don', p: pi, activate: k }); return; }
+    case 'playerRestriction': { (G.restrictions = G.restrictions || []).push({ p: a.side === 'opp' ? opp(ctx.p) : ctx.p, restrict: a.restrict, filter: a.filter, duration: a.duration || 'turn', turn: G.turn }); log(G, '제한: ' + (a.text || a.restrict), ctx.p); return; }
+    case 'setDonActive': { if (restricted(G, db, a.side === 'opp' ? opp(ctx.p) : ctx.p, 'setDonActiveByCharEffect') && def(G, db, ctx.src)?.type === 'character') { ctx.prevDone = false; return; } const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p; const tp = G.players[pi]; const k = Math.min(a.n || 1, tp.donRested); tp.donRested -= k; tp.donActive += k; ev(G, { t: 'don', p: pi, activate: k }); return; }
     case 'returnDon': return returnDonFromField(G, db, item);
     case 'attachDon': {
       const s = tgt(); if (s === 'wait') return 'wait';
@@ -854,6 +876,7 @@ function execAction(G, db, item) {
     }
     case 'lifeToHand': {
       const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p; const tp = G.players[pi];
+      if (pi === ctx.p && restricted(G, db, ctx.p, 'lifeToHandByOwnEffect')) { log(G, '제한 때문에 라이프를 패에 더할 수 없어요', ctx.p); ctx.prevDone = false; return; }
       if (!tp.life.length) ctx.prevDone = false;
       for (let i = 0; i < (a.n || 1) && tp.life.length; i++) { const l = a.from === 'bottom' ? tp.life[0] : tp.life[tp.life.length - 1]; moveCard(G, db, l.uid, 'hand'); ev(G, { t: 'life', p: pi, delta: -1 }); }
       return;
@@ -887,7 +910,7 @@ function execAction(G, db, item) {
       const from = a.from || 'hand';
       const pool = from === 'trash' ? P.trash : from === 'deckTop' ? P.deck.slice(0, a.look || 1) : P.hand;
       const f = { ...(a.filter || {}) }; if (!f.typeAny && !f.type) f.type = 'character';
-      const cands = pool.filter(u => matchFilter(G, db, u, f, ctx));
+      const cands = pool.filter(u => matchFilter(G, db, u, f, ctx) && !restricted(G, db, ctx.p, 'playFromHand', u));
       if (!cands.length) return;
       if (!item.sel) {
         const n = a.n || 1;
@@ -912,6 +935,8 @@ function execAction(G, db, item) {
     }
     case 'manual':
     default: {
+      const ext = EXT.steps[a.do];
+      if (ext) return ext(G, db, item, { ...extHelpers(), P, ctx, a, tgt, each, exitTargets, moveTargets, pickFrom });
       return unsupportedStep(G, ctx, a.text || a.src || ctx.abText || JSON.stringify(a));
     }
   }
@@ -947,10 +972,11 @@ export function koCard(G, db, uid, why, byP = null, ctx = null, kyrosResolved = 
   const onKO = isNegated(G, uid) ? [] : e.abilities.filter(ab => ab.timing === 'onKO');
   const koByOpp = why === 'effect' && byP != null && byP !== owner;
   const extra = koByOpp && !isNegated(G, uid) ? e.abilities.filter(ab => ab.timing === 'onKOByOppEffect') : [];
+  G.cards[uid].lastDon = G.cards[uid].don || 0; // 【두웅!!×N】【KO 시】는 KO 직전의 두웅!! 수로 판정
   moveCard(G, db, uid, 'trash');
   ev(G, { t: 'ko', uid, owner });
   for (const ab of extra) pushFront(G, [{ sys: 'abilityStart', ab, ctx: { p: owner, src: uid, abText: ab.src, no: G.cards[uid].no } }]);
-  fireEvt(G, db, 'onCharKO', (ev2, u, o) => sideOk(ev2, o, owner));
+  fireEvt(G, db, 'onCharKO', (ev2, u, o) => sideOk(ev2, o, owner) && (!ev2.filter || matchFilter(G, db, uid, ev2.filter, { p: o })));
   if (why === 'battle' && G.battle) fireEvt(G, db, 'onBattleKO', (ev2, u) => u === G.battle.attacker);
   log(G, `${nm(G, db, uid)} KO`, owner);
   for (let i = onKO.length - 1; i >= 0; i--) pushFront(G, [{ sys: 'abilityStart', ab: onKO[i], ctx: { p: owner, src: uid, abText: onKO[i].src, no: G.cards[uid].no } }]);
@@ -1028,7 +1054,7 @@ export function canAttack(G, db, uid) {
 export function attackTargets(G, db, uid) {
   const c = G.cards[uid]; const O = G.players[opp(c.owner)];
   const onlyChars = c.playedTurn === G.turn && zoneOf(G, uid) === 'chars' && !hasKw(G, db, uid, 'rush') && hasKw(G, db, uid, 'rushCharacter');
-  const list = onlyChars ? [] : [O.leader];
+  const list = onlyChars || restricted(G, db, c.owner, 'attackLeader') ? [] : [O.leader];
   for (const u of O.chars) if (G.cards[u].rested || hasKw(G, db, uid, 'canAttackActive')) list.push(u);
   return oracle.kidAttackTargets(G, db, uid, list, isNegated);
 }
@@ -1093,6 +1119,7 @@ function useCounter(G, db, d, u, target) {
     const k = costOf(G, db, u); P.donActive -= k; P.donRested += k;
     moveCard(G, db, u, 'trash');
     ev(G, { t: 'event', uid: u, p: d });
+  (G.eventLog = G.eventLog || []).push({ p: d, turn: G.turn, no: G.cards[u].no, baseCost: def(G, db, u).cost || 0 });
     fireEvt(G, db, 'onEventCardUsed', (e, x, o) => sideOk(e, o, d));
     for (const ab of effectsOf(db, c.no).abilities.filter(a => a.timing === 'counter').reverse()) fireAbility(G, db, u, ab, d);
   }
@@ -1157,6 +1184,7 @@ export function legalMain(G, db, p) {
     const c = def(G, db, u);
     if (costOf(G, db, u) > P.donActive) continue;
     if (c.type === 'event' && !hasTiming(db, c.no, 'main')) continue;
+    if (c.type !== 'event' && restricted(G, db, p, 'playFromHand', u)) continue;
     out.play.push(u);
   }
   for (const u of fieldUids(G, p)) {
@@ -1216,6 +1244,7 @@ export function apply(G, db, p, action) {
       } else if (c.type === 'event') {
         moveCard(G, db, action.uid, 'trash');
         ev(G, { t: 'event', uid: action.uid, p });
+  (G.eventLog = G.eventLog || []).push({ p, turn: G.turn, no: G.cards[action.uid].no, baseCost: def(G, db, action.uid).cost || 0 });
         log(G, `이벤트 ${nm(G, db, action.uid)} 사용`, p);
         fireEvt(G, db, 'onEventCardUsed', (e, x, o) => sideOk(e, o, p));
         for (const ab of effectsOf(db, c.no).abilities.filter(a => a.timing === 'main').reverse()) fireAbility(G, db, action.uid, ab, p);

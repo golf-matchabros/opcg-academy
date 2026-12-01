@@ -1,0 +1,14 @@
+import fs from 'node:fs';
+import * as E from '../engine/core.js';
+const root = new URL('..', import.meta.url);
+const cards = JSON.parse(fs.readFileSync(new URL('data/cards.json', root)));
+const effects = JSON.parse(fs.readFileSync(new URL('data/effects.json', root)));
+const db = { cards: new Map(cards.map(c => [c.no, c])), effects, list: cards };
+const no = process.argv[2] || 'ST01-011';
+const G = E.createScenario({ players: [{ leader: 'ST01-001', chars: [{ no: 'ST01-013' }], hand: [no, 'ST01-004'], deck: Array(20).fill('ST01-004'), life: 4, donActive: 6, donDeck: 4 }, { leader: 'ST02-001', chars: [{ no: 'ST02-004', rested: true }], hand: ['ST02-004'], deck: Array(20).fill('ST02-004'), life: 4, donActive: 2, donDeck: 6 }], active: 0, turn: 3, ai: [false, false], sandbox: false }, db);
+G.events = [];
+const uid = Object.values(G.cards).find(x => x.no === no && x.zone === 'hand').uid;
+console.log('phase', G.phase, 'pending', G.pending, 'uid', uid);
+E.apply(G, db, 0, { type: 'play', uid });
+console.log('pending', JSON.stringify(G.pending)?.slice(0, 300));
+console.log(G.events.map(e => JSON.stringify(e).slice(0, 160)).join('\n'));

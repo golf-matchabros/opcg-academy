@@ -1,6 +1,6 @@
 // Local practice opponent. No rollout of the real game, private decklist, RNG,
 // event history or opponent hand. All policy/engine queries use this allowlist.
-import * as E from './core.js?v=202612012200';
+import * as E from './core.js?v=202612012300';
 
 function observation(g, p) {
   const cards = Object.create(null), q = g.pending;
@@ -20,6 +20,8 @@ function observation(g, p) {
    // only prompt's public ability definition, never its saved selections/looked cards
   return { players, cards, turn:g.turn, first:g.first, active:g.active, phase:g.phase, sandbox:false,
     mods:g.mods, used:g.used, battle:g.battle, pending:q,
+    // 공개 정보인 제한·이벤트 기록은 그대로 넘겨 AI가 실제로 할 수 없는 수를 고르지 않게 한다.
+    restrictions:g.restrictions, playBan:g.playBan, eventLog:g.eventLog,
     queue:item ? [{ a:item.a, ab:item.ab, isCost:item.isCost }] : [] };
 }
 function fallback(q) {
