@@ -1,6 +1,6 @@
 // 레슨 0 · 클릭형 모션 설명: 누를 때마다 한 장면씩, 실제 카드가 움직이며 규칙을 보여 준다.
 // 각 장면은 "앞 장면 + 바뀐 점"으로 정의한 상태이고, 화면은 상태만 보고 그린다(이전으로 가기도 같은 방식).
-import { markPrimer } from './progress.js?v=202612012300';
+import { markPrimer } from './progress.js?v=202612020000';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const IMGV = 'official-sample-1';

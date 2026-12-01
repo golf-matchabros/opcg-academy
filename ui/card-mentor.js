@@ -1,8 +1,8 @@
 // Read-only advice. A legal card play, a legal timing, and an effect that will
 // change the board are three different things. Never run the action to preview it.
-import * as E from '../engine/core.js?v=202612012300';
-import { actionText, condText, explainAbility, explainKeyword, targetText } from '../engine/explain.js?v=202612012300';
-import { cardCaution } from './rule-cautions.js?v=202612012300';
+import * as E from '../engine/core.js?v=202612020000';
+import { actionText, condText, explainAbility, explainKeyword, targetText } from '../engine/explain.js?v=202612020000';
+import { cardCaution } from './rule-cautions.js?v=202612020000';
 
 const noMain = {play:[], attack:[], activate:[], attachDon:false};
 const field = (P,u) => u === P.leader || P.chars.includes(u) || u === P.stage;
