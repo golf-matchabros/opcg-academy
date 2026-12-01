@@ -1,4 +1,4 @@
-import { cardCaution } from './rule-cautions.js?v=202612020200';
+import { cardCaution } from './rule-cautions.js?v=202612020300';
 
 // Read-only analysis of printed card data. Parallel illustrations share a rules number.
 const intents = { balanced: '균형', attack: '공격', defend: '수비' };

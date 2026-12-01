@@ -4,12 +4,12 @@
 //  conds[name](G, db, value, ctx, h) : 조건 판정. true/false 반환.
 //  costs[name](G, db, a, ctx, h) : 비용으로 쓰일 때 지불 가능 여부(true/false). 등록하면 비용 단계로도 쓸 수 있다.
 // 이름은 묶음끼리 겹치지 않게 접두어를 붙인다(g1_, g2_ ...).
-import g1 from './g1.js?v=202612020200';
-import g2 from './g2.js?v=202612020200';
-import g3 from './g3.js?v=202612020200';
-import g4 from './g4.js?v=202612020200';
-import g5 from './g5.js?v=202612020200';
-import g6 from './g6.js?v=202612020200';
+import g1 from './g1.js?v=202612020300';
+import g2 from './g2.js?v=202612020300';
+import g3 from './g3.js?v=202612020300';
+import g4 from './g4.js?v=202612020300';
+import g5 from './g5.js?v=202612020300';
+import g6 from './g6.js?v=202612020300';
 const EXT = { steps: {}, conds: {}, costs: {} };
 for (const g of [g1, g2, g3, g4, g5, g6]) for (const k of ['steps', 'conds', 'costs']) Object.assign(EXT[k], g?.[k] || {});
 export default EXT;

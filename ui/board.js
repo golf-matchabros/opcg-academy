@@ -1,15 +1,15 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202612020200';
-import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612020200';
-import { easySentence, glossify } from './easy.js?v=202612020200';
-import { evalPlay, roleOf } from './coach.js?v=202612020200';
-import { EffectReader, collectEffects } from './effect-reader.js?v=202612020200';
-import { donArea, attachedDon } from './don.js?v=202612020200';
-import { mountTableKit } from './table-cosmetics.js?v=202612020200';
-import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612020200';
-import { cardMentor, mentorHtml } from './card-mentor.js?v=202612020200';
-import { buildCardSheet } from './card-sheet.js?v=202612020200';
-import { BattleFx } from './battle-fx.js?v=202612020200';
+import * as E from '../engine/core.js?v=202612020300';
+import { explainAbility, actionText, explainCard, filterText } from '../engine/explain.js?v=202612020300';
+import { easySentence, glossify } from './easy.js?v=202612020300';
+import { evalPlay, roleOf } from './coach.js?v=202612020300';
+import { EffectReader, collectEffects } from './effect-reader.js?v=202612020300';
+import { donArea, attachedDon } from './don.js?v=202612020300';
+import { mountTableKit } from './table-cosmetics.js?v=202612020300';
+import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612020300';
+import { cardMentor, mentorHtml } from './card-mentor.js?v=202612020300';
+import { buildCardSheet } from './card-sheet.js?v=202612020300';
+import { BattleFx, timingTag, tagHtml } from './battle-fx.js?v=202612020300';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
 const KW_TIP = { blocker: '블로커: 상대가 어택하면 이 캐릭터를 눕혀서 대신 막을 수 있어요', rush: '속공: 나온 턴에 바로 어택할 수 있어요', rushCharacter: '속공(캐릭터): 나온 턴에 상대 캐릭터만 어택할 수 있어요', doubleAttack: '더블 어택: 리더를 맞히면 라이프 2장', banish: '배니시: 맞은 라이프가 트래시로 (트리거 불가)', unblockable: '블록 불가: 블로커로 막을 수 없어요' };
@@ -56,7 +56,7 @@ export class Board {
     // 확대 보기: 카드에 마우스를 올리면 크게
     this.el.addEventListener('mousemove', e => {
       if (this.busy || this.menu || this.inspectDialog?.open || localStorage.getItem('zoom') === '0') { this.hideZoom(); return; }
-      const n = e.target.closest('[data-uid]'); const c = n && n.dataset.uid && this.cardOf(n.dataset.uid);
+      const n = e.target.closest('[data-uid]'); const c = n && n.dataset.uid && !n.closest('.pick-panel') && this.cardOf(n.dataset.uid);
       if (!c) { this.hideZoom(); return; }
       if (!this.zoomEl) { this.zoomEl = document.createElement('div'); this.zoomEl.className = 'zoom'; this.zoomEl.innerHTML = '<img>'; document.body.appendChild(this.zoomEl); }
       const im = this.zoomEl.querySelector('img');
@@ -441,8 +441,14 @@ export class Board {
       else if (pend.type === 'target' || pend.type === 'search') btns = `<span class="mut">${this.picks.length}/${pend.max}장 선택${pend.min ? ` (최소 ${pend.min})` : ' (고르지 않아도 돼요)'}</span><button class="pri" data-a="choose" ${this.picks.length < (pend.min || 0) ? 'disabled' : ''}>${this.picks.length || pend.min ? '선택 확인' : '고르지 않고 계속'}</button>`;
       else if (pend.type === 'option') btns = pend.options.map((o, k) => `<button class="pri" data-opt="${k}">${esc(pend.labels?.[k] ?? o.map(x => { try { return actionText(x); } catch { return x.do; } }).join(' → '))}</button>`).join('');
       else if (pend.type === 'manual') btns = `<strong>미지원 효과: 이 단계는 적용하지 않아요.</strong><button class="pri" data-a="mdone">안내 확인 후 계속</button>`;
-      box.innerHTML = `<div class="prompt"><strong class="bl-prompt">${['target','search','yesno','option','manual','trigger'].includes(pend.type) ? '효과 처리 · 내 선택' : '진행 · 내 선택'}</strong><div class="t">${t}</div>${btns}</div>`;
-      if (pend.type === 'search' || pend.type === 'target') this.showChoices(pend);
+      const src = ['target','search','yesno','option'].includes(pend.type) ? this.pendSource(pend) : null;
+      const head = src ? `<strong class="bl-prompt pk-eyebrow"><img alt="" src="${esc(imgSrc(src.c))}"><span><b>${esc(src.c.name)}</b>의 ${tagHtml(src.tag)} 효과</span></strong>`
+        : `<strong class="bl-prompt">${['target','search','yesno','option','manual','trigger'].includes(pend.type) ? '효과 처리 · 내 선택' : '진행 · 내 선택'}</strong>`;
+      const panel = (pend.type === 'search' || pend.type === 'target') && this.choiceIds(pend).length;
+      if (panel) btns = `<span class="mut">${this.pickHidden ? '필드를 보는 중이에요.' : '가운데 창에서 카드를 골라요.'}</span>${this.pickHidden ? '<button type="button" class="pri" data-pk="show">카드 고르기로 돌아가기</button>' : ''}`;
+      box.innerHTML = `<div class="prompt">${head}<div class="t">${panel ? esc(this.pickTitle(pend)) : t}</div>${btns}</div>`;
+      box.querySelector('[data-pk="show"]')?.addEventListener('click', e => { e.stopPropagation(); this.pickHidden = false; this.render(); });
+      if (panel) this.showChoices(pend, src);
     } else if (G.pending) {
       box.innerHTML = `<span class="mut">상대가 선택 중…</span>`;
     } else if (this.isMyMain()) {
@@ -456,19 +462,64 @@ export class Board {
     box.querySelectorAll('button[data-a]').forEach(b => b.onclick = (e) => { e.stopPropagation(); this.onCtrl(b.dataset.a); });
     box.querySelectorAll('button[data-opt]').forEach(b => b.onclick = (e) => { e.stopPropagation(); this.send({ type: 'option', index: +b.dataset.opt }); });
   }
-  showChoices(pend) {
-    // Field and hand candidates are already actionable. Surface any candidates in other zones here.
-    const search = pend.type === 'search';
-    const visible = new Set([...this.el.querySelectorAll('[data-uid]')].map(n => n.dataset.uid));
-    const ids = search ? pend.looked : pend.options.filter(u => !visible.has(u));
-    if (!ids?.length) return;
-    const wrap = document.createElement('div'); wrap.className = 'choice-row';
-    wrap.innerHTML = '<div>' + (search ? '효과로 확인한 카드' : '추가 선택 대상') + '</div><div class="choice-cards">' + ids.map((u,k) => {
-      const c = this.cardOf(u), name = c?.name || `비공개 카드 ${k + 1}`, ok = pend.options.includes(u), picked = this.picks.includes(u);
-      const order=pend.key==='orderBottom' && picked ? `<strong>${this.picks.indexOf(u)+1}번째</strong>` : '';
-      return `<button type="button" class="choice-card" data-uid="${esc(u)}" aria-pressed="${picked}" ${ok ? '' : 'disabled'}>${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : ''}<span>${esc(name)}</span>${order}${ok ? mark(picked ? 'selected' : 'target') : ''}</button>`;
-    }).join('') + '</div>';
-    this.el.querySelector('.ctrl').appendChild(wrap);
+  // 지금 효과를 처리하는 카드(나미의 【등장 시】 등)를 찾는다. 온라인 관전용 상태처럼 queue가 없으면 조용히 생략.
+  pendSource(pend) {
+    const q = this.G?.queue?.[0], ctx = q?.ctx || {};
+    const uid = pend.src || ctx.src;
+    const c = (uid && this.cardOf(uid)) || (ctx.no && this.db.cards.get?.(ctx.no));
+    if (!c) return null;
+    return { c, tag: timingTag(ctx.abText) || (c.type === 'event' ? '메인' : ''), step: q?.a || {}, orderNext: !!q?.orderBottom };
+  }
+  choiceIds(pend) {
+    if (pend.type === 'search') return pend.looked || [];
+    const visible = new Set([...this.el.querySelectorAll('.side [data-uid]')].map(n => n.dataset.uid));
+    return pend.options.filter(u => !visible.has(u));
+  }
+  pickTitle(pend) {
+    if (pend.key === 'orderBottom') return '덱 아래에 넣을 순서를 정해요';
+    if (pend.type !== 'search') return pend.text || '카드를 골라요';
+    const a = this.pendSource(pend)?.step || {};
+    return (a.dest === 'play' || a.playSearched ? '등장시킬' : a.dest === 'trash' ? '트래시에 놓을' : '패에 넣을') + ' 카드를 골라요';
+  }
+  showChoices(pend, src = this.pendSource(pend)) {
+    const ids = this.choiceIds(pend); if (!ids.length) return;
+    const order = pend.key === 'orderBottom', search = pend.type === 'search', a = src?.step || {}, n = ids.length, picks = this.picks;
+    let body, tip = '';
+    if (order) {
+      body = `남은 ${n}장은 덱 맨 아래로 돌아가요. 먼저 누른 카드가 위쪽에, 마지막에 누른 카드가 가장 아래에 놓여요.`;
+      tip = '덱이 거의 바닥나기 전에는 다시 만날 일이 드물어요. 순서가 상관없다면 「보이는 순서 그대로 넣기」를 눌러도 돼요.';
+    } else if (search) {
+      const f = a.filter ? filterText(a.filter) : '';
+      body = `덱 위 ${n}장을 확인했어요. ${f ? f + ' 카드 중에서 ' : ''}최대 ${pend.max}장을 고를 수 있어요${pend.min ? '.' : '. 안 골라도 괜찮아요.'}`;
+      const rest = a.rest === 'trash' ? '트래시로' : a.rest === 'top' ? '덱 위로' : '덱 맨 아래로';
+      tip = `고르지 않은 카드는 ${rest} 가요.${src?.orderNext && n - pend.max > 1 ? ' 넣는 순서는 다음 단계에서 정해요.' : ''}${pend.options.length < n ? ' 흐린 카드는 조건에 맞지 않아 고를 수 없어요.' : ''}`;
+    } else body = `${pend.text || '카드를 골라요'} · 최대 ${pend.max}장${pend.min ? `, 최소 ${pend.min}장` : ''}`;
+    const place = k => k === 1 ? '1번째 · 위쪽' : k === n ? `${k}번째 · 맨 아래` : `${k}번째`;
+    const cards = ids.map((u, k) => {
+      const c = this.cardOf(u), ok = pend.options.includes(u), at = picks.indexOf(u) + 1;
+      const badge = at ? `<em class="pk-badge">${order ? place(at) : '선택'}</em>` : '';
+      return `<button type="button" class="choice-card pk-card" data-uid="${esc(u)}" aria-pressed="${!!at}" ${ok ? '' : 'disabled'} aria-label="${esc(c?.name || '비공개 카드 ' + (k + 1))}${ok ? '' : ' (고를 수 없음)'}"><span class="pk-art">${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : '<span class="card back"></span>'}</span>${badge}${ok ? '' : '<i class="pk-no">조건에 안 맞음</i>'}<span class="pk-name">${esc(c?.name || '비공개 카드')}</span></button>`;
+    }).join('');
+    let foot;
+    if (order) foot = picks.length === 0 ? '<button type="button" data-pk="asis" class="pri">보이는 순서 그대로 넣기</button>'
+      : picks.length < n ? `<span class="pk-count">${picks.length}/${n}장 순서 정함</span><button type="button" data-pk="reset">처음부터 다시</button>`
+      : '<button type="button" data-pk="reset">다시 정하기</button><button type="button" data-a="choose" class="pri">이 순서로 넣기</button>';
+    else foot = `<span class="pk-count">${picks.length}/${pend.max}장 선택</span><button type="button" data-a="choose" class="pri" ${picks.length < (pend.min || 0) ? 'disabled' : ''}>${picks.length ? '이 카드로 결정' : pend.min ? '카드를 골라 주세요' : '고르지 않고 넘어가기'}</button>`;
+    const panel = document.createElement('section'); panel.className = 'pick-panel' + (order ? ' is-order' : ''); panel.hidden = !!this.pickHidden;
+    panel.setAttribute('aria-label', this.pickTitle(pend));
+    panel.innerHTML = `<header>${src ? `<img class="pk-src" alt="" src="${esc(imgSrc(src.c))}"><div><small><b>${esc(src.c.name)}</b>의 ${tagHtml(src.tag)} 효과</small>` : '<div>'}<h3>${esc(this.pickTitle(pend))}</h3></div><button type="button" class="pk-peek" data-pk="peek">필드 보기</button></header>
+      <p class="pk-body">${esc(body)}</p>${tip ? `<p class="pk-tip">${esc(tip)}</p>` : ''}
+      <div class="pk-cards" style="--pk-n:${n}">${cards}</div><footer>${foot}</footer>`;
+    panel.addEventListener('click', e => {
+      const b = e.target.closest('button[data-pk],button[data-a]'); if (!b) return;
+      e.stopPropagation();
+      const k = b.dataset.pk;
+      if (b.dataset.a) this.onCtrl(b.dataset.a);
+      else if (k === 'asis') { this.picks = [...ids]; this.onCtrl('choose'); }
+      else if (k === 'reset') { this.picks = []; this.render(); }
+      else if (k === 'peek') { this.pickHidden = true; this.render(); }
+    });
+    this.el.append(panel);
   }
 
   // ---------- 상태 갱신 + 연출 ----------
@@ -476,7 +527,7 @@ export class Board {
     if (this.destroyed) return;
     const revision = ++this.revision; this.hideZoom(); this.fx?.clear();
     this.captureRects();
-    this.pvEl.style.display = 'none'; this._hov = null; this.G = G; this.picks = []; this.sel = null; this.closeMenu();
+    this.pvEl.style.display = 'none'; this._hov = null; this.G = G; this.picks = []; this.sel = null; this.pickHidden = false; this.closeMenu();
     this.busy = true; this.render();
     try { await this.animate(events, revision); } catch (e) { console.warn(e); }
     if (this.destroyed || revision !== this.revision) return;
@@ -545,7 +596,7 @@ export class Board {
       // 카드 컷인·발동 연출은 효과 글보다 먼저 보여 준다.
       if (e.t === 'event') await this.fx.cutIn(e.uid, this.G.battle && this.G.battle.attacker && e.p !== this.G.cards?.[this.G.battle.attacker]?.owner ? 'counter' : 'event', this.geo[e.uid] || this.pileRectGeo(e.p));
       else if (e.t === 'trigger') await this.fx.cutIn(e.uid, 'trigger', this.pileRectGeo(e.p, 'life'));
-      else if (e.t === 'ability' && !['trigger', 'counter', 'main'].includes(e.timing)) await this.fx.ability(e.uid, e.timing);
+      else if (e.t === 'ability' && !['trigger', 'counter', 'main'].includes(e.timing)) await this.fx.ability(e.uid, e.timing, e.src);
       if (stopped()) return;
       const rec = records.get(e);
       if (rec) {

@@ -1,0 +1,70 @@
+/* 효과로 카드를 고르는 창 + 카드 인쇄 표기 배지. */
+
+/* 카드에 인쇄된 【 】 표기와 같은 색: 시점은 파랑, 카운터는 빨강, 트리거는 노랑, 블로커는 주황 */
+.kw-tag{display:inline-flex;align-items:center;margin:0 2px;padding:1px 7px 2px;border-radius:4px;font-size:.82em;font-weight:800;line-height:1.35;letter-spacing:-.01em;vertical-align:.08em;white-space:nowrap;color:#fff;background:#2563c9}
+.kw-tag.k-counter{background:#c93434}
+.kw-tag.k-trigger{background:#f0c419;color:#2a2100}
+.kw-tag.k-blocker{background:#e07a1c}
+
+/* 아래 안내 바: 어느 카드의 어떤 효과인지 */
+.board .ctrl .pk-eyebrow{display:inline-flex;align-items:center;gap:7px;font-weight:600;margin-right:8px;padding-right:10px;border-right:1px solid #8aa0b04d}
+.board .ctrl .pk-eyebrow img{width:22px;height:31px;object-fit:cover;border-radius:3px;box-shadow:0 1px 3px #0005;flex:none}
+.board .ctrl .pk-eyebrow b{font-weight:800}
+
+/* 고르기 창 */
+.board:has(> .pick-panel){position:relative}
+.board > .pick-panel{position:absolute;z-index:60;left:50%;top:50%;translate:-50% -50%;width:min(780px,calc(100% - 24px));max-height:calc(100% - 24px);overflow:auto;
+  display:flex;flex-direction:column;gap:8px;padding:16px 18px 14px;border-radius:16px;color:#14283a;
+  background:linear-gradient(180deg,#fffdf6,#f4efe2);border:1px solid #d8ccb0;box-shadow:0 24px 60px #000a,0 0 0 1px #ffffff80 inset;
+  animation:pk-in .22s ease-out}
+.board > .pick-panel[hidden]{display:none}
+@keyframes pk-in{from{opacity:0;translate:-50% -46%}to{opacity:1;translate:-50% -50%}}
+.pick-panel header{display:flex;align-items:center;gap:12px}
+.pick-panel header > div{flex:1;min-width:0}
+.pick-panel .pk-src{width:38px;height:53px;object-fit:cover;border-radius:4px;box-shadow:0 2px 6px #0004;flex:none}
+.pick-panel header small{display:block;font-size:12.5px;color:#5a6876;font-weight:600}
+.pick-panel header small b{color:#14283a;font-weight:800}
+.pick-panel h3{margin:2px 0 0;font-size:19px;font-weight:800;letter-spacing:-.02em;color:#10233b}
+.pick-panel .pk-peek{flex:none;min-height:32px;padding:4px 12px;border-radius:999px;border:1px solid #c9bfa6;background:#fff;color:#3b4b5a;font:inherit;font-size:12.5px;font-weight:700;cursor:pointer}
+.pick-panel .pk-peek:hover{background:#f6f1e4}
+.pick-panel .pk-body{margin:0;font-size:14.5px;line-height:1.55;color:#22364a}
+.pick-panel .pk-tip{margin:-2px 0 0;font-size:12.5px;line-height:1.5;color:#6a6250;padding-left:10px;border-left:3px solid #e2c873}
+
+.pick-panel .pk-cards{display:flex;justify-content:center;gap:14px;padding:14px 6px 8px;overflow:visible;flex-wrap:wrap}
+.pick-panel .pk-card{position:relative;width:clamp(92px,13vw,132px);padding:0;border:0;background:none;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:5px;
+  transition:transform .16s ease,filter .16s ease;transform-origin:50% 85%;font:inherit;color:inherit}
+.pick-panel .pk-art{display:block;width:100%;aspect-ratio:.716;border-radius:6px;overflow:hidden;box-shadow:0 4px 10px #0003;outline:3px solid transparent;outline-offset:2px;transition:outline-color .12s,box-shadow .16s}
+.pick-panel .pk-art img{display:block;width:100%;height:100%;object-fit:cover}
+.pick-panel .pk-art .card.back{display:block;width:100%;height:100%}
+.pick-panel .pk-name{max-width:100%;font-size:12.5px;font-weight:700;color:#2c3e50;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+/* 올려 보면 조금 커진다: 손으로 집어 드는 느낌 */
+@media (hover:hover){
+  .pick-panel .pk-card:not(:disabled):hover,.pick-panel .pk-card:not(:disabled):focus-visible{transform:translateY(-6px) scale(1.55);z-index:3}
+  .pick-panel .pk-card:not(:disabled):hover .pk-art{box-shadow:0 14px 30px #0006}
+  .pick-panel .pk-card:not(:disabled):hover .pk-name{opacity:0}
+  .pick-panel .pk-card:disabled:hover{transform:scale(1.25);z-index:3;filter:grayscale(.2) brightness(.95)}
+}
+.pick-panel .pk-card[aria-pressed="true"] .pk-art{outline-color:#f0a51a;box-shadow:0 0 0 1px #fff,0 6px 16px #f0a51a88}
+.pick-panel .pk-card:disabled{cursor:default;filter:grayscale(.75) brightness(.82)}
+.pick-panel .pk-badge{position:absolute;top:-10px;left:50%;translate:-50% 0;z-index:2;padding:2px 9px;border-radius:999px;background:#f0a51a;color:#2a1a00;font-style:normal;font-size:11.5px;font-weight:800;white-space:nowrap;box-shadow:0 2px 6px #0003}
+.pick-panel .pk-no{position:absolute;top:38%;left:50%;translate:-50% -50%;padding:3px 8px;border-radius:6px;background:#1d2a36d9;color:#fff;font-style:normal;font-size:11px;font-weight:700;white-space:nowrap}
+.pick-panel footer{display:flex;justify-content:flex-end;align-items:center;gap:8px;flex-wrap:wrap;padding-top:6px;border-top:1px dashed #d8ccb0}
+.pick-panel footer .pk-count{margin-right:auto;font-size:13px;font-weight:700;color:#5a6876}
+.pick-panel footer button{min-height:36px;padding:6px 16px;border-radius:10px;border:1px solid #c9bfa6;background:#fff;color:#22364a;font:inherit;font-size:14px;font-weight:800;cursor:pointer}
+.pick-panel footer button.pri{background:#ffd54a;border-color:#e2b52a;color:#10233b}
+.pick-panel footer button:disabled{opacity:.5;cursor:default}
+
+@media (max-width:640px){
+  .board > .pick-panel{top:auto;bottom:8px;translate:-50% 0;width:calc(100% - 12px);max-height:72%;padding:12px 12px 10px;border-radius:14px;animation:none}
+  .pick-panel h3{font-size:16.5px}
+  .pick-panel .pk-body{font-size:13.5px}
+  .pick-panel .pk-cards{display:grid;grid-template-columns:repeat(var(--pk-n),minmax(84px,1fr));justify-content:start;overflow-x:auto;gap:10px;padding:12px 4px 6px}
+  .pick-panel .pk-card{width:auto;max-width:120px}
+}
+
+/* 효과 발동 이름표 (battle-fx) */
+.fx-plate{position:absolute;z-index:8;display:flex;align-items:center;gap:6px;padding:5px 12px 6px;border-radius:999px;white-space:nowrap;
+  background:#0f1b2bf0;border:1px solid #ffffff38;box-shadow:0 8px 22px #0008;color:#fff;font-size:clamp(13px,1.15vw,16px)}
+.fx-plate b{font-weight:800;letter-spacing:-.01em}
+.fx-ribbon small{display:flex;align-items:center;gap:6px;font-size:clamp(12px,1.1vw,15px);font-weight:700;color:#dfe8f2}
+.fx-ribbon b{color:#fff!important;text-shadow:0 0 14px var(--fx-tint)!important;font-style:normal!important}
