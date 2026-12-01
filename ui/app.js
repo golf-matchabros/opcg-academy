@@ -1,4 +1,4 @@
-import {wireKitPicker} from './kit-picker.js?v=202612011514';
+import {wireKitPicker} from './kit-picker.js?v=202612011523';
 import {openPracticePicker} from './practice-picker.js?v=202612011514';
 import {mountDirectory} from './room-directory.js?v=202612011514';
 import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612011514';

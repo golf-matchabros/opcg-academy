@@ -25,7 +25,7 @@ main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.openi
   top: var(--crew-top);
   width: var(--crew-w);
   aspect-ratio: 926 / 630;
-  background: url('art/crew-scene-reference.jpg') center bottom / 100% auto no-repeat;
+  background: url('art/crew-scene-reference.jpg?v=202612011523') center bottom / 100% auto no-repeat;
   mask: url('art/crew-scene-surf-mask.svg') center / 100% 100% no-repeat;
   pointer-events: none;
 }

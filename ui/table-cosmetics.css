@@ -1,10 +1,10 @@
 /* The renderer supplies only allowlisted ids: all materials are local static assets. */
-.side[data-mat="hancock"] { --kit-print:url('art/kit/mat-hancock.webp'); --kit-field:#49243c; --kit-thread:#dc9b9d; }
-.side[data-mat="sanji"]   { --kit-print:url('art/kit/mat-sanji.webp'); --kit-field:#20394b; --kit-thread:#dbc486; }
-.side[data-mat="nami"]    { --kit-print:url('art/kit/mat-nami.webp'); --kit-field:#164042; --kit-thread:#e8b175; }
-:is(.side,.flyer)[data-sleeve="luffy"] { --kit-back:url('art/kit/sleeve-luffy.webp'); }
-:is(.side,.flyer)[data-sleeve="manga"] { --kit-back:url('art/kit/sleeve-manga.webp'); }
-:is(.side,.flyer)[data-sleeve="crew"]  { --kit-back:url('art/kit/sleeve-crew.webp'); }
+.side[data-mat="hancock"] { --kit-print:url('art/kit/mat-hancock.webp?v=202612011523'); --kit-field:#49243c; --kit-thread:#dc9b9d; }
+.side[data-mat="sanji"]   { --kit-print:url('art/kit/mat-sanji.webp?v=202612011523'); --kit-field:#20394b; --kit-thread:#dbc486; }
+.side[data-mat="nami"]    { --kit-print:url('art/kit/mat-nami.webp?v=202612011523'); --kit-field:#164042; --kit-thread:#e8b175; }
+:is(.side,.flyer)[data-sleeve="luffy"] { --kit-back:url('art/kit/sleeve-luffy.webp?v=202612011523'); }
+:is(.side,.flyer)[data-sleeve="manga"] { --kit-back:url('art/kit/sleeve-manga.webp?v=202612011523'); }
+:is(.side,.flyer)[data-sleeve="crew"]  { --kit-back:url('art/kit/sleeve-crew.webp?v=202612011523'); }
 :is(.side,.flyer)[data-sleeve="classic"] { --kit-back:url('art/twin-sounding.svg'); }
 
 .play-wrap .board[data-kit-source] { background:#1b2227; border:2px solid #101519; border-radius:13px; box-shadow:inset 0 0 0 1px #566068,0 3px 0 #101519; }
