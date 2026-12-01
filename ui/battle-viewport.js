@@ -45,7 +45,7 @@ function refresh() {
   const bottom=(window.visualViewport?.height??innerHeight)-Math.ceil(parseFloat(getComputedStyle(live.closest('main')).paddingBottom)||0)-1;
   // Maximize real card dimensions instead of scaling text, controls or the whole UI.
   // Check both height and horizontal clearance for each physical (possibly rested) piece.
-  let lo=24, hi=document.body.classList.contains('sz-s')?76:document.body.classList.contains('sz-l')?168:110;
+  let lo=24, hi=document.body.classList.contains('sz-s')?76:document.body.classList.contains('sz-l')?230:150;
   const set=w=>board.style.setProperty('--bv-card',w+'px');
   const fits=()=>live.getBoundingClientRect().bottom+window.scrollY<=bottom && lanes.every(n=>n.scrollWidth<=n.clientWidth+1);
   while(lo<hi){const m=Math.ceil((lo+hi)/2);set(m);if(fits())lo=m;else hi=m-1;}
