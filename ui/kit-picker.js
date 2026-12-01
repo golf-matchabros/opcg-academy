@@ -4,7 +4,7 @@ const sets={sleeve:{luffy:'몽키 D. 루피',manga:'흑백 만화',crew:'밀짚�
 export function normalizeKit(value={}){return Object.fromEntries(Object.entries(sets).map(([kind,list])=>[kind,Object.hasOwn(list,value?.[kind])?value[kind]:Object.keys(list)[0]]));}
 function read(){try{return normalizeKit(JSON.parse(localStorage.getItem(KEY)));}catch{return normalizeKit();}}
 const element=(tag,cls,text)=>{const x=document.createElement(tag);if(cls)x.className=cls;if(text)x.textContent=text;return x};
-const photo=(kind,id)=>`ui/art/kit/${kind}-${id}.webp?v=202612011523`;
+const photo=(kind,id)=>`ui/art/kit/${kind}-${id}.webp?v=202612011800`;
 function img(kind,id){const x=element('img');x.src=photo(kind,id);x.alt='';return x;}
 function art(kind,id){const x=element('span','kit-swatch kit-'+kind);if(id==='classic'){x.classList.add('kit-classic');x.textContent='CARD BACK';}else if(id==='random'){x.classList.add('kit-triptych');for(const v of ['hancock','sanji','nami'])x.append(img('mat',v));}else x.append(img(kind,id));return x;}
 export function openKitPicker(trigger){if(document.querySelector('dialog.kit-picker'))return;const draft=read();let sample='hancock';const d=element('dialog','kit-picker');d.setAttribute('aria-labelledby','kit-name');const head=element('header','kit-head'),titles=element('div'),title=element('h2','', '내 테이블 꾸미기');title.id='kit-name';titles.append(element('small','','TABLE COLLECTION'),title);const close=element('button','kit-close','닫기');close.type='button';close.onclick=()=>d.close();head.append(titles,close);

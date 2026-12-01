@@ -1,23 +1,26 @@
-import {wireKitPicker} from './kit-picker.js?v=202612011523';
-import {openPracticePicker} from './practice-picker.js?v=202612011514';
-import {mountDirectory} from './room-directory.js?v=202612011514';
-import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612011514';
-import {readTableKit, resolvePublicKit} from './table-cosmetics.js?v=202612011514';
-import {peerEvents} from '../engine/peer-view.js?v=202612011514';
+import {wireKitPicker} from './kit-picker.js?v=202612011800';
+import {openPracticePicker} from './practice-picker.js?v=202612011800';
+import {mountDirectory} from './room-directory.js?v=202612011800';
+import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612011800';
+import {readTableKit, resolvePublicKit} from './table-cosmetics.js?v=202612011800';
+import {peerEvents} from '../engine/peer-view.js?v=202612011800';
 // 앱: 라우터 + 카드 사전 + 덱 + 연습 대전 + 효과 시연 + 튜토리얼 + 온라인 대전
-import * as E from '../engine/core.js?v=202612011514';
-import { practiceStep } from '../engine/practice-ai.js?v=202612011514';
-import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612011514';
-import { drawOpening } from './opening.js?v=202612011514';
-import { explainCard } from '../engine/explain.js?v=202612011514';
-import { validateDeck } from '../engine/rules.js?v=202612011514';
-import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612011514';
-import { wireOnlyEnd } from './only-end.js?v=202612011514';
-import { startSparring } from './sparring.js?v=202612011514';
-import { orderLesson } from './order-lesson.js?v=202612011514';
-import { lessonVoice } from './lesson-voice.js?v=202612011514';
-import { cardCaution } from './rule-cautions.js?v=202612011514';
-import { easySentence, glossify, tipsFor } from './easy.js?v=202612011514';
+import * as E from '../engine/core.js?v=202612011800';
+import { practiceStep } from '../engine/practice-ai.js?v=202612011800';
+import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612011800';
+import { drawOpening } from './opening.js?v=202612011800';
+import { explainCard } from '../engine/explain.js?v=202612011800';
+import { validateDeck } from '../engine/rules.js?v=202612011800';
+import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612011800';
+import { wireOnlyEnd } from './only-end.js?v=202612011800';
+import { startSparring } from './sparring.js?v=202612011800';
+import { orderLesson } from './order-lesson.js?v=202612011800';
+import { lessonVoice } from './lesson-voice.js?v=202612011800';
+import { cardCaution } from './rule-cautions.js?v=202612011800';
+import { easySentence, glossify, tipsFor } from './easy.js?v=202612011800';
+import { mountPrimer } from './primer.js?v=202612011800';
+import { mountHotseat } from './hotseat.js?v=202612011800';
+import { journeySteps, recordGame, readProgress } from './progress.js?v=202612011800';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -33,7 +36,7 @@ let current = null; // 현재 화면 정리 함수
 async function boot() {
   wireKitPicker();
   const [cards, effects, decks, glossary, reg, lessons] = await Promise.all([
-    getJSON('data/cards.json?v=202612011514', []), getJSON('data/effects.json?v=202612011514', {}), getJSON('data/decks.json?v=202612011514', []), getJSON('data/glossary.json?v=202612011514', {}), getJSON('data/regulation.json?v=202612011514', {}), getJSON('data/lessons.json?v=202612011514', []),
+    getJSON('data/cards.json?v=202612011800', []), getJSON('data/effects.json?v=202612011800', {}), getJSON('data/decks.json?v=202612011800', []), getJSON('data/glossary.json?v=202612011800', {}), getJSON('data/regulation.json?v=202612011800', {}), getJSON('data/lessons.json?v=202612011800', []),
   ]);
   const ord = c => { const m = c.no.match(/^([A-Z]+)(\d+)-(\d+)/); if (!m) return [9, 0, 0]; const t = { OP: 0, EB: 1, ST: 2, PRB: 3, P: 4 }[m[1]] ?? 5; return [t, -(+m[2]), +m[3]]; };
   cards.sort((a, b) => { const x = ord(a), y = ord(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.no.localeCompare(b.no); });
@@ -49,7 +52,7 @@ async function boot() {
   route();
 }
 
-function setNav(key) { document.body.dataset.section=key; document.querySelectorAll('.top nav a').forEach(a=>{const navKey=({decks:'workshop',learn:'home',play:'home',sparring:'home',online:'home'})[key]||key;const here=a.dataset.k===navKey;a.classList.toggle('on',here);if(here)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}); }
+function setNav(key) { document.body.dataset.section=key; document.querySelectorAll('.top nav a').forEach(a=>{const navKey=({decks:'workshop',lesson:'learn',primer:'learn',play:'home',sparring:'learn',online:'home',hotseat:'home'})[key]||key;const here=a.dataset.k===navKey;a.classList.toggle('on',here);if(here)a.setAttribute('aria-current','page');else a.removeAttribute('aria-current');}); }
 function route() {
   if (current && current.cleanup) current.cleanup(); current = null;
   document.querySelectorAll('.coach,.menu,.modal-bg,.flyer,.float,svg.arrow').forEach(n => n.remove());
@@ -58,7 +61,7 @@ function route() {
   const arg = decodeURIComponent(rest.join('/'));
   const main = $('main');main.onclick=null;
   window.scrollTo(0, 0);
-  ({ sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
+  ({ sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: main=>{setNav('primer');current=mountPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
 }
 
 // ---------------- 홈 ----------------
@@ -66,9 +69,19 @@ let selectedRoom=null;
 function pageHome(main){
   setNav('home');let done={};try{done=JSON.parse(localStorage.getItem('lessonsDone')||'{}')||{};}catch{}const next=db.lessons.find(l=>!done[l.id]);
   current=mountDirectory(main,{lessonLink:next?'#/lesson/'+encodeURIComponent(next.id):'#/learn',lessonText:next?(db.lessons.some(l=>done[l.id])?'레슨 이어 하기':'첫 레슨 시작'):'전체 레슨 복습',onRoom:r=>{selectedRoom=r;}});
+  // 배우기 로드맵의 다음 단계를 로비 맨 위에 보여 준다.
+  const J=journeySteps(db), lobby=main.querySelector('.port-lobby');
+  if(lobby){const s=J.next;const bar=document.createElement('section');bar.className='journey-bar';
+    bar.innerHTML=s?`<div class="jb-copy"><small>${s.no===1?'처음이야?':'다음 단계 '+s.no+'/6'}</small><b>${esc(s.title)}</b><span>${esc(s.sub)}</span></div><div class="jb-steps" aria-hidden="true">${J.steps.map(x=>`<i class="${x.done?'done':x.current?'now':''}"></i>`).join('')}</div><a class="jb-go" href="${s.href}">${esc(s.cta)} →</a><a class="jb-all" href="#/learn">전체 로드맵</a>`:`<div class="jb-copy"><small>로드맵 완주</small><b>이제 사람과 겨루자</b><span>친구 초대나 같은 기기 2인 대결로 실력을 확인해 봐.</span></div><a class="jb-go" href="#/hotseat">대결하기 →</a><a class="jb-all" href="#/learn">전체 로드맵</a>`;
+    lobby.prepend(bar);}
+}
+function pagePractice(main,arg){
+  const preset={coach:['coach','basic'],basic:['plain','basic'],tactical:['plain','tactical']}[arg]||['coach','basic'];
+  localStorage.setItem('practice-level',preset[1]);
+  pagePlay(main,'',preset[0],true);
 }
 function matchOptions(){return {casualDecks:[...db.decks.filter(d=>deckLegal(d)&&!validateDeck(db,db.reg,d))].sort((a,b)=>(b.id==='starter-st21')-(a.id==='starter-st21')),personalDecks:listPlayablePersonalDecks(db),activeDeckId:getActivePersonalDeckId(db),openOpening:(mount,msg,send)=>drawOpening(mount,{...msg.view,leaders:leaderLabels(msg.leaders)},msg.you,send),createBoard:(mount,msg,send)=>new Board(mount,db,{me:msg.you,kits:msg.kits,mode:'online',coach:false,assist:false,onCardInfo:no=>showCard(no,{rawOnly:true}),send})};}
-function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612011514').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
+function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612011800').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
 
 // ---------------- 카드 사전 ----------------
 const cardState = { q: '', color: '', type: '', cost: '', set: '', page: 0, auto: '', base: '1' };
@@ -329,7 +342,7 @@ function deckOptions(sel) {
 }
 export function getDeck(v) { if (!v) return null; if(v.startsWith('personal:'))return getPlayablePersonalDeck(db,v); if (v.startsWith('auto:')) return db.cards.get(v.slice(5))?.type==='leader'?autoDeck(v.slice(5), 7):null; return db.decks.find(d => d.id === v); }
 function defaultDeckId(i = 0) { const active=i===0&&getActivePersonalDeckId(db);if(active)return active;const starter=db.decks.find(d=>d.id===(i===0?'starter-st21':'starter-st02')&&deckLegal(d));if(starter)return starter.id;const ds = db.decks.filter(d => deckLegal(d)); return ds.length ? ds[i % ds.length].id : 'auto:' + (db.bases.filter(c => c.type === 'leader')[i]?.no); }
-function pagePlay(main, arg, previousMode = 'coach') {
+function pagePlay(main, arg, previousMode = 'coach', fromRoadmap = false) {
   setNav('play');
   const firstDeck=getDeck(arg)?arg:defaultDeckId(0), rivalId=defaultDeckId(1);
   main.innerHTML=`<section class="practice-gate harbor"><header class="gate-head"><small>PRACTICE</small><h1>AI 연습 대전</h1></header>
@@ -351,6 +364,7 @@ function pagePlay(main, arg, previousMode = 'coach') {
     const pick=()=>openPracticePicker(main,{side:p,selected:selected[p],entries,onPick:id=>{selected[p]=id;portrait(p);slot.querySelector('.pp-change').focus();}});slot.querySelector('.pp-change').onclick=pick;slot.querySelector('.captain-art').onclick=pick;slot.querySelector('.pp-change').title=d.name;
   }
   level.onchange=()=>localStorage.setItem('practice-level',level.value);[0,1].forEach(portrait);
+  if(fromRoadmap){const tip=document.createElement('p');tip.className='entry-roadmap';tip.innerHTML=previousMode==='coach'?'로드맵 3단계 · <b>코치와 입문 AI</b>. 추천 수와 이유를 보며 끝까지 해 봐.':level.value==='tactical'?'로드맵 5단계 · <b>실전 AI</b>를 이겨 봐. 막히면 💡 힌트.':'로드맵 4단계 · <b>혼자 입문 AI</b>를 이겨 봐. 막히면 💡 힌트 버튼을 눌러.';main.querySelector('.gate-head').append(tip);}
 
   let match, board;
   const start = guided => {
@@ -369,7 +383,10 @@ function pagePlay(main, arg, previousMode = 'coach') {
       $('#order-note').textContent = (setup.winner===0 ? '내가 이겼어. ' : 'AI가 이겼어. ') + (first===0 ? '내가 선공, AI가 후공이야.' : 'AI가 선공, 내가 후공이야.');
       E.finishPracticeOpening(G,db,first,setup.winner);
       $('#order-note').textContent += tactical ? ' · 실전 AI' : ' · 입문 AI';
-      board = new Board(root,db,{me:0,mode:'practice',autoEndWhenEmpty:true,tableTutor:guided,coach:guided,assist:guided,opponentStep:tactical?practiceStep:E.aiStep,onCardInfo:no=>showCard(no,{rawOnly:!guided}),onRestart:again});
+      const J=journeySteps(db);
+      board = new Board(root,db,{me:0,mode:'practice',autoEndWhenEmpty:true,tableTutor:guided,coach:guided,assist:guided,opponentStep:tactical?practiceStep:E.aiStep,onCardInfo:no=>showCard(no,{rawOnly:!guided}),onRestart:again,
+        onGameOver:(g,me,x)=>recordGame({kind:'ai',coach:guided,level:tactical?'tactical':'basic',win:g.winner===me,hints:x?.hints||0}),
+        nextStep:{href:'#/learn',label:J.next?'로드맵 다음 단계':'배우기 로드맵'}});
       match = new LocalMatch(board,db,G,{}); wireOnlyEnd(board,match,db); match.start();
     };
     const draw = () => {
@@ -422,26 +439,36 @@ function pageRules(main) {
 }
 
 // ---------------- 튜토리얼 ----------------
-function pageLearn(main) {
+function pageLearn(main, arg) {
   setNav('learn');
   const done = JSON.parse(localStorage.getItem('lessonsDone') || '{}');
-  const upcoming=db.lessons.find(l=>!done[l.id])||db.lessons[0];
-  main.innerHTML = `<header class="learn-banner"><img src="${imgBig(db.cards.get('ST01-001'))}" alt=""><div><small>ODDLYS · 카드 교실</small><h1>튜토리얼</h1><p>코치와 한 수씩 연습해 봐.</p>${upcoming?`<a href="#/lesson/${encodeURIComponent(upcoming.id)}">${done[upcoming.id]?'복습':'이번 레슨'}: ${esc(upcoming.title)} →</a>`:''}</div></header>
-    <div class="tiles lessons">${db.lessons.map((l, k) => `<a class="tile" href="#/lesson/${encodeURIComponent(l.id)}"><div class="no">레슨 ${k + 1} ${done[l.id] ? '· 완료' : ''}</div><h3>${esc(l.title)}</h3><div class="mut">${esc(l.summary || '')}</div></a>`).join('') || '<p class="mut">레슨 준비 중</p>'}</div>`;
-  main.querySelector('.learn-banner').after(orderLesson());main.querySelector('.learn-banner').insertAdjacentHTML('afterend','<a class="spar-entry" href="#/sparring"><b>1:1 집중 훈련</b><span>비용·공격·카운터를 코치와 직접 연습하기 →</span></a>');
+  const J = journeySteps(db), P = readProgress();
+  const lessonTiles = `<a class="tile lesson-zero" href="#/primer"><div class="no">레슨 0 ${P.primer ? '· 완료' : ''}</div><h3>규칙 기초 5분</h3><div class="mut">게임 목표, 카드 종류, 두웅!!, 턴 순서, 어택과 방어를 그림과 퀴즈로</div></a>` + db.lessons.map((l, k) => `<a class="tile" href="#/lesson/${encodeURIComponent(l.id)}"><div class="no">레슨 ${k + 1} ${done[l.id] ? '· 완료' : ''}</div><h3>${esc(l.title)}</h3><div class="mut">${esc(l.summary || '')}</div></a>`).join('');
+  main.innerHTML = `<section class="roadmap"><header class="rm-head"><small>ODDLYS · 카드 교실</small><h1>처음부터 고수까지, 6단계 로드맵</h1><p>순서대로 따라가면 돼. 이미 아는 단계는 건너뛰어도 괜찮아.</p>
+      <div class="rm-stats"><span>레슨 <b>${J.lessonCount}/${db.lessons.length}</b></span><span>코치와 대전 <b>${J.stats.coachGames}</b>판</span><span>입문 AI <b>${J.stats.basicWins}</b>승</span><span>실전 AI <b>${J.stats.tacticalWins}</b>승</span><span>사람과 <b>${J.stats.peopleGames}</b>판</span></div></header>
+    <ol class="rm-steps">${J.steps.map(s => `<li class="rm-step ${s.done ? 'done' : ''} ${s.current ? 'now' : ''}"><div class="rm-no">${s.done ? '✓' : s.no}</div><div class="rm-body"><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p>${s.progress != null ? `<div class="rm-bar"><i style="width:${Math.round(s.progress * 100)}%"></i></div>` : ''}<small>${esc(s.time)}</small>${s.id === 'people' ? '<div class="rm-sub"><a href="#/hotseat">같은 기기 2인</a><a href="#/room">친구 초대 코드</a><a href="#/online">빠른 매칭·랭크</a></div>' : ''}${s.id === 'solo' || s.id === 'tactical' ? '<div class="rm-sub"><a href="#/sparring">비용·공격·방어 집중 훈련</a><a href="#/presets">추천 덱 살펴보기</a></div>' : ''}</div><a class="rm-go" href="${s.href}">${esc(s.cta)} →</a></li>`).join('')}</ol>
+    <h2 class="rm-sec" id="lessons">모든 레슨</h2><div class="tiles lessons">${lessonTiles}</div>
+    <h2 class="rm-sec">더 연습하기</h2><div class="rm-more"></div>
+    <p class="rm-ref"><a href="#/rules">규칙·용어 요약</a> · <a href="#/cards">카드 사전</a> · <a href="#/presets">추천 덱</a> · <a href="https://onepiece-cardgame.kr/image/rule_manual.pdf" target="_blank" rel="noopener">공식 룰 매뉴얼</a></p></section>`;
+  const more = main.querySelector('.rm-more');
+  more.insertAdjacentHTML('beforeend', '<a class="spar-entry" href="#/sparring"><b>1:1 집중 훈련</b><span>비용·공격·카운터를 코치와 직접 연습하기 →</span></a>');
+  more.append(orderLesson());
+  if (arg === 'lessons') main.querySelector('#lessons')?.scrollIntoView();
 }
 function pageLesson(main, id) {
   setNav('learn');
   const L = db.lessons.find(x => x.id === id); if (!L) { main.innerHTML = '레슨 없음'; return; }
   const k = db.lessons.indexOf(L);
-  main.innerHTML = `<a href="#/learn" class="mut">← 레슨 목록</a><h1>레슨 ${k + 1}. ${esc(L.title)}</h1><div id="bd"></div>`;
+  const primerDone = readProgress().primer;
+  main.innerHTML = `<div class="lesson-top"><a href="#/learn" class="mut">← 배우기</a><h1>레슨 ${k + 1}. ${esc(L.title)}</h1><span class="lesson-of">${k + 1} / ${db.lessons.length}</span></div>${k === 0 && !primerDone ? '<aside class="lesson-primer-tip"><b>규칙을 하나도 모른다면?</b> 보드에 들어가기 전에 <a href="#/primer">레슨 0 · 규칙 기초 5분</a>을 먼저 보면 훨씬 쉬워.</aside>' : ''}<div id="bd"></div>`;
   let si = -1, board, match, coach, G, advancing = false, closed = false, advanceTimer;
   const say = (step) => {
     coach && coach.remove();
     coach = document.createElement('div'); coach.className = 'mat-speaker'; coach.setAttribute('aria-label','판 위의 코치');
     const last = si === L.steps.length - 1;
     const waiting = step.wait && step.wait !== 'next';
-    coach.innerHTML = `<div class="speech-paper"><small>연습 코치 · ${si + 1}/${L.steps.length}</small><p aria-live="polite" aria-atomic="true">${esc(lessonVoice(L.id,si,step))}</p><details><summary>자세히 보기</summary><div>${esc(step.say).replace(/\n/g, '<br>')}</div></details></div><div class="bt"><button class="ghost rs">이 장면 다시 시작</button>${waiting ? '<span class="mut" style="font-size:12px">직접 해보세요</span>' : ''}${step.wait === 'next' || !step.wait ? `<button class="pri nx">${last ? '레슨 완료' : '다음'}</button>` : ''}</div>`;
+    const openDetail = (localStorage.getItem('lesson-detail') ?? (matchMedia('(min-width:900px)').matches ? '1' : '0')) !== '0';
+    coach.innerHTML = `<div class="speech-paper"><small>연습 코치 · ${si + 1}/${L.steps.length}</small><p class="speech-lead" aria-live="polite" aria-atomic="true">${esc(lessonVoice(L.id,si,step))}</p><details class="speech-detail" ${openDetail ? 'open' : ''}><summary>규칙 설명 ${openDetail ? '접기' : '펼치기'}</summary><div>${esc(step.say).replace(/\n/g, '<br>')}</div></details></div><div class="bt"><button class="ghost rs">이 장면 다시 시작</button>${waiting ? '<span class="mut" style="font-size:12px">직접 해보세요</span>' : ''}${step.wait === 'next' || !step.wait ? `<button class="pri nx">${last ? '레슨 완료' : '다음'}</button>` : ''}</div>`;
     const leader=G?.cards[G.players[0].leader]?.no;
     if(leader){const portrait=document.createElement('img');portrait.className='speech-portrait';portrait.src=imgBig(db.cards.get(leader));portrait.alt='';coach.prepend(portrait);}
     const q=step.check;
@@ -455,6 +482,7 @@ function pageLesson(main, id) {
     }
     const dock=main.querySelector('.speech-dock'); if(dock) dock.replaceChildren(coach); else main.querySelector('#bd').prepend(coach);
     const nx = coach.querySelector('.nx'); if (nx) nx.onclick = () => next();
+    const det = coach.querySelector('.speech-detail'); det.ontoggle = () => { localStorage.setItem('lesson-detail', det.open ? '1' : '0'); det.querySelector('summary').textContent = '규칙 설명 ' + (det.open ? '접기' : '펼치기'); };
     coach.querySelector('.rs').onclick = () => { let k2 = si; while (k2 > 0 && !(L.steps[k2].scenario || L.steps[k2].game)) k2--; si = k2 - 1; advancing = false; next(); };
   };
   const applyHL = () => {
@@ -482,7 +510,7 @@ function pageLesson(main, id) {
   };
   const next = async () => {
     if(closed) return; clearTimeout(advanceTimer); si++;
-    if (si >= L.steps.length) { const d = JSON.parse(localStorage.getItem('lessonsDone') || '{}'); d[L.id] = 1; localStorage.setItem('lessonsDone', JSON.stringify(d)); coach && coach.remove(); const nl = db.lessons[k + 1]; main.insertAdjacentHTML('beforeend', `<div class="tile" style="margin-top:12px"><h3>레슨 완료!</h3>${nl ? `<a href="#/lesson/${encodeURIComponent(nl.id)}"><button class="pri">다음 레슨: ${esc(nl.title)}</button></a> · <a href="#/play">배운 내용으로 AI와 연습</a>` : '<a href="#/play"><button class="pri">연습 대전 하러 가기</button></a>'}</div>`); return; }
+    if (si >= L.steps.length) { const d = JSON.parse(localStorage.getItem('lessonsDone') || '{}'); d[L.id] = 1; localStorage.setItem('lessonsDone', JSON.stringify(d)); coach && coach.remove(); const nl = db.lessons[k + 1]; main.insertAdjacentHTML('beforeend', `<div class="tile" style="margin-top:12px"><h3>레슨 완료!</h3>${nl ? `<a href="#/lesson/${encodeURIComponent(nl.id)}"><button class="pri">다음 레슨: ${esc(nl.title)}</button></a> · <a href="#/practice/coach">배운 내용으로 코치와 AI 대전</a>` : '<a href="#/practice/coach"><button class="pri">로드맵 3단계: 코치와 AI 대전</button></a> · <a href="#/learn">로드맵 보기</a>'}</div>`); return; }
     const st = L.steps[si];
     if (st.scenario || st.game) {
       match && match.stop(); board && board.destroy();
@@ -519,10 +547,10 @@ const PEER_PREFIX = 'oddlys-opcg-rps1-';
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
 function loadPeer() {
   if (window.Peer) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ui/peerjs.min.js?v=202612011514'; s.onload = res; s.onerror = () => rej(new Error('PeerJS 로드 실패')); document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ui/peerjs.min.js?v=202612011800'; s.onload = res; s.onerror = () => rej(new Error('PeerJS 로드 실패')); document.head.appendChild(s); });
 }
 function pageWorkshop(main,arg){setNav('decks');current=mountDeckWorkshop(main,db,{cloneId:arg,showCard,onPlay:id=>{location.hash='#/play/'+encodeURIComponent(id);}});}
-function rankedView(root,start){let closed=false,view;root.textContent='대전 서버 화면 준비 중…';current={cleanup(){closed=true;view?.destroy();}};import('./ranked.js?v=202612011514').then(mod=>{if(!closed)view=start(mod);}).catch(()=>{if(!closed)root.textContent='실전 화면을 불러오지 못했어. 새로고침해 줘.';});}
+function rankedView(root,start){let closed=false,view;root.textContent='대전 서버 화면 준비 중…';current={cleanup(){closed=true;view?.destroy();}};import('./ranked.js?v=202612011800').then(mod=>{if(!closed)view=start(mod);}).catch(()=>{if(!closed)root.textContent='실전 화면을 불러오지 못했어. 새로고침해 줘.';});}
 function pageRanking(main){setNav('ranking');main.innerHTML='<div id="rank-view"></div>';const root=main.firstElementChild;rankedView(root,mod=>mod.renderLeaderboard(root));}
 function pageArena(main){
   setNav('online');main.innerHTML='<div id="rank-lobby"></div>';

@@ -1,13 +1,14 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202612011514';
-import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612011514';
-import { easySentence, glossify } from './easy.js?v=202612011514';
-import { evalPlay, roleOf } from './coach.js?v=202612011514';
-import { EffectReader, collectEffects } from './effect-reader.js?v=202612011514';
-import { donArea, attachedDon } from './don.js?v=202612011514';
-import { mountTableKit } from './table-cosmetics.js?v=202612011514';
-import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612011514';
-import { cardMentor, mentorHtml } from './card-mentor.js?v=202612011514';
+import * as E from '../engine/core.js?v=202612011800';
+import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612011800';
+import { easySentence, glossify } from './easy.js?v=202612011800';
+import { evalPlay, roleOf } from './coach.js?v=202612011800';
+import { EffectReader, collectEffects } from './effect-reader.js?v=202612011800';
+import { donArea, attachedDon } from './don.js?v=202612011800';
+import { mountTableKit } from './table-cosmetics.js?v=202612011800';
+import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612011800';
+import { cardMentor, mentorHtml } from './card-mentor.js?v=202612011800';
+import { buildCardSheet } from './card-sheet.js?v=202612011800';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
 const KW_TIP = { blocker: '블로커: 상대가 어택하면 이 캐릭터를 눕혀서 대신 막을 수 있어요', rush: '속공: 나온 턴에 바로 어택할 수 있어요', rushCharacter: '속공(캐릭터): 나온 턴에 상대 캐릭터만 어택할 수 있어요', doubleAttack: '더블 어택: 리더를 맞히면 라이프 2장', banish: '배니시: 맞은 라이프가 트래시로 (트리거 불가)', unblockable: '블록 불가: 블로커로 막을 수 없어요' };
@@ -81,7 +82,7 @@ export class Board {
     root.querySelector('.sp').onclick = (e) => { const s = [1, 1.8, 0.5]; const n = ['보통', '천천히', '빠르게']; this.spi = ((this.spi || 0) + 1) % 3; this.o.speed = s[this.spi]; e.target.textContent = '연출 속도: ' + n[this.spi]; };
     this.el.addEventListener('click', e => this.onClick(e));
     this.el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-trash]')) { e.preventDefault(); e.target.click(); } });
-    document.addEventListener('click', this._docClick = (e) => { if (this.menu && !this.menu.contains(e.target)) this.closeMenu(); }, true);
+    document.addEventListener('click', this._docClick = (e) => { if (this.menu && !this.menu.contains(e.target)) { const t = e.target.closest?.('[data-uid]'); this._retap = t && t.dataset.uid === this.menuUid && this.el.contains(t) ? { uid: this.menuUid, run: this.menuPrimary, rev: this.revision } : null; this.closeMenu(); } }, true);
   }
   hideZoom() { if (this.zoomEl) this.zoomEl.style.display = 'none'; }
   destroy() { this.destroyed = true; this.tutorDialog?.close(); this.inspectDialog?.close(); this.reader.close(); this.readerLayout.removeEventListener('change',this.placeReader); document.removeEventListener('click', this._docClick, true); this.closeMenu(); if (this.zoomEl) { this.zoomEl.remove(); this.zoomEl = null; } }
@@ -178,7 +179,10 @@ export class Board {
     try { this.drawCallout(); } catch (e) { console.warn(e); }
     if (G.winner !== null && !this.busy) {
       const w = document.createElement('div'); w.className = 'winbox';
-      w.innerHTML = `<div><h1>${G.winner === me ? '승리!' : '패배'}</h1><p class="mut">${esc(G.loseReason || '')}</p><button class="pri again">다시 하기</button></div>`;
+      const title = this.o.mode === 'hotseat' ? esc(G.players[G.winner]?.name || '') + ' 승리!' : G.winner === me ? '승리!' : '패배';
+      const hints = this.plainPractice && this.hintsUsed ? `<p class="mut">힌트 ${this.hintsUsed}회 사용</p>` : '';
+      w.innerHTML = `<div><h1>${title}</h1><p class="mut">${esc(G.loseReason || '')}</p>${hints}<button class="pri again">다시 하기</button>${this.o.nextStep ? `<a class="winbox-next" href="${esc(this.o.nextStep.href)}">${esc(this.o.nextStep.label)} →</a>` : ''}</div>`;
+      if (!this._overFired) { this._overFired = true; try { this.o.onGameOver?.(G, me, { hints: this.hintsUsed || 0 }); } catch (e) { console.warn(e); } }
       w.querySelector('.again').onclick = () => this.o.onRestart && this.o.onRestart();
       this.el.appendChild(w);
     }
@@ -371,7 +375,7 @@ export class Board {
     this.pvEl.style.display = '';
     this.pvEl.innerHTML = `<div class="pvh"><img src="${imgSrc(c)}"><div><b>${esc(c.name)}</b><div class="mut" style="font-size:11px">${c.type === 'leader' ? '리더' : c.type === 'event' ? '이벤트' : c.type === 'stage' ? '스테이지' : '캐릭터'} · ${c.cost != null ? '코스트 ' + c.cost + ' · ' : ''}파워 ${c.power ?? '-'}${c.counter ? ' · 카운터 +' + c.counter : ''}</div></div></div>
       <div class="pvl">${glossify(summary.length > 95 ? summary.slice(0,94) + '…' : summary, g)}</div>
-      ${this.nowBox(uid, c)}<small class="mut">전체 설명: 카드 메뉴 → 카드 설명 보기</small>`;
+      ${this.nowBox(uid, c)}<small class="mut">카드를 누르면 효과와 할 수 있는 행동을 한 번에 볼 수 있어요.</small>`;
   }
   nowBox(uid, c) {
     const G = this.G, i = G.cards[uid];
@@ -443,7 +447,7 @@ export class Board {
       const L = this.legal;
       const moves = [L.play.length && `낼 수 있는 카드 ${L.play.length}장`, L.attack.length && `어택 가능 ${L.attack.length}장`, L.activate.length && `사용 가능한 효과 ${L.activate.length}개`, L.attachDon && '남은 두웅!! 붙이기'].filter(Boolean);
       if (this.sel) box.innerHTML = `<strong>${this.sel.mode === 'replace' ? '트래시로 보낼 내 캐릭터를 고르세요.' : '어택할 상대 대상을 고르세요.'}</strong><button data-a="cancel">선택 취소</button>`;
-      else if (this.o.mode === 'practice') box.innerHTML = '<button type="button" data-a="end">턴 종료</button>';
+      else if (this.o.mode === 'practice') box.innerHTML = (this.plainPractice ? '<button type="button" class="hint-btn" data-a="hint" title="AI 코치가 지금 둔다면? (힌트 사용 횟수가 기록돼요)">💡 힌트</button>' : '') + '<button type="button" data-a="end">턴 종료</button>';
       else box.innerHTML = `<div class="move-hint">${this.o.assist ? '<small class="mentor-hint">내 카드를 누르면 지금 쓸 수 있는지, 왜 안 되는지 볼 수 있어요.</small>' : ''}${moves.length ? '<b>강조된 카드를 눌러 행동을 골라요.</b><div>' + moves.join(' · ') + '</div>' : '<b>지금 할 수 있는 행동이 없어요.</b><div>턴을 종료하면 상대 차례가 돼요.</div>'}</div><button class="pri" data-a="end">턴 종료</button>`;
     } else box.innerHTML = G.winner === null ? '<span class="mut">상대 차례…</span>' : '';
     if (this.tutoring) box.querySelectorAll('button.pri').forEach(b => b.classList.remove('pri'));
@@ -626,7 +630,39 @@ export class Board {
       choose: { type: 'choose', uids: [...this.picks] }, mdone: { type: 'manualDone' }, end: { type: 'endTurn' },
     };
     if (a === 'cancel') { this.sel = null; this.render(); return; }
+    if (a === 'hint') { this.showHint(); return; }
+    if (a === 'end' && this.isMyMain() && !['lesson', 'demo'].includes(this.o.mode) && localStorage.getItem('confirm-end') !== '0') {
+      const L = this.legal || { play: [], attack: [] };
+      const left = [L.attack.length && `어택 가능한 카드 ${L.attack.length}장`, L.play.length && `낼 수 있는 카드 ${L.play.length}장`].filter(Boolean);
+      if (left.length) { this.askEnd(left); return; }
+    }
     if (m[a]) this.send(m[a]);
+  }
+  askEnd(left) {
+    const box = this.el.querySelector('.ctrl'); if (!box) return;
+    box.innerHTML = `<div class="end-confirm" role="alertdialog" aria-label="턴 종료 확인"><strong>아직 ${esc(left.join(', '))}이 남았어. 그래도 턴을 끝낼까?</strong><div class="end-confirm-bt"><button type="button" data-x="no" class="pri">계속하기</button><button type="button" data-x="yes">턴 종료</button><label><input type="checkbox" data-x="never"> 다시 묻지 않기</label></div></div>`;
+    const never = box.querySelector('[data-x="never"]');
+    box.querySelector('[data-x="no"]').onclick = e => { e.stopPropagation(); this.render(); };
+    box.querySelector('[data-x="yes"]').onclick = e => { e.stopPropagation(); if (never.checked) localStorage.setItem('confirm-end', '0'); this.send({ type: 'endTurn' }); };
+    box.querySelector('[data-x="no"]').focus({ preventScroll: true });
+  }
+  showHint() {
+    if (!this.isMyMain()) return;
+    let plan = null; try { this._planKey = null; plan = this.computePlan(); } catch { plan = null; }
+    const step = plan && plan[0];
+    this.hintsUsed = (this.hintsUsed || 0) + 1;
+    this.el.querySelectorAll('.hint-glow').forEach(n => n.classList.remove('hint-glow'));
+    this.el.querySelector('.hint-line')?.remove();
+    const line = document.createElement('div'); line.className = 'hint-line'; line.setAttribute('role', 'status');
+    if (!step) line.textContent = '💡 딱히 추천할 수가 없어. 턴을 끝내도 괜찮아.';
+    else if (step.a.type === 'win') line.textContent = '💡 이번 턴에 이길 수 있어! 리더를 노려 봐.';
+    else {
+      const rest = plan.filter(p => p.a.type !== 'win').slice(1, 3).map(p => p.text);
+      line.innerHTML = `💡 <b>추천: ${esc(step.text)}</b>${rest.length ? `<small>그 다음: ${esc(rest.join(' → '))}</small>` : ''}`;
+      [step.uid, step.target].filter(Boolean).forEach(u => this.el.querySelector(`[data-uid="${u}"]`)?.classList.add('hint-glow'));
+    }
+    this.plan = null;
+    this.el.querySelector('.ctrl')?.prepend(line);
   }
   inspectOpponent(uid,node) {
     const card=this.cardOf(uid); if (!card || this.inspectDialog?.open) return;
@@ -645,7 +681,7 @@ export class Board {
     const n = e.target.closest('[data-uid]');
     if (!confirmed && !this.destroyed && n?.closest('.side.opp') && this.G) {
       const u=n.dataset.uid, o=this.G.players[1-this.me], pending=this.G.pending;
-      const selecting=this.o.mode==='practice' && !this.busy && !this.sending && !this.observing && (
+      const selecting=!this.busy && !this.sending && !this.observing && (
         (this.sel?.mode==='attack' && E.attackTargets(this.G,this.db,this.sel.uid).includes(u)) ||
         (pending?.p===this.me && ['target','search'].includes(pending.type) && pending.options.includes(u)));
       if(!selecting && (u===o.leader||u===o.stage||o.chars.includes(u)) && !this.G.cards[u]?.hidden){this.inspectOpponent(u,n);return;}
@@ -653,6 +689,9 @@ export class Board {
     if (e.target.closest('.ctrl button:not([data-uid])') || this.destroyed || this.sending || this.busy) return;
     if (!n || !n.dataset.uid || !this.G || this.busy) { if (e.target.closest('[data-trash]')) this.showTrash(+e.target.closest('[data-trash]').dataset.trash); return; }
     const uid = n.dataset.uid; const G = this.G; const me = this.me;
+    const retap = this._retap; this._retap = null;
+    if (retap && retap.uid === uid && retap.run && retap.rev === this.revision) { retap.run(); return; }
+    if (retap && retap.uid === uid) return; // a second tap on a card without a main action just closes the sheet
     const pend = G.pending && G.pending.p === me && !this.observing ? G.pending : null;
     if (pend) {
       if ((pend.type === 'target' || pend.type === 'search') && pend.options.includes(uid)) {
@@ -676,7 +715,7 @@ export class Board {
     }
     this.openMenu(n, uid);
   }
-  closeMenu() { if (this.menu) { this.menu.remove(); this.menu = null; } }
+  closeMenu() { if (this.menu) { this.menu.remove(); this.menu = null; } this.menuUid = null; this.menuPrimary = null; this.el?.querySelectorAll('.cs-open').forEach(n => n.classList.remove('cs-open')); }
   menuSections(uid) {
     const G=this.G, me=this.me, P=G.players[me], c=this.cardOf(uid), L=this.legal;
     if (!c) return null;
@@ -709,30 +748,32 @@ export class Board {
   }
   openMenu(node, uid) {
     this.closeMenu(); this.hideZoom();
-    let sections=this.menuSections(uid); if(!sections) return;
-    const c=this.cardOf(uid), m=document.createElement('div'), rev=this.revision;
-    m.className='menu bl-menu'; m.role='dialog'; m.ariaLabel=c.name+' 카드 메뉴';
+    const sections=this.menuSections(uid); if(!sections) return;
+    const rev=this.revision;
     const help=this.o.assist && !this.observing && this.G.cards[uid].owner===this.me ? mentorHtml(cardMentor(this.G,this.db,uid,this.me,this.legal)) : '';
-    if (this.o.mode === 'practice') sections=sections.filter(group=>group.rows.length || (group.key==='info' && help));
-    m.innerHTML='<header><div><small>'+esc(c.no)+'</small><h3>'+esc(c.name)+'</h3></div><button type="button" data-close>닫기</button></header>'+sections.map(({title,key,rows,empty})=>
-      '<section data-group="'+key+'"><h4>'+title+'</h4>'+(rows.length ? rows.map(({label,note,raw},i)=>'<div data-slot="'+key+i+'">'+(key==='effect' ? '<strong>'+esc(label)+'</strong><p>'+esc(note)+'</p>'+(raw?'<details><summary>원문 읽기</summary><p>'+esc(raw)+'</p></details>':'') : '')+'</div>').join('') : '<p>'+empty+'</p>')+(key==='info' && help ? '<details><summary>초보 도우미 설명</summary>'+help+'</details>' : '')+'</section>'
-    ).join('');
-    const dismiss=()=>{this.closeMenu();node.focus({preventScroll:true});}; const closer=m.querySelector('[data-close]'); if(closer)closer.onclick=dismiss;
-    for(const {key,rows} of sections) rows.forEach(({label,button,note,run},i)=>{
-      const b=document.createElement('button');b.type='button';b.disabled=!run;
-      b.innerHTML=esc(button || label)+(key!=='effect' && note?'<small>'+esc(note)+'</small>':'');
-      if(run)b.onclick=e=>{e.stopPropagation();if(this.menu!==m || rev!==this.revision || this.busy || this.sending || this.destroyed)return;this.closeMenu();run();};
-      (m.querySelector('[data-slot="'+key+i+'"]') || m).appendChild(b);
-    });
+    const {el:m, primary}=buildCardSheet(this, uid, sections, {help});
+    const dismiss=()=>{this.closeMenu();node.focus({preventScroll:true});}; m.querySelector('[data-close]').onclick=e=>{e.stopPropagation();dismiss();};
+    const guard=()=>this.menu===m && rev===this.revision && !this.busy && !this.sending && !this.destroyed;
+    m.querySelectorAll('button').forEach(b=>{ if(!b._run) return; const run=b._run; b.onclick=e=>{e.stopPropagation(); if(!guard()) return; this.closeMenu(); run();}; });
+    const bottomSheet = window.matchMedia('(max-width:760px), (max-height:520px)').matches;
+    if (bottomSheet) m.classList.add('cs-bottom');
     document.body.appendChild(m);
-    const r = node.getBoundingClientRect();
-    const mh = m.offsetHeight, mw = m.offsetWidth;
-    const top = r.top - mh - 6 >= 8 ? r.top - mh - 6 : Math.max(8, Math.min(r.bottom + 6, window.innerHeight - mh - 8));
-    const rightOfCard = r.left + r.width + 8, leftOfCard = r.left - mw - 8;
-    const left = rightOfCard + mw <= window.innerWidth-10 ? rightOfCard : leftOfCard >= 10 ? leftOfCard : Math.min(window.innerWidth-mw-10, Math.max(10,r.left+r.width/2-mw/2));
-    m.style.top = top + 'px'; m.style.maxHeight = 'min(calc(100dvh - 20px), '+(window.innerHeight-top-8)+'px)'; m.style.left=left+'px'; m.style.position='fixed';
-    this.menu = m; m.querySelector('button')?.focus({preventScroll:true});
-    m.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); dismiss(); } }; 
+    if (!bottomSheet) {
+      const r = node.getBoundingClientRect();
+      const mh = Math.min(m.offsetHeight, window.innerHeight-16), mw = m.offsetWidth;
+      const rightOfCard = r.right + 10, leftOfCard = r.left - mw - 10;
+      let left;
+      if (rightOfCard + mw <= window.innerWidth-10) left = rightOfCard;
+      else if (leftOfCard >= 10) left = leftOfCard;
+      else left = Math.min(window.innerWidth-mw-10, Math.max(10, r.left + r.width/2 - mw/2));
+      const top = Math.max(8, Math.min(r.top + r.height/2 - mh/2, window.innerHeight - mh - 8));
+      m.style.left = left + 'px'; m.style.top = top + 'px'; m.style.maxHeight = (window.innerHeight - 16) + 'px';
+    }
+    node.classList.add('cs-open');
+    this.menu = m; this.menuUid = uid;
+    this.menuPrimary = primary?.run ? () => { if (rev === this.revision && !this.busy && !this.sending && !this.destroyed) { this.closeMenu(); primary.run(); } } : null;
+    (m.querySelector('.cs-primary:not(:disabled)') || m.querySelector('[data-close]'))?.focus({preventScroll:true});
+    m.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); dismiss(); } };
   }
   playCard(uid) {
     const G = this.G, me = this.me, P = G.players[me]; const c = this.cardOf(uid);
