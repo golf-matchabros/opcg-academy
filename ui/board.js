@@ -1,12 +1,12 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202612011244';
-import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612011244';
-import { easySentence, glossify } from './easy.js?v=202612011244';
-import { evalPlay, roleOf } from './coach.js?v=202612011244';
-import { EffectReader, collectEffects } from './effect-reader.js?v=202612011244';
-import { donArea, attachedDon } from './don.js?v=202612011244';
-import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612011244';
-import { cardMentor, mentorHtml } from './card-mentor.js?v=202612011244';
+import * as E from '../engine/core.js?v=202612011307';
+import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612011307';
+import { easySentence, glossify } from './easy.js?v=202612011307';
+import { evalPlay, roleOf } from './coach.js?v=202612011307';
+import { EffectReader, collectEffects } from './effect-reader.js?v=202612011307';
+import { donArea, attachedDon } from './don.js?v=202612011307';
+import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612011307';
+import { cardMentor, mentorHtml } from './card-mentor.js?v=202612011307';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
 const KW_TIP = { blocker: '블로커: 상대가 어택하면 이 캐릭터를 눕혀서 대신 막을 수 있어요', rush: '속공: 나온 턴에 바로 어택할 수 있어요', rushCharacter: '속공(캐릭터): 나온 턴에 상대 캐릭터만 어택할 수 있어요', doubleAttack: '더블 어택: 리더를 맞히면 라이프 2장', banish: '배니시: 맞은 라이프가 트래시로 (트리거 불가)', unblockable: '블록 불가: 블로커로 막을 수 없어요' };
@@ -435,7 +435,8 @@ export class Board {
     const wrap = document.createElement('div'); wrap.className = 'choice-row';
     wrap.innerHTML = '<div>' + (search ? '효과로 확인한 카드' : '추가 선택 대상') + '</div><div class="choice-cards">' + ids.map((u,k) => {
       const c = this.cardOf(u), name = c?.name || `비공개 카드 ${k + 1}`, ok = pend.options.includes(u), picked = this.picks.includes(u);
-      return `<button type="button" class="choice-card" data-uid="${esc(u)}" aria-pressed="${picked}" ${ok ? '' : 'disabled'}>${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : ''}<span>${esc(name)}</span>${ok ? mark(picked ? 'selected' : 'target') : ''}</button>`;
+      const order=pend.key==='orderBottom' && picked ? `<strong>${this.picks.indexOf(u)+1}번째</strong>` : '';
+      return `<button type="button" class="choice-card" data-uid="${esc(u)}" aria-pressed="${picked}" ${ok ? '' : 'disabled'}>${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : ''}<span>${esc(name)}</span>${order}${ok ? mark(picked ? 'selected' : 'target') : ''}</button>`;
     }).join('') + '</div>';
     this.el.querySelector('.ctrl').appendChild(wrap);
   }
@@ -662,11 +663,17 @@ export class Board {
       for(const n of new Set([1,P.donActive])) basic.push({label:'두웅!! '+(n===1?'1장':'전부 '+n+'장')+' 붙이기',note:'내 턴 파워 +'+n*1000,run:()=>this.send({type:'attachDon',uid,n})});
     }
     const abilities=E.effectsOf(this.db,c.no).abilities;
+    const multi=abilities.filter(ab=>ab.timing==='activateMain').length>1;
     abilities.forEach((ab,i)=>{
       if(ab.timing!=='activateMain') return;
       const x=explainAbility(ab,c), ready=main && L.activate.some(a=>a.uid===uid && a.i===i && !a.event);
-      effects.push({label:'기동: 메인'+(abilities.filter(a=>a.timing==='activateMain').length>1?' · 효과 '+(i+1):''),
-        note:[x.when, x.condition && '조건 · '+x.condition, '비용 · '+(x.cost||'별도 지불 없음'), x.result].filter(Boolean).join('\n'),
+      // Number the choices the player sees, but send the original engine index (including other timings).
+      const name=multi?'효과 '+(effects.length+1):'효과';
+      const fieldOnly=P.hand.includes(uid) && ab.activeIn!=='hand' && !ready;
+      const limitation=x.manual ? '미지원 단계는 적용되지 않아요.'+(ab.cost.length?' 효과가 적용되지 않아도 비용은 지불할 수 있어요.':'') : '';
+      effects.push({label:'기동: 메인'+(multi?' · '+name:''),
+        button:fieldOnly?'필드에서 발동 가능':ready?name+' 발동':name+' · 지금 발동할 수 없음',
+        note:[fieldOnly?'손패에서는 발동할 수 없어요. 필드에 낸 뒤 조건을 확인하세요.':x.when, limitation, x.condition && '조건 · '+x.condition, '비용 · '+(x.cost||'별도 지불 없음'), x.result].filter(Boolean).join('\n'),
         raw:ab.src,run:ready?()=>this.send({type:'activate',uid,i}):null});
     });
     if(this.o.onCardInfo) info.push({label:'카드 설명 보기',note:'읽기 전용 · 게임은 바뀌지 않아요.',run:()=>this.o.onCardInfo(c.no)});
@@ -683,9 +690,9 @@ export class Board {
       '<section data-group="'+key+'"><h4>'+title+'</h4>'+(rows.length ? rows.map(({label,note,raw},i)=>'<div data-slot="'+key+i+'">'+(key==='effect' ? '<strong>'+esc(label)+'</strong><p>'+esc(note)+'</p>'+(raw?'<details><summary>원문 읽기</summary><p>'+esc(raw)+'</p></details>':'') : '')+'</div>').join('') : '<p>'+empty+'</p>')+(key==='info' && help ? '<details><summary>초보 도우미 설명</summary>'+help+'</details>' : '')+'</section>'
     ).join('');
     const dismiss=()=>{this.closeMenu();node.focus({preventScroll:true});}; const closer=m.querySelector('[data-close]'); if(closer)closer.onclick=dismiss;
-    for(const {key,rows} of sections) rows.forEach(({label,note,run},i)=>{
+    for(const {key,rows} of sections) rows.forEach(({label,button,note,run},i)=>{
       const b=document.createElement('button');b.type='button';b.disabled=!run;
-      b.innerHTML=esc(key==='effect'?(run?'효과 발동':'지금 발동할 수 없음'):label)+(key!=='effect' && note?'<small>'+esc(note)+'</small>':'');
+      b.innerHTML=esc(button || label)+(key!=='effect' && note?'<small>'+esc(note)+'</small>':'');
       if(run)b.onclick=e=>{e.stopPropagation();if(this.menu!==m || rev!==this.revision || this.busy || this.sending || this.destroyed)return;this.closeMenu();run();};
       (m.querySelector('[data-slot="'+key+i+'"]') || m).appendChild(b);
     });

@@ -1,7 +1,16 @@
+import {patchSearchCards,playSearchedCard} from './search-card-fixes.js?v=202612011307';
+import {peerEvents} from './peer-view.js?v=202612011307';
+import {patchStaticKeywords} from './static-keyword-fixes.js?v=202612011307';
+import {patchBattleSwap, swapBattleBase, mayReplaceLawExit, lawExitTargets} from './law-exceptions.js?v=202612011307';
+import {correctLawCharacterEffects} from './law-characters.js?v=202612011307';
+import {patchActivation,turnAllows} from './activation-corrections.js?v=202612011307';
 // 원피스 카드게임 엔진 (브라우저/Node 공용, 의존성 없음)
 // G(상태)는 JSON 직렬화 가능. 카드/효과 DB는 G 밖에서 db 로 전달.
 // apply(G, db, playerIndex, action) -> G 를 직접 변경. G.events 에 연출용 이벤트 누적.
 
+import * as oracle from './oracle-fixes.js?v=202612011307';
+
+import { normalizeLawLeader, canPayLawBottom, resolveLawLeader } from './law-leaders.js?v=202612011307';
 export const MAX_CHARS = 5;
 
 // ---------- 유틸 ----------
@@ -25,6 +34,7 @@ export function effectsOf(db, no) {
   const r = e[no] || (c && e[c.base]) || EMPTY_EFF;
   if (!r._x) {
     const x = { ...r, abilities: (r.abilities || []).flatMap(ab => ab.timing2 ? [ab, { ...ab, timing: ab.timing2, timing2: null }] : [ab]) };
+    if (r !== EMPTY_EFF) { normalizeLawLeader(c?.base || no, x); patchBattleSwap(c?.base || no, x); }
     if ((c?.base || no) === 'OP15-058' && r !== EMPTY_EFF) {
       x.abilities = x.abilities.map(ab => {
         if (ab.timing === 'static') return { ...ab, steps: [{ do: 'startingDonDeck', n: 6 }] };
@@ -37,6 +47,7 @@ export function effectsOf(db, no) {
       });
       x.coverage = 1; x.unparsed = [];
     }
+    if(r!==EMPTY_EFF){patchActivation(c?.base||no,x);correctLawCharacterEffects(c?.base||no,x);patchStaticKeywords(c?.base||no,x);patchSearchCards(c?.base||no,x);}
     Object.defineProperty(r, '_x', { value: x, enumerable: false });
   }
   return r._x;
@@ -177,15 +188,19 @@ export function moveCard(G, db, uid, to, { bottom = false, faceUp = false, reste
   else if (to === 'chars') { P.chars.push(uid); c.rested = rested; c.playedTurn = G.turn; }
   else if (to === 'stage') { P.stage = uid; c.rested = rested; c.playedTurn = G.turn; }
   ev(G, { t: 'move', uid, no: c.no, owner: c.owner, from, to });
+  if(from==='life'&&to!=='life'&&!P.life.length)fireEvt(G,db,'onOwnLifeEmpty',(_e,_u,o)=>o===c.owner);
+  if (from === 'deck' && to !== 'deck' && !P.deck.length) oracle.namiDeckWin(G, db, c.owner, isNegated, lose);
   return from;
 }
 function drawN(G, db, p, n, silent = false) {
   const P = G.players[p]; let k = 0;
   for (let i = 0; i < n; i++) {
-    if (!P.deck.length) { lose(G, p, '덱이 0장이 되었어요'); break; }
+    if (!P.deck.length) { if (!oracle.namiDeckWin(G, db, p, isNegated, lose)) lose(G, p, '덱이 0장이 되었어요'); break; }
     const uid = P.deck.shift(); G.cards[uid].zone = 'hand'; P.hand.push(uid); k++;
     ev(G, { t: 'draw', p, uid });
+    if (!P.deck.length && oracle.namiDeckWin(G, db, p, isNegated, lose)) break;
   }
+  if(k&&!silent&&G.phase!=='draw'&&G.phase!=='mulligan'&&G.winner===null)fireEvt(G,db,'onDrawOutsideDrawPhase',(_e,_u,o)=>p===o);
   if (!silent && k) log(G, `${P.name}: ${k}장 드로우`, p);
 }
 function lose(G, p, why) {
@@ -253,7 +268,10 @@ export function power(G, db, uid) {
 export function costOf(G, db, uid) {
   const c = def(G, db, uid); let k = c.cost || 0;
   for (const m of G.mods) if (m.target === uid && m.kind === 'costMod') k += m.value;
-  for (const st of staticEffectsOn(G, db, uid, ['costMod'])) k += st.amount || 0;
+  for (const st of staticEffectsOn(G, db, uid, ['costMod'])) {
+    const times = st.perOwnerTrash ? Math.floor(G.players[G.cards[uid].owner].trash.length / st.perOwnerTrash) : 1;
+    k += (st.amount || 0) * times;
+  }
   return Math.max(0, k);
 }
 export function hasKw(G, db, uid, kw) {
@@ -299,6 +317,8 @@ export function matchFilter(G, db, uid, f = {}, ctx = {}) {
   if (f.basePowerMax != null && (c.power || 0) > f.basePowerMax) return false;
   if (f.basePowerMin != null && (c.power || 0) < f.basePowerMin) return false;
   if (f.trait && !c.traits.some(t => t === f.trait || t.includes(f.trait))) return false;
+  if (f.traitExact && !c.traits.includes(f.traitExact)) return false;
+  if (f.anyOf && !f.anyOf.some(branch => matchFilter(G, db, uid, branch, ctx))) return false;
   if (f.traitAny && !f.traitAny.some(tr => c.traits.some(t => t === tr || t.includes(tr)))) return false;
   if (f.traitContains && !c.traits.some(t => t.includes(f.traitContains))) return false;
   if (f.color && !c.colors.includes(f.color)) return false;
@@ -361,6 +381,8 @@ export function evalCond(G, db, c, ctx) {
     leaderTrait: v => L.traits.some(t => t === v || t.includes(v)),
     leaderTraitAny: v => v.some(x => L.traits.some(t => t === x || t.includes(x))),
     leaderTraitContains: v => L.traits.some(t => t.includes(v)),
+    ownTotalCharacterCostAtLeast: v => P.chars.reduce((sum, u) => sum + costOf(G, db, u), 0) >= v,
+    lawBottomCostPayable: () => canPayLawBottom(G, db, ctx.p, power),
     totalLifeAtMost: v => P.life.length + O.life.length <= v, totalLifeAtLeast: v => P.life.length + O.life.length >= v,
     donFieldAtMostOpp: () => donField <= oDonField, donFieldAtLeastOpp: () => donField >= oDonField,
     charCountExactly: v => P.chars.filter(u => matchFilter(G, db, u, v.filter, ctx)).length === v.n,
@@ -378,6 +400,7 @@ export function evalCond(G, db, c, ctx) {
     thisActive: () => G.cards[ctx.src]?.rested === false,
     ownTurnAtLeast: v => G.active === ctx.p && (P.turnsTaken ?? Math.ceil(G.turn / 2)) >= v,
     yourTurn: () => G.active === ctx.p, oppTurn: () => G.active !== ctx.p,
+    hasAttachedDon: () => [P.leader,...P.chars].some(u=>G.cards[u].don>0),
     leaderRested: () => G.cards[P.leader].rested,
     lifeLessThanOpp: () => P.life.length < O.life.length,
     leaderPowerAtLeast: v => power(G, db, P.leader) >= v,
@@ -404,18 +427,24 @@ export function fireAbility(G, db, uid, ab, p, extra = {}) {
   return true;
 }
 // 상황 유발 효과: 현재 처리 중인 액션이 끝난 뒤 실행되도록 G.trig 에 모음
-const KNOWN_T = new Set(['onPlay', 'activateMain', 'main', 'counter', 'trigger', 'whenAttacking', 'onKO', 'onBlock', 'endOfYourTurn', 'endOfOppTurn', 'onOppAttack', 'static', 'onEvent', 'onKOByOppEffect', 'onCharKO', 'onDonReturned', 'onEventCardUsed', 'onDonAttached', 'onBattleKO', 'onDamageDealt', 'onCharPlayed', 'onLifeToHand', 'onBlockerUsed', 'onRested', 'onHandDiscardedByEffect']);
+const KNOWN_T = new Set(['onPlay', 'activateMain', 'main', 'counter', 'trigger', 'whenAttacking', 'onKO', 'onBlock', 'endOfYourTurn', 'endOfOppTurn', 'onOppAttack', 'static', 'onEvent', 'onKOByOppEffect', 'onCharKO', 'onDonReturned', 'onEventCardUsed', 'onDonAttached', 'onBattleKO', 'onDamageDealt', 'onCharPlayed', 'onLifeToHand', 'onBlockerUsed', 'onRested', 'onHandDiscardedByEffect','onOwnLifeEmpty','onDrawOutsideDrawPhase']);
 export function isManualEventTiming(t) { return t === 'onEvent' || !KNOWN_T.has(t); }
 function fireEvt(G, db, timing, pred) {
+  // OP05 FAQ Q40: Enel is not a Life Trigger. Record the zero-Life transition
+  // now, but resolve its ability after the remaining Double Attack damage.
+  const followUpIndex = timing === 'onOwnLifeEmpty' ? G.queue.findIndex(item => item.sys === 'damageLeader' && item.followUp) : -1;
+  const deferred = [];
   for (let p = 0; p < 2; p++) for (const u of fieldUids(G, p)) {
     if (isNegated(G, u)) continue;
     for (const ab of effectsOf(db, G.cards[u].no).abilities) {
       if (ab.timing !== timing) continue;
       const e = ab.event || {};
       if (!pred(e, u, p, ab)) continue;
-      (G.trig = G.trig || []).push({ sys: 'abilityStart', ab, ctx: { p, src: u, abText: ab.src, no: G.cards[u].no } });
+      const sink = followUpIndex >= 0 ? deferred : (G.trig = G.trig || []);
+      sink.push({ sys: 'abilityStart', ab, ctx: { p, src: u, abText: ab.src, no: G.cards[u].no } });
     }
   }
+  if (deferred.length) G.queue.splice(followUpIndex + 1, 0, ...deferred);
 }
 const sideOk = (e, owner, subject) => !e.side || e.side === 'both' || e.side === 'any' || (e.side === 'self' ? owner === subject : owner !== subject);
 function abilityKey(uid, ab) { return uid + '|' + (ab.src || '').slice(0, 40); }
@@ -429,6 +458,8 @@ function unsupportedStep(G, ctx, text) {
 }
 function startAbility(G, db, item) {
   const { ab, ctx } = item;
+  if(!turnAllows(ab,G.active,ctx.p))return;
+  if (ab.steps?.[0]?.do === 'lawBattleSwap' && (!G.battle || G.battle.p === ctx.p || G.cards[ctx.src]?.zone !== 'chars' || isNegated(G, ctx.src))) return;
   const key = abilityKey(ctx.src, ab);
   if (ab.oncePerTurn && G.used[key] === G.turn) return;
   if (ab.donReq && (G.cards[ctx.src]?.don || 0) < ab.donReq && ab.timing !== 'activateMain') return;
@@ -462,7 +493,7 @@ function abilitySteps(G, db, ab, ctx) {
   // Acknowledging an unsupported cost cannot pay it or unlock its reward.
   const unsupported = ab.cost?.find(a => !COST_OPS.has(a.do) || (a.condition && evalCond(G, db, a.condition, ctx) !== true));
   if (G.sandbox !== true && unsupported) return [{ a: { do: 'manual', text: unsupported.text || ab.src }, ctx }];
-  return [...(ab.cost || []).map(a => ({ a, ctx, isCost: true })), ...(ab.steps || []).map(a => ({ a, ctx }))];
+  return [...(ab.cost || []).map(a => ({ a, ctx, isCost: true })), ...oracle.oracleSteps(G, db, ab, ctx).map(a => ({ a, ctx }))];
 }
 export function canPay(G, db, cost, ctx) {
   const P = G.players[ctx.p];
@@ -489,12 +520,12 @@ export function runQueue(G, db) {
     if (r === 'wait') return;
     flush();
   }
-  checkRules(G);
+  checkRules(G, db);
   if (!G.pending && !G.queue.length && G.winner === null) afterQueueEmpty(G, db);
 }
-function checkRules(G) {
+function checkRules(G, db) {
   if (G.phase === 'mulligan' || G.winner !== null) return;
-  for (let p = 0; p < 2; p++) if (!G.players[p].deck.length) { lose(G, p, '덱이 0장이 되었어요'); return; }
+  for (let p = 0; p < 2; p++) if (!G.players[p].deck.length) { if (!oracle.namiDeckWin(G, db, p, isNegated, lose)) lose(G, p, '덱이 0장이 되었어요'); return; }
 }
 function afterQueueEmpty(G, db) {
   if (G.phase === 'endPending') { finishTurn(G, db); }
@@ -502,6 +533,7 @@ function afterQueueEmpty(G, db) {
 
 function sysStep(G, db, item) {
   switch (item.sys) {
+    case 'kyrosKO': return oracle.resolveKyros(G, db, item, isNegated, koCard, ev, fireEvt);
     case 'abilityStart': return startAbility(G, db, item);
     case 'blockStep': return blockStep(G, db);
     case 'counterStep': return counterStep(G, db);
@@ -555,6 +587,47 @@ export function aiPickTargets(G, db, a, cands, n, ctx, chooser) {
   return list.slice(0, n);
 }
 
+// Reserve individual sources on the queue item, then commit the whole return once.
+// This keeps partial payments invisible to power calculations and onDonReturned.
+function returnDonFromField(G, db, item) {
+  const { a, ctx } = item, pi = a.side === 'opp' ? opp(ctx.p) : ctx.p, P = G.players[pi];
+  const sources = [
+    { id: 'donRested', label: '레스트 두웅!!', obj: P, key: 'donRested' },
+    { id: 'donActive', label: '액티브 두웅!!', obj: P, key: 'donActive' },
+    ...[P.leader, ...P.chars].map((u, i) => ({ id: u, label: `${i ? '캐릭터 ' + i : '리더'} ${nm(G, db, u)} 부여분`, obj: G.cards[u], key: 'don' })),
+  ];
+  const picked = item.returnDonPicks || (item.returnDonPicks = []);
+  const total = sources.reduce((n, s) => n + s.obj[s.key], 0), max = Math.min(a.n ?? 1, total);
+  const upTo = !!a.upTo && !item.isCost;
+  while (picked.length < max) {
+    const left = s => s.obj[s.key] - picked.filter(id => id === s.id).length;
+    const available = sources.filter(s => left(s) > 0);
+    if ((!upTo && (available.length === 1 || max === total)) || G.ai[pi]) {
+      if (upTo) break; // No benefit to an optional return by default.
+      for (const s of available) picked.push(...Array(Math.min(left(s), max - picked.length)).fill(s.id));
+      break;
+    }
+    if (item.choice === undefined) {
+      const options = available.map(s => [{ do: 'returnDon', n: 1, source: s.id }]);
+      const labels = available.map(s => `${s.label} (남은 ${left(s)}장)`);
+      if (upTo) { options.push([]); labels.push(`${picked.length}장으로 선택 완료`); }
+      pushFront(G, [item]);
+      G.pending = { type: 'option', key: 'returnDonSource', p: pi, src: ctx.src,
+        text: `덱으로 되돌릴 두웅!!을 1장 고르세요 (${picked.length}/${max}장${upTo ? '까지' : ''})`, options, labels };
+      return 'wait';
+    }
+    const source = available[item.choice]; delete item.choice;
+    if (!source) break; // The validated last option on an up-to return is “finish”.
+    picked.push(source.id);
+  }
+  for (const s of sources) s.obj[s.key] -= picked.filter(id => id === s.id).length;
+  const back = picked.length; P.donDeck += back; ctx.prevDone = back > 0;
+  if (back) {
+    ev(G, { t: 'don', p: pi, ret: back });
+    fireEvt(G, db, 'onDonReturned', (e, x, o) => sideOk(e, o, pi) && back >= (e.min || 1) && (!e.byOwnEffect || ctx.p === pi));
+  }
+}
+
 function execAction(G, db, item) {
   const { a, ctx } = item;
   const P = G.players[ctx.p];
@@ -573,7 +646,7 @@ function execAction(G, db, item) {
   if (item.optAnswer === false) { ctx.prevDone = false; return; }
   if (a.at === 'endOfThisTurn' && !item.delayedNow) { (G.delayed = G.delayed || []).push({ ...item, delayedNow: true }); log(G, '이번 턴 종료 시 처리할 효과 예약', ctx.p); return; }
   ctx.prevDone = true;
-  if (a.quantityKey) {
+  if (a.quantityKey || (a.do==='addDon' && a.upTo && a.side!=='opp' && !item.isCost)) {
     // Resolve one quantity at a time; the previous choice changes the available pool.
     const attaching = a.do === 'attachDon';
     const available = attaching ? (P.chars.length ? P.donRested : 0) : P.donDeck;
@@ -585,7 +658,7 @@ function execAction(G, db, item) {
       const text = attaching ? '내 캐릭터 1장에게 부여할 레스트 두웅!! 수를 고르세요' :
         (a.state === 'active' ? '액티브' : '레스트') + ' 상태로 추가할 두웅!! 수를 고르세요';
       pushFront(G, [item]);
-      G.pending = { type: 'option', key: quantityKey, p: ctx.p, src: ctx.src, text, options, labels: options.map((_, n) => n + '장') };
+      G.pending = { type: 'option', key: quantityKey||'addDonQuantity', p: ctx.p, src: ctx.src, text, options, labels: options.map((_, n) => n + '장') };
       return 'wait';
     }
     const n = Math.min(item.choice ?? max, max);
@@ -595,11 +668,13 @@ function execAction(G, db, item) {
   }
   const tgt = () => resolveTargets(G, db, item);
   const each = (fn) => { const s = tgt(); if (s === 'wait') return 'wait'; if (!s.length) ctx.prevDone = false; for (const u of s) fn(u); };
+  const exitTargets = () => lawExitTargets(G, db, item, tgt(), {hasKw, isNegated, addMod, power, ev});
   const moveTargets = (to, opts = {}, lifeEvent = false) => {
-    const targets = tgt(); if (targets === 'wait') return 'wait';
+    const targets = exitTargets(); if (targets === 'wait') return 'wait';
     ctx.prevDone = false;
     for (const u of targets) {
       if (opponentLeavePrevented(G, db, u, ctx.p)) continue;
+      if(a.reveal===true)ev(G,{t:'reveal',uid:u,no:G.cards[u].no,p:ctx.p});
       moveCard(G, db, u, to, opts); ctx.prevDone = true;
       if (lifeEvent) ev(G, { t: 'life', p: G.cards[u].owner, delta: +1 });
     }
@@ -611,6 +686,8 @@ function execAction(G, db, item) {
     pushFront(G, [item]); G.pending = { type: 'target', p: chooser, options: pool, min: upTo ? 0 : Math.min(n, pool.length), max: Math.min(n, pool.length), text }; return 'wait';
   };
   switch (a.do) {
+    case 'lawBattleSwap': return swapBattleBase(G, db, item, {pickFrom, basePower, power, addMod, ev});
+    case 'lawLeader': return resolveLawLeader(G, db, item, { pickFrom, matchFilter, def, moveCard, onCharEnter, addMod, basePower, power, ev, log, maxChars: MAX_CHARS });
     case 'thisToHand': if (zoneOf(G, ctx.src) !== 'hand') moveCard(G, db, ctx.src, 'hand'); return;
     case 'trashToHand': { const s = pickFrom(P.trash.filter(u => matchFilter(G, db, u, a.filter, ctx)), a.n || 1, `트래시에서 패에 더할 카드를 고르세요`, a.upTo !== false); if (s === 'wait') return s; s.forEach(u => moveCard(G, db, u, 'hand')); return; }
     case 'trashToDeck': { const s = pickFrom(P.trash.filter(u => matchFilter(G, db, u, a.filter, ctx)), a.n || 1, `트래시에서 덱으로 돌릴 카드를 고르세요`, a.upTo !== false); if (s === 'wait') return s; s.forEach(u => moveCard(G, db, u, 'deck', { bottom: a.pos !== 'top' })); return; }
@@ -642,18 +719,51 @@ function execAction(G, db, item) {
     case 'grant': return each(u => { addMod(G, { kind: 'grant', target: u, value: a.keyword, duration: a.duration }, ctx.p); ev(G, { t: 'grant', uid: u, keyword: a.keyword }); });
     case 'negate': return each(u => { addMod(G, { kind: 'negate', target: u, duration: a.duration }, ctx.p); ev(G, { t: 'negate', uid: u }); });
     case 'ko': {
-      const targets = tgt(); if (targets === 'wait') return 'wait';
+      const targets = exitTargets(); if (targets === 'wait') return 'wait';
       ctx.prevDone = false;
-      for (const u of targets) if (koCard(G, db, u, 'effect', ctx.p)) ctx.prevDone = true;
+      for (const u of targets) if (koCard(G, db, u, 'effect', ctx.p, ctx, false, true)) ctx.prevDone = true;
       return;
     }
-    case 'rest': return each(u => { G.cards[u].rested = true; ev(G, { t: 'rest', uid: u }); fireEvt(G, db, 'onRested', (e, x) => x === u); });
+    case 'rest': {
+      const targets = tgt(); if (targets === 'wait') return 'wait';
+      const srcType = G.cards[ctx.src] && def(G, db, ctx.src)?.type;
+      ctx.prevDone = false;
+      for (const u of targets) {
+        if (ctx.p !== G.cards[u].owner && (srcType === 'leader' || srcType === 'character') && hasKw(G, db, u, 'resistOppLeaderCharacterRest')) continue;
+        G.cards[u].rested = true; ctx.prevDone = true;
+        ev(G, { t: 'rest', uid: u }); fireEvt(G, db, 'onRested', (e, x) => x === u);
+      }
+      return;
+    }
     case 'setActive': return each(u => { G.cards[u].rested = false; ev(G, { t: 'active', uid: u }); });
     case 'bounce': return moveTargets('hand');
     case 'toDeckBottom': return moveTargets('deck', { bottom: true });
     case 'toDeckTop': return moveTargets('deck');
     case 'toTrash': return moveTargets('trash');
     case 'toLife': return moveTargets('life', { faceUp: !!a.faceUp });
+    case 'lawBlindDiscard': {
+      const who = opp(ctx.p), hand = G.players[who].hand;
+      if (hand.length < 7) { ctx.prevDone = false; return; }
+      // Bandai ST10 Q9: the activating player chooses two card backs, not the hand owner.
+      // Keep the shuffled mapping only on the private queue item; reveal neither pick early.
+      const backs = item.backs ??= shuffle(G, [...hand]);
+      const picks = item.picks ??= [];
+      while (picks.length < 2) {
+        const slots = backs.map((_, i) => i).filter(i => !picks.includes(i));
+        if (!G.ai[ctx.p] && item.choice === undefined) {
+          pushFront(G, [item]);
+          G.pending = { type: 'option', key: 'lawBlindDiscard', p: ctx.p, src: ctx.src,
+            text: `상대의 뒷면 패 중 버릴 카드를 고르세요 (${picks.length + 1}/2장)`,
+            options: slots.map(() => []), labels: slots.map(i => `뒷면 카드 ${i + 1}`) };
+          return 'wait';
+        }
+        picks.push(slots[item.choice ?? 0]); // Blind AI takes the first remaining shuffled back.
+        delete item.choice;
+      }
+      for (const i of picks) moveCard(G, db, backs[i], 'trash');
+      fireEvt(G, db, 'onHandDiscardedByEffect', (e, x, o) => sideOk(e, o, who));
+      return;
+    }
     case 'discard': {
       const n = a.n || 1;
       const who = a.side === 'opp' ? opp(ctx.p) : ctx.p;
@@ -677,16 +787,7 @@ function execAction(G, db, item) {
     }
     case 'restDon': { const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p; const tp = G.players[pi]; const k = Math.min(a.n || 1, tp.donActive); tp.donActive -= k; tp.donRested += k; ev(G, { t: 'don', p: pi, rest: k }); return; }
     case 'setDonActive': { const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p; const tp = G.players[pi]; const k = Math.min(a.n || 1, tp.donRested); tp.donRested -= k; tp.donActive += k; ev(G, { t: 'don', p: pi, activate: k }); return; }
-    case 'returnDon': {
-      const tp = a.side === 'opp' ? G.players[opp(ctx.p)] : P; const pi = a.side === 'opp' ? opp(ctx.p) : ctx.p;
-      let k = a.n || 1, back = 0;
-      while (k > 0 && tp.donRested > 0) { tp.donRested--; k--; back++; }
-      while (k > 0 && tp.donActive > 0) { tp.donActive--; k--; back++; }
-      for (const u of fieldUids(G, pi)) while (k > 0 && G.cards[u].don > 0) { G.cards[u].don--; k--; back++; }
-      tp.donDeck += back; ev(G, { t: 'don', p: pi, ret: back });
-      if (back) fireEvt(G, db, 'onDonReturned', (e, x, o) => sideOk(e, o, pi) && back >= (e.min || 1) && (!e.byOwnEffect || ctx.p === pi));
-      return;
-    }
+    case 'returnDon': return returnDonFromField(G, db, item);
     case 'attachDon': {
       const s = tgt(); if (s === 'wait') return 'wait';
       const pool = a.state === 'active' ? 'donActive' : 'donRested';
@@ -702,25 +803,53 @@ function execAction(G, db, item) {
       return;
     }
     case 'search': {
-      if (!item.looked) item.looked = P.deck.slice(0, a.look || 1);
-      const looked = item.looked.filter(u => P.deck.includes(u));
-      const cands = a.take === 0 ? [] : looked.filter(u => matchFilter(G, db, u, a.filter, ctx));
-      if (a.take === 0) { ev(G, { t: 'look', p: ctx.p, uids: looked }); log(G, `덱 위 ${looked.length}장을 확인함`, ctx.p); if (a.rest === 'bottom') looked.forEach(u => moveCard(G, db, u, 'deck', { bottom: true })); return; }
-      if (!item.sel) {
-        if (G.ai[ctx.p]) item.sel = aiPickTargets(G, db, { do: 'search' }, cands, a.take || 1, ctx, ctx.p);
-        else { pushFront(G, [item]); G.pending = { type: 'search', p: ctx.p, looked, options: cands, min: 0, max: Math.min(a.take || 1, cands.length), text: `덱 위 ${looked.length}장 중 가져올 카드를 고르세요 (최대 ${a.take || 1}장)` }; ev(G, { t: 'look', p: ctx.p, uids: looked }); return 'wait'; }
+      if (!item.looked) {
+        item.looked = P.deck.slice(0, a.look || 1);
+        // A trigger may invoke another printed ability (e.g. OP04-036's counter).
+        const abilities = effectsOf(db, ctx.no || G.cards[ctx.src]?.no).abilities;
+        const invoke = abilities.find(ab => ab.src === ctx.abText)?.steps?.find(s => s.do === 'activateAbilityOf');
+        const text = (invoke && abilities.find(ab => ab.timing === (invoke.timing || 'main'))?.src) || ctx.abText || '';
+        item.orderBottom = a.rest === 'bottom' && text.includes('남은 카드를 원하는 순서대로 덱 맨 아래');
       }
-      for (const u of item.sel) {
-        if (a.dest === 'play') { moveCard(G, db, u, 'chars'); onCharEnter(G, db, u, ctx.p); }
-        else { moveCard(G, db, u, 'hand'); ev(G, { t: 'reveal', uid: u }); }
+      const looked = item.looked;
+      if (!item.remainder) {
+        const cands = a.take === 0 ? [] : looked.filter(u => P.deck.includes(u) && matchFilter(G, db, u, a.filter, ctx));
+        if (!item.sel) {
+          if (item.orderBottom) log(G, `덱 위 ${looked.length}장을 확인함`, ctx.p);
+          else if (!G.ai[ctx.p] || a.take === 0) ev(G, { t: 'look', p: ctx.p, uids: looked });
+          if (!cands.length) item.sel = [];
+          else if (G.ai[ctx.p]) item.sel = aiPickTargets(G, db, { do: 'search' }, cands, a.take || 1, ctx, ctx.p);
+          else {
+            pushFront(G, [item]);
+            G.pending = { type: 'search', p: ctx.p, looked, options: cands, min: 0, max: Math.min(a.take || 1, cands.length), text: `덱 위 ${looked.length}장 중 가져올 카드를 고르세요 (최대 ${a.take || 1}장)` };
+            return 'wait';
+          }
+        }
+        const take = item.searchTake ?? item.sel;
+        for (const u of take) {
+          if (a.playSearched) { if (playSearchedCard(G,db,item,u,{def,moveCard,effectsOf,fireAbility,MAX_CHARS,weakestChar,onCharEnter}) === 'wait') return 'wait'; } else if (a.dest === 'play') { moveCard(G, db, u, 'chars'); onCharEnter(G, db, u, ctx.p); }
+          else { moveCard(G, db, u, 'hand'); ev(G, { t: 'reveal', uid: u }); }
+        }
+        item.remainder = looked.filter(u => !take.includes(u) && P.deck.includes(u));
+        log(G, a.take === 0 ? `덱 위 ${looked.length}장을 확인함` : `덱 위 ${looked.length}장을 보고 ${take.length}장을 가져옴`, ctx.p);
+        item.sel = item.remainder; // AI (and trivial orders) may retain the original order.
+        if (item.orderBottom && item.remainder.length > 1 && !G.ai[ctx.p]) {
+          const rest = item.remainder;
+          pushFront(G, [item]);
+          G.pending = { type: 'search', key: 'orderBottom', p: ctx.p, looked: rest, options: rest, min: rest.length, max: rest.length,
+            text: '남은 카드를 모두 눌러 덱 아래 순서를 정하세요. 먼저 누른 카드가 위쪽, 마지막 카드가 맨 아래예요.' };
+          return 'wait';
+        }
       }
-      const rest = looked.filter(u => !item.sel.includes(u) && P.deck.includes(u));
-      for (const u of rest) {
+      if (item.orderBottom) {
+        // Same-zone reordering is private: per-card move events would disclose the permutation.
+        const rest = new Set(item.remainder);
+        P.deck = [...P.deck.filter(u => !rest.has(u)), ...item.sel];
+      } else for (const u of item.remainder) {
+        if (a.take === 0 && a.rest !== 'bottom') continue;
         if (a.rest === 'trash') moveCard(G, db, u, 'trash');
-        else if (a.rest === 'top') { /* 그대로 */ }
-        else moveCard(G, db, u, 'deck', { bottom: true });
+        else if (a.rest !== 'top') moveCard(G, db, u, 'deck', { bottom: true });
       }
-      log(G, `덱 위 ${looked.length}장을 보고 ${item.sel.length}장을 가져옴`, ctx.p);
       return;
     }
     case 'lifeToHand': {
@@ -806,11 +935,15 @@ function opponentLeavePrevented(G, db, uid, byP) {
   log(G, nm(G, db, uid) + ': 상대 효과로 필드를 벗어나지 않아요');
   return true;
 }
-export function koCard(G, db, uid, why, byP = null) {
+export function koCard(G, db, uid, why, byP = null, ctx = null, kyrosResolved = false, lawChecked = false) {
+  if (!lawChecked && why === 'effect' && mayReplaceLawExit(G,db,uid,byP,true,{hasKw,isNegated})) {
+    G.queue.unshift({a:{do:'ko'},ctx:ctx || {p:byP},sel:[uid]}); return false;
+  }
   if (zoneOf(G, uid) !== 'chars' || (why === 'effect' && opponentLeavePrevented(G, db, uid, byP))) return false;
   if (hasKw(G, db, uid, 'cannotBeKOd') || (why === 'battle' && hasKw(G, db, uid, 'cannotBeKOdInBattle')) || (why === 'effect' && hasKw(G, db, uid, 'cannotBeKOdByEffect')) || (why === 'effect' && byP != null && byP !== G.cards[uid].owner && hasKw(G, db, uid, 'cannotBeKOdByOppEffect'))) { log(G, `${nm(G, db, uid)}은(는) KO 되지 않아요`); return; }
   const owner = G.cards[uid].owner;
   const e = effectsOf(db, G.cards[uid].no);
+  if (!kyrosResolved && oracle.deferKyros(G, db, uid, why, byP, ctx, isNegated)) return false;
   const onKO = isNegated(G, uid) ? [] : e.abilities.filter(ab => ab.timing === 'onKO');
   const koByOpp = why === 'effect' && byP != null && byP !== owner;
   const extra = koByOpp && !isNegated(G, uid) ? e.abilities.filter(ab => ab.timing === 'onKOByOppEffect') : [];
@@ -897,7 +1030,7 @@ export function attackTargets(G, db, uid) {
   const onlyChars = c.playedTurn === G.turn && zoneOf(G, uid) === 'chars' && !hasKw(G, db, uid, 'rush') && hasKw(G, db, uid, 'rushCharacter');
   const list = onlyChars ? [] : [O.leader];
   for (const u of O.chars) if (G.cards[u].rested || hasKw(G, db, uid, 'canAttackActive')) list.push(u);
-  return list;
+  return oracle.kidAttackTargets(G, db, uid, list, isNegated);
 }
 function declareAttack(G, db, attacker, target) {
   const c = G.cards[attacker]; const p = c.owner;
@@ -971,13 +1104,16 @@ function damageStep(G, db) {
   if (ap < tp) { log(G, `파워 ${ap} < ${tp}: 어택 실패`); return; }
   if (zoneOf(G, B.target) === 'leader') {
     const n = hasKw(G, db, B.attacker, 'doubleAttack') ? 2 : 1;
-    const items = []; for (let i = 0; i < n; i++) items.push({ sys: 'damageLeader', p: opp(B.p), banish: hasKw(G, db, B.attacker, 'banish') });
+    const items = []; for (let i = 0; i < n; i++) items.push({ sys: 'damageLeader', followUp: i > 0, p: opp(B.p), banish: hasKw(G, db, B.attacker, 'banish') });
     pushFront(G, items);
   } else koCard(G, db, B.target, 'battle', B.p);
 }
 function damageLeader(G, db, item) {
   const P = G.players[item.p];
-  if (!P.life.length) { lose(G, item.p, '라이프 0장에서 리더가 대미지를 받았어요'); return; }
+  // Official FAQ Q36/Q51: only a hit starting at 0 Life wins; after a Trigger,
+  // resolve the second damage if a Life is available, even a newly added one.
+  if (!P.life.length) { if (!item.followUp) lose(G, item.p, '라이프 0장에서 리더가 대미지를 받았어요'); return; }
+  if (oracle.offerNamiMill(G, db, item, isNegated, effectsOf, fireAbility)) return;
   const l = P.life[P.life.length - 1];
   ev(G, { t: 'damage', p: item.p });
   if (item.banish) { moveCard(G, db, l.uid, 'trash'); ev(G, { t: 'life', p: item.p, delta: -1 }); log(G, '배니시: 라이프가 트래시로', item.p); return; }
@@ -994,6 +1130,8 @@ function damageLeader(G, db, item) {
       log(G, `【트리거】 ${c.name} 발동`, item.p);
       const items = trig.map(ab => ({ sys: 'abilityStart', ab, ctx: { p: item.p, src: l.uid, abText: ab.src, no: c.no } }));
       items.push({ sys: 'trashLimbo', uid: l.uid });
+      // Resolve the chosen life trigger before abilities waiting on this damage.
+      if(!P.life.length){fireEvt(G,db,'onOwnLifeEmpty',(_e,_u,o)=>o===item.p);if(G.trig?.length){items.push(...G.trig);G.trig=[];}}
       pushFront(G, items);
       return;
     }
@@ -1002,7 +1140,7 @@ function damageLeader(G, db, item) {
   log(G, `${P.name}: 라이프 1장을 패로`, item.p);
   fireEvt(G, db, 'onLifeToHand', (e, u, o) => sideOk(e, o, item.p));
   const atk = G.battle?.attacker;
-  fireEvt(G, db, 'onDamageDealt', (e, u, o) => o !== item.p && (e.who === 'this' ? u === atk : true));
+  fireEvt(G, db, 'onDamageDealt', (e, u, o) => !(item.namiChecked && u === atk) && o !== item.p && (e.who === 'this' ? u === atk : true));
 }
 function battleEnd(G, db) {
   expireMods(G, 'battle');
@@ -1028,6 +1166,7 @@ export function legalMain(G, db, p) {
   return out;
 }
 function canActivate(G, db, uid, ab, p) {
+  if(!turnAllows(ab,G.active,p))return false;
   if (isNegated(G, uid)) return false;
   if (ab.oncePerTurn && G.used[abilityKey(uid, ab)] === G.turn) return false;
   if (ab.donReq && G.cards[uid].don < ab.donReq) return false;
@@ -1215,6 +1354,7 @@ function manualOp(G, db, p, a) {
 export function viewFor(G, p) {
   const V = JSON.parse(JSON.stringify(G));
   const o = opp(p);
+  V.events=peerEvents(V.events,p);
   V.players[o].hand = V.players[o].hand.map(() => 'hidden');
   V.players[o].deck = V.players[o].deck.map(() => 'hidden');
   V.players[p].deck = V.players[p].deck.map(() => 'hidden');

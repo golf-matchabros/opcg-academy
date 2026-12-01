@@ -1,8 +1,8 @@
 // Read-only advice. A legal card play, a legal timing, and an effect that will
 // change the board are three different things. Never run the action to preview it.
-import * as E from '../engine/core.js?v=202612011244';
-import { actionText, condText, explainAbility, explainKeyword, targetText } from '../engine/explain.js?v=202612011244';
-import { cardCaution } from './rule-cautions.js?v=202612011244';
+import * as E from '../engine/core.js?v=202612011307';
+import { actionText, condText, explainAbility, explainKeyword, targetText } from '../engine/explain.js?v=202612011307';
+import { cardCaution } from './rule-cautions.js?v=202612011307';
 
 const noMain = {play:[], attack:[], activate:[], attachDon:false};
 const field = (P,u) => u === P.leader || P.chars.includes(u) || u === P.stage;
@@ -19,7 +19,7 @@ const names = (G,db,ids,p) => { const vals=ids.slice(0,2).map(u=>visibleName(G,d
 function cleanCondition(c) { const text=condText(c); return /[{}]/.test(text) ? (c.raw || '카드에 적힌 조건') : text; }
 function costs(G,db,ab,ctx) {
   return (ab.cost || []).map(a=>{
-    if (a.do==='returnDon') return `두웅!! −${a.n||1}: 필드에서 ${a.n||1}장을 두웅!! 덱으로 돌려요. 눕히는 비용과 달라요 (필드에 ${pool(G,ctx.p)}장). 연습판은 누운 두웅!! → 서 있는 두웅!! → 붙인 두웅!! 순으로 돌려요.`;
+    if (a.do==='returnDon') return `두웅!! −${a.n||1}: 필드에서 ${a.n||1}장을 두웅!! 덱으로 돌려요. 눕히는 비용과 달라요 (필드에 ${pool(G,ctx.p)}장). 여러 곳에 있다면 누운 두웅!!, 서 있는 두웅!!, 부여된 두웅!! 중에서 직접 골라요.`;
     if (a.do==='restDon') return `서 있는 두웅!! ${a.n||1}장을 눕혀요 (남은 액티브 ${G.players[ctx.p].donActive}장).`;
     return actionText(a);
   }).join(' ');
