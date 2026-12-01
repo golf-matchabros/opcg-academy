@@ -1,0 +1,2555 @@
+{
+ "OP14-002": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】이 캐릭터의 파워가 5000 이상인 경우, 카드를 1장 뽑고, 상대의 원래 파워가 3000 이하인 캐릭터를 1장까지 KO 시킨다.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_thisPowerAtLeast": 5000,
+     "raw": "이 캐릭터의 파워가 5000 이상인 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 1
+     },
+     {
+      "do": "ko",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {
+        "basePowerMax": 3000
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-006": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】이 캐릭터의 파워가 5000 이상인 경우, 이번 턴 동안, 상대의 캐릭터 1장까지의 파워 -2000.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_thisPowerAtLeast": 5000,
+     "raw": "이 캐릭터의 파워가 5000 이상인 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      },
+      "amount": -2000,
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-012": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】이 캐릭터의 파워가 5000 이상인 경우, 자신의 리더 또는 캐릭터 1장에게 레스트 상태인 두웅!!을 2장까지 부여한다.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_thisPowerAtLeast": 5000,
+     "raw": "이 캐릭터의 파워가 5000 이상인 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "attachDon",
+      "n": 2,
+      "upTo": true,
+      "target": {
+       "side": "self",
+       "zone": "leaderOrCharacter",
+       "count": 1,
+       "upTo": false,
+       "filter": {}
+      },
+      "state": "rested"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-018": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【카운터】파워 8000 이상인 캐릭터가 있을 경우, 이번 배틀 동안, 자신의 리더 또는 캐릭터 1장까지의 파워 +4000.",
+    "timing": "counter",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_anyCharMatch": {
+      "filter": {
+       "powerMin": 8000
+      }
+     },
+     "raw": "파워 8000 이상인 캐릭터가 있을 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "self",
+       "zone": "leaderOrCharacter",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      },
+      "amount": 4000,
+      "duration": "battle"
+     }
+    ]
+   },
+   {
+    "src": "【트리거】자신의 패에서 파워 2000 이하인 적색 캐릭터 카드를 1장까지 등장시킨다.",
+    "timing": "trigger",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "play",
+      "from": "hand",
+      "filter": {
+       "powerMax": 2000,
+       "color": "red",
+       "type": "character"
+      },
+      "n": 1,
+      "upTo": true,
+      "state": "active"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-020": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "상대의 리더가  속성을 가진 경우, 이 리더의 파워 +1000.",
+    "timing": "static",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "raw": "상대의 리더가  속성을 가진 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "self",
+       "zone": "leader",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "amount": 1000,
+      "duration": "continuous"
+     }
+    ]
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】자신의 카드 1장을 레스트할 수 있다: 코스트 5 이상인 캐릭터가 있을 경우, 자신의 두웅!!을 3장까지 액티브로 한다. 그 후, 이번 턴 동안, 자신은 캐릭터 카드를 등장시킬 수 없다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [
+     {
+      "do": "rest",
+      "target": {
+       "side": "self",
+       "zone": "card",
+       "count": 1,
+       "upTo": false,
+       "filter": {}
+      },
+      "optional": true
+     }
+    ],
+    "condition": {
+     "g5_anyCharMatch": {
+      "filter": {
+       "costMin": 5
+      }
+     },
+     "raw": "코스트 5 이상인 캐릭터가 있을 경우"
+    },
+    "optional": true,
+    "steps": [
+     {
+      "do": "setDonActive",
+      "n": 3,
+      "upTo": true,
+      "side": "self"
+     },
+     {
+      "do": "g5_playBan",
+      "filter": {
+       "type": "character"
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-094": {
+  "keywords": [
+   "blocker"
+  ],
+  "abilities": [
+   {
+    "src": "【등장 시】코스트 0 또는 8 이상인 캐릭터가 있을 경우, 카드를 2장 뽑고, 자신의 패 1장을 버린다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_anyCharMatch": {
+      "filter": {
+       "anyOf": [
+        {
+         "cost": 0
+        },
+        {
+         "costMin": 8
+        }
+       ]
+      }
+     },
+     "raw": "코스트 0 또는 8 이상인 캐릭터가 있을 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 2
+     },
+     {
+      "do": "discard",
+      "n": 1,
+      "upTo": false
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-098": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【메인】코스트 0 또는 8 이상인 캐릭터가 있을 경우, 다음 상대의 엔드 페이즈 종료 시까지, 자신의 『바로크 워크스』를 포함한 특징을 가진 모든 캐릭터의 코스트 +3.",
+    "timing": "main",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_anyCharMatch": {
+      "filter": {
+       "anyOf": [
+        {
+         "cost": 0
+        },
+        {
+         "costMin": 8
+        }
+       ]
+      }
+     },
+     "raw": "코스트 0 또는 8 이상인 캐릭터가 있을 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "costMod",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 99,
+       "upTo": false,
+       "filter": {
+        "traitContains": "바로크 워크스"
+       },
+       "all": true
+      },
+      "amount": 3,
+      "duration": "untilOppTurnEnd"
+     }
+    ]
+   },
+   {
+    "src": "【카운터】이번 배틀 동안, 자신의 리더의 파워 +3000.",
+    "timing": "counter",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "self",
+       "zone": "leader",
+       "count": 1,
+       "upTo": false,
+       "filter": {}
+      },
+      "amount": 3000,
+      "duration": "battle"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-120": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】다음 상대의 엔드 페이즈 종료 시까지, 상대의 코스트 9 이하인 캐릭터 1장까지는 어택할 수 없다. 그 후, 상대의 코스트 0 또는 8 이상인 캐릭터가 있을 경우, 카드를 1장 뽑는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "grant",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {
+        "costMax": 9
+       }
+      },
+      "keyword": "cannotAttack",
+      "duration": "untilOppTurnEnd"
+     },
+     {
+      "do": "draw",
+      "n": 1,
+      "condition": {
+       "g5_anyCharMatch": {
+        "side": "opp",
+        "filter": {
+         "anyOf": [
+          {
+           "cost": 0
+          },
+          {
+           "costMin": 8
+          }
+         ]
+        }
+       },
+       "raw": "상대의 코스트 0 또는 8 이상인 캐릭터가 있을 경우"
+      }
+     }
+    ]
+   },
+   {
+    "src": "【KO 시】자신의 패 1장을 버릴 수 있다: 이 캐릭터 카드를 트래시에서 등장시킨다.",
+    "timing": "onKO",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "discard",
+      "n": 1,
+      "upTo": false,
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "play",
+      "card": "this",
+      "from": "trash",
+      "state": "active"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-059": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【메인】자신의 리더가 「징베」이고, 패가 2장 이하인 경우, 카드를 2장 뽑는다.",
+    "timing": "main",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "and": [
+      {
+       "leaderName": "징베"
+      },
+      {
+       "handAtMost": 2
+      }
+     ],
+     "raw": "자신의 리더가 「징베」이고, 패가 2장 이하인 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "src": "【트리거】코스트 4 이하인 캐릭터를 1장까지 주인의 패로 되돌린다.",
+    "timing": "trigger",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "bounce",
+      "target": {
+       "side": "both",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {
+        "costMax": 4
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-048": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 캐릭터를 1장까지 주인의 패로 되돌린다. 그 후, 자신의 패 모두를 버린다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "bounce",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      }
+     },
+     {
+      "do": "g5_discardAllHand"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-054": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 리더가 《어인족》 특징을 가진 경우, 카드를 3장 뽑는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "leaderTrait": "어인족"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 3
+     }
+    ]
+   },
+   {
+    "src": "【자신의 턴 종료 시】자신의 패가 5장이 되도록 패를 버린다.",
+    "timing": "endOfYourTurn",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_discardDownTo",
+      "n": 5
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-062": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【KO 시】두웅!!-1(자신 필드의 두웅!!을 지정된 수만큼 두웅!! 덱으로 되돌릴 수 있다): 상대의 원래 파워가 6000 이하인 캐릭터를 1장까지 KO 시키거나, 레스트로 한다.",
+    "timing": "onKO",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "returnDon",
+      "n": 1
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "choose",
+      "options": [
+       [
+        {
+         "do": "ko",
+         "target": {
+          "side": "opp",
+          "zone": "character",
+          "count": 1,
+          "upTo": true,
+          "filter": {
+           "basePowerMax": 6000
+          }
+         }
+        }
+       ],
+       [
+        {
+         "do": "rest",
+         "target": {
+          "side": "opp",
+          "zone": "character",
+          "count": 1,
+          "upTo": true,
+          "filter": {
+           "basePowerMax": 6000
+          }
+         }
+        }
+       ]
+      ]
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-084": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 리더가 『바로크 워크스』를 포함한 특징을 가진 경우, 자신의 트래시에서 『바로크 워크스』를 포함한 특징을 가진 코스트 4 이하와 1인 캐릭터 카드를 1장씩까지 등장시킨다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "leaderTraitContains": "바로크 워크스"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "play",
+      "from": "trash",
+      "filter": {
+       "traitContains": "바로크 워크스",
+       "costMax": 4,
+       "type": "character"
+      },
+      "n": 1,
+      "upTo": true,
+      "state": "active"
+     },
+     {
+      "do": "play",
+      "from": "trash",
+      "filter": {
+       "traitContains": "바로크 워크스",
+       "cost": 1,
+       "type": "character"
+      },
+      "n": 1,
+      "upTo": true,
+      "state": "active"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-105": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【기동: 메인】【턴 1회】자신의 패에서 《아마존 릴리》 또는 《구사 해적단》 특징을 가진 카드 3장을 공개할 수 있다: 자신의 리더와 모든 캐릭터에게 레스트 상태인 두웅!!을 1장씩까지 부여한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [
+     {
+      "do": "revealFromHand",
+      "n": 3,
+      "filter": {
+       "traitAny": [
+        "아마존 릴리",
+        "구사 해적단"
+       ]
+      },
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_attachEachOwn"
+     }
+    ]
+   },
+   {
+    "src": "【트리거】자신의 리더가 《구사 해적단》 특징을 가진 경우, 이 카드를 등장시킨다.",
+    "timing": "trigger",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "leaderTrait": "구사 해적단"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "play",
+      "card": "this"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-001": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【두웅!!×1】【상대의 턴 동안】자신의 캐릭터가 《이스트 블루》 특징을 가진 캐릭터뿐이라면, 상대의 모든 캐릭터의 파워 -2000.",
+    "timing": "static",
+    "during": "oppTurn",
+    "donReq": 1,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_ownCharsAll": {
+      "trait": "이스트 블루"
+     },
+     "raw": "자신의 캐릭터가 《이스트 블루》 특징을 가진 캐릭터뿐이라면"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 99,
+       "upTo": false,
+       "filter": {},
+       "all": true
+      },
+      "amount": -2000,
+      "duration": "continuous"
+     }
+    ]
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】상대의 두웅!!이 2장 이상 부여되어 있는 캐릭터를 1장까지 레스트로 한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_targetDonMin",
+      "action": "rest",
+      "donMin": 2
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-003": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "이 캐릭터가 KO 당할 경우, 대신 자신의 패에서 파워 6000 이하인 캐릭터 카드 1장을 버릴 수 있다.",
+    "timing": "replacement",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "discard",
+      "n": 1,
+      "filter": {
+       "powerMax": 6000,
+       "type": "character"
+      },
+      "optional": true
+     }
+    ],
+    "replace": {
+     "event": "ko",
+     "target": {
+      "side": "self",
+      "zone": "character",
+      "count": 1,
+      "upTo": false,
+      "filter": {},
+      "thisCard": true
+     }
+    }
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】상대의 캐릭터 1장에게 상대의 레스트 상태인 두웅!!을 1장까지 부여할 수 있다: 리더 또는 캐릭터 1장에게 주인의 레스트 상태인 두웅!!을 1장까지 부여한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 1,
+      "from": "rested",
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_attachOwnerDon",
+      "n": 1,
+      "from": "rested"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-017": {
+  "keywords": [
+   "blocker"
+  ],
+  "abilities": [
+   {
+    "src": "【기동: 메인】【턴 1회】상대의 캐릭터 1장에게 상대의 레스트 상태인 두웅!!을 1장까지 부여할 수 있다: 리더 또는 캐릭터 1장에게 주인의 레스트 상태인 두웅!!을 1장까지 부여한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 1,
+      "from": "rested",
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_attachOwnerDon",
+      "n": 1,
+      "from": "rested"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-023": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【KO 시】상대의 레스트 상태인 카드 2장까지는 다음 상대의 리프레시 페이즈에 액티브 되지 않는다.",
+    "timing": "onKO",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "grant",
+      "target": {
+       "side": "opp",
+       "zone": "card",
+       "count": 2,
+       "upTo": true,
+       "filter": {
+        "state": "rested"
+       }
+      },
+      "keyword": "skipNextRefresh",
+      "duration": "untilNextRefresh"
+     }
+    ]
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】상대의 캐릭터 1장에게 상대의 레스트 상태인 두웅!!을 1장까지 부여할 수 있다: 리더 또는 캐릭터 1장에게 주인의 코스트 에리어의 두웅!!을 1장까지 부여한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 1,
+      "from": "rested",
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_attachOwnerDon",
+      "n": 1,
+      "from": "costArea"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-010": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【기동: 메인】【턴 1회】리더 또는 캐릭터 1장에게 주인의 레스트 상태인 두웅!!을 1장까지 부여한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_attachOwnerDon",
+      "n": 1,
+      "from": "rested"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-012": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】리더 또는 캐릭터 1장에게 주인의 레스트 상태인 두웅!!을 1장까지 부여한다.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_attachOwnerDon",
+      "n": 1,
+      "from": "rested"
+     }
+    ]
+   },
+   {
+    "src": "【KO 시】카드를 1장 뽑는다.",
+    "timing": "onKO",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-015": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 캐릭터 1장에게 상대의 레스트 상태인 두웅!!을 1장까지 부여한다. 그 후, 이번 턴 동안, 상대의 두웅!!이 부여되어 있는 캐릭터 1장까지의 파워 -1000.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 1,
+      "from": "rested"
+     },
+     {
+      "do": "g5_targetDonMin",
+      "action": "power",
+      "amount": -1000,
+      "duration": "turn",
+      "donMin": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-018": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】상대의 두웅!!이 부여되어 있는 파워 3000 이하인 캐릭터를 1장까지 KO 시킨다.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_targetDonMin",
+      "action": "ko",
+      "donMin": 1,
+      "filter": {
+       "powerMax": 3000
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-025": {
+  "keywords": [
+   "blocker"
+  ],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 캐릭터 1장에게 상대의 코스트 에리어의 두웅!!을 2장까지 부여한다. 그 후, 이번 턴 종료 시, 상대의 두웅!!이 3장 이상 부여되어 있는 레스트 상태인 캐릭터 1장까지는 다음 상대의 리프레시 페이즈에 액티브 되지 않는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 2,
+      "from": "costArea"
+     },
+     {
+      "do": "g5_targetDonMin",
+      "action": "grant",
+      "keyword": "skipNextRefresh",
+      "duration": "untilNextRefresh",
+      "donMin": 3,
+      "filter": {
+       "state": "rested"
+      },
+      "at": "endOfThisTurn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-026": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 덱 위에서 3장을 보고, 《이스트 블루》 특징을 가진 카드를 1장까지 공개하고 패에 더한다. 그 후, 남은 카드를 원하는 순서대로 덱 맨 아래로 되돌린다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "search",
+      "look": 3,
+      "filter": {
+       "trait": "이스트 블루"
+      },
+      "take": 1,
+      "reveal": true,
+      "dest": "hand",
+      "rest": "bottom"
+     }
+    ]
+   },
+   {
+    "src": "【기동: 메인】이 캐릭터를 트래시에 놓을 수 있다: 상대의 캐릭터 1장에게 상대의 레스트 상태인 두웅!!을 1장까지 부여한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "toTrash",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 1,
+      "from": "rested"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-027": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 두웅!!이 부여되어 있는 캐릭터를 1장까지 레스트로 한다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_targetDonMin",
+      "action": "rest",
+      "donMin": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-028": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 리더가 《이스트 블루》 특징을 가진 경우, 상대의 캐릭터 1장에게 상대의 코스트 에리어의 두웅!!을 1장까지 부여한다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "leaderTrait": "이스트 블루"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 1,
+      "from": "costArea"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-038": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【메인】상대의 두웅!!이 2장 이상 부여되어 있는 레스트 상태이고 코스트 8 이하인 캐릭터 1장까지는 다음 상대의 리프레시 페이즈에 액티브 되지 않는다.",
+    "timing": "main",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_targetDonMin",
+      "action": "grant",
+      "keyword": "skipNextRefresh",
+      "duration": "untilNextRefresh",
+      "donMin": 2,
+      "filter": {
+       "state": "rested",
+       "costMax": 8
+      }
+     }
+    ]
+   },
+   {
+    "src": "【카운터】이번 배틀 동안, 자신의 「클리크」 1장까지의 파워 +4000.",
+    "timing": "counter",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "self",
+       "zone": "leaderOrCharacter",
+       "count": 1,
+       "upTo": true,
+       "filter": {
+        "name": [
+         "클리크"
+        ]
+       }
+      },
+      "amount": 4000,
+      "duration": "battle"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-004": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 리더가 파워 0 이하인 경우, 이번 턴 동안, 상대의 캐릭터 1장까지의 파워 -3000.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_leaderPowerAtMost": 0,
+     "raw": "자신의 리더가 파워 0 이하인 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      },
+      "amount": -3000,
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-005": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】상대에게 부여되어 있는 두웅!!이 있을 경우, 이번 턴 동안, 이 캐릭터의 파워 +2000.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "g5_oppHasAttachedDon": true,
+     "raw": "상대에게 부여되어 있는 두웅!!이 있을 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "amount": 2000,
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-020": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【메인】이번 턴 동안, 자신의 리더의 파워 +3000 하고, 다음 상대의 엔드 페이즈 종료 시까지, 상대의 캐릭터 1장까지의 파워 -8000. 그 후, 자신의 패 2장을 버릴 수 있다. 버렸을 경우, 상대의 파워 0 이하인 캐릭터를 1장까지 KO 시킨다.",
+    "timing": "main",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "self",
+       "zone": "leader",
+       "count": 1,
+       "upTo": false,
+       "filter": {}
+      },
+      "amount": 3000,
+      "duration": "turn"
+     },
+     {
+      "do": "power",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      },
+      "amount": -8000,
+      "duration": "untilOppTurnEnd"
+     },
+     {
+      "do": "discard",
+      "n": 2,
+      "upTo": false,
+      "optional": true
+     },
+     {
+      "do": "ko",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {
+        "powerMax": 0
+       }
+      },
+      "condition": {
+       "ifPrevDone": true,
+       "raw": "버렸을 경우"
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-022": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "룰상, 자신은 덱이 0장이라도 패배하지 않으며, 덱이 0장이 된 턴 종료 시에 패배한다.",
+    "timing": "static",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "manual",
+      "text": "룰상, 자신은 덱이 0장이라도 패배하지 않으며, 덱이 0장이 된 턴 종료 시에 패배한다"
+     }
+    ]
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】자신의 덱 위에서 4장을 트래시에 놓는다. 그 후, 자신의 덱이 0장인 경우, 자신의 캐릭터를 1장까지 액티브로 한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "trashFromDeckTop",
+      "n": 4
+     },
+     {
+      "do": "setActive",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      },
+      "condition": {
+       "deckAtMost": 0,
+       "raw": "자신의 덱이 0장인 경우"
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 0.667,
+  "unparsed": [
+   "룰상, 자신은 덱이 0장이라도 패배하지 않으며, 덱이 0장이 된 턴 종료 시에 패배한다"
+  ]
+ },
+ "OP15-064": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【기동: 메인】두웅!!-2, 이 캐릭터를 레스트할 수 있다: 자신의 「사토리」와 「호토리」가 있을 경우, 상대의 파워 5000 이하인 캐릭터를 1장까지 레스트로 한다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "returnDon",
+      "n": 2
+     },
+     {
+      "do": "rest",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "optional": true
+     }
+    ],
+    "condition": {
+     "g5_ownNames": [
+      "사토리",
+      "호토리"
+     ],
+     "raw": "자신의 「사토리」와 「호토리」가 있을 경우"
+    },
+    "optional": true,
+    "steps": [
+     {
+      "do": "rest",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {
+        "powerMax": 5000
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-072": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【기동: 메인】두웅!!-2, 이 캐릭터를 레스트할 수 있다: 자신의 「코토리」와 「사토리」가 있을 경우, 이번 턴 동안, 상대의 캐릭터 1장까지의 파워 -3000.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "returnDon",
+      "n": 2
+     },
+     {
+      "do": "rest",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "optional": true
+     }
+    ],
+    "condition": {
+     "g5_ownNames": [
+      "코토리",
+      "사토리"
+     ],
+     "raw": "자신의 「코토리」와 「사토리」가 있을 경우"
+    },
+    "optional": true,
+    "steps": [
+     {
+      "do": "power",
+      "target": {
+       "side": "opp",
+       "zone": "character",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      },
+      "amount": -3000,
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-042": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 패 1장을 버릴 수 있다: 자신의 리더가 「레베카」인 경우, 이번 턴 동안, 이 캐릭터는 【속공】을 얻는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "discard",
+      "n": 1,
+      "upTo": false,
+      "optional": true
+     }
+    ],
+    "condition": {
+     "leaderName": [
+      "레베카"
+     ]
+    },
+    "optional": true,
+    "steps": [
+     {
+      "do": "grant",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "keyword": "rush",
+      "duration": "turn"
+     }
+    ]
+   },
+   {
+    "src": "【KO 시】이 캐릭터 카드를 트래시에서 패에 더한다.",
+    "timing": "onKO",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "thisToHand"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-048": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 패에서 이벤트 1장을 버릴 수 있다: 카드를 2장 뽑는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "discard",
+      "n": 1,
+      "filter": {
+       "type": "event"
+      },
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 2
+     }
+    ]
+   },
+   {
+    "src": "【상대의 턴 동안】【KO 시】상대는 자신의 패 1장을 덱 맨 아래로 되돌린다.",
+    "timing": "onKO",
+    "during": "oppTurn",
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_oppHandToDeckBottom",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-091": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 트래시에서 카드를 1장까지 주인의 덱 맨 아래로 되돌린다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_oppTrashToDeckBottom",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-073": {
+  "keywords": [
+   "blocker"
+  ],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 패에서 코스트 1인, 「신병」이나 《신관》 특징을 가진 캐릭터 카드를 1장까지 등장시킨다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "play",
+      "from": "hand",
+      "filter": {
+       "cost": 1,
+       "type": "character",
+       "anyOf": [
+        {
+         "name": "신병"
+        },
+        {
+         "trait": "신관"
+        }
+       ]
+      },
+      "n": 1,
+      "upTo": true,
+      "state": "active"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-008": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 캐릭터 1장에게 상대의 레스트 상태인 두웅!!을 3장까지 부여한다. 그 후, 이번 턴 동안, 이 캐릭터는 【속공】을 얻는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_attachOppDon",
+      "n": 3,
+      "from": "rested"
+     },
+     {
+      "do": "grant",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "keyword": "rush",
+      "duration": "turn"
+     }
+    ]
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】 이 캐릭터가 등장한 턴인 경우, 이번 턴 동안, 상대의 모든 캐릭터는 그 캐릭터에 부여되어 있는 두웅!! 1장당 파워 -1000.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": {
+     "g5_playedThisTurn": true,
+     "raw": "이 캐릭터가 등장한 턴인 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_powerPerDonAll",
+      "per": -1000,
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-024": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 두웅!!을 3장까지 액티브로 한다. 그 후, 이번 턴 동안, 자신은 캐릭터 카드를 등장시킬 수 없다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "setDonActive",
+      "n": 3,
+      "upTo": true,
+      "side": "self"
+     },
+     {
+      "do": "g5_playBan",
+      "filter": {
+       "type": "character"
+      }
+     }
+    ]
+   },
+   {
+    "src": "【KO 시】상대의 카드를 1장까지 레스트로 한다.",
+    "timing": "onKO",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "rest",
+      "target": {
+       "side": "opp",
+       "zone": "card",
+       "count": 1,
+       "upTo": true,
+       "filter": {}
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-021": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【자신의 턴 동안】이 캐릭터가 레스트 되었을 때, 자신의 라이프 위에서 1장을 패에 더할 수 있다. 이 경우, 상대의 레스트 상태인 캐릭터 또는 스테이지 1장까지는 다음 상대의 리프레시 페이즈에 액티브 되지 않는다.",
+    "timing": "onRested",
+    "during": "yourTurn",
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "lifeToHand",
+      "n": 1,
+      "side": "self",
+      "from": "top",
+      "optional": true
+     },
+     {
+      "do": "g5_skipRefreshCharOrStage",
+      "n": 1,
+      "condition": {
+       "ifPrevDone": true
+      }
+     }
+    ],
+    "eventWhen": "이 캐릭터가 레스트 되었을 때",
+    "event": {
+     "who": "this"
+    },
+    "fallbackTiming": "onEvent"
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-044": {
+  "keywords": [
+   "blocker"
+  ],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 덱 위에서 1장을 공개하고 그 카드가 『흰 수염 해적단』을 포함한 특징을 가진 경우, 카드를 2장 뽑고, 자신의 패 1장을 버린다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_revealTop"
+     },
+     {
+      "do": "draw",
+      "n": 2,
+      "condition": {
+       "g5_revealedMatch": {
+        "traitContains": "흰 수염 해적단"
+       }
+      }
+     },
+     {
+      "do": "discard",
+      "n": 1,
+      "upTo": false,
+      "condition": {
+       "g5_revealedMatch": {
+        "traitContains": "흰 수염 해적단"
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-065": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 덱 위에서 1장을 공개한다. 공개한 카드가 코스트 2 이하인 경우, 두웅!! 덱에서 두웅!!을 1장까지 레스트 상태로 추가한다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_revealTop"
+     },
+     {
+      "do": "addDon",
+      "n": 1,
+      "upTo": true,
+      "state": "rested",
+      "condition": {
+       "g5_revealedMatch": {
+        "costMax": 2
+       }
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-060": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【상대의 어택 시】【턴 1회】두웅!!-1: 자신의 리더 또는 《돈키호테 해적단》 특징을 가진 캐릭터를 1장 선택한다. 선택한 카드로 어택 대상을 변경한다.",
+    "timing": "onOppAttack",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [
+     {
+      "do": "returnDon",
+      "n": 1
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_redirectAttack",
+      "filter": {
+       "trait": "돈키호테 해적단"
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-104": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 트래시에서 코스트 4 이하인 《스릴러 바크 해적단》 특징을 가진 캐릭터 카드를 1장까지 라이프 맨 위에 앞면으로 더하거나 등장시킨다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "choose",
+      "options": [
+       [
+        {
+         "do": "g5_trashToLifeFaceUp",
+         "filter": {
+          "costMax": 4,
+          "trait": "스릴러 바크 해적단",
+          "type": "character"
+         }
+        }
+       ],
+       [
+        {
+         "do": "play",
+         "from": "trash",
+         "filter": {
+          "costMax": 4,
+          "trait": "스릴러 바크 해적단",
+          "type": "character"
+         },
+         "n": 1,
+         "upTo": true,
+         "state": "active"
+        }
+       ]
+      ]
+     }
+    ]
+   },
+   {
+    "src": "【트리거】자신의 트래시에서 코스트 4 이하인 캐릭터 카드를 1장까지 등장시킨다.",
+    "timing": "trigger",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "play",
+      "from": "trash",
+      "filter": {
+       "costMax": 4,
+       "type": "character"
+      },
+      "n": 1,
+      "upTo": true,
+      "state": "active"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-115": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【상대의 턴 동안】【KO 시】자신의 덱 위에서 1장까지를 라이프 맨 위에 더한다. 그 후, 자신은 1 대미지를 받는다.",
+    "timing": "onKO",
+    "during": "oppTurn",
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "addLife",
+      "from": "deckTop",
+      "n": 1,
+      "upTo": true,
+      "faceUp": false
+     },
+     {
+      "do": "g5_selfDamage",
+      "n": 1
+     }
+    ]
+   },
+   {
+    "src": "【트리거】자신의 리더가 《구사 해적단》 특징을 가진 경우, 이 카드를 등장시킨다.",
+    "timing": "trigger",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "leaderTrait": "구사 해적단"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "play",
+      "card": "this"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-002": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【어택 시】【상대의 어택 시】자신의 패에서 이벤트나 스테이지 카드를 원하는 수만큼 버릴 수 있다.  버린 카드 1장당, 이번 배틀 동안, 이 리더의 파워 +1000.",
+    "timing": "whenAttacking",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_discardAnyForPower",
+      "filter": {
+       "typeAny": [
+        "event",
+        "stage"
+       ]
+      },
+      "per": 1000,
+      "duration": "battle"
+     }
+    ],
+    "timing2": "onOppAttack"
+   },
+   {
+    "src": "【기동: 메인】【턴 1회】이번 턴 동안, 자신이 원래 코스트가 3 이상인 이벤트를 발동한 경우, 카드를 1장 뽑는다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": {
+     "g5_usedEventCostAtLeast": 3,
+     "raw": "이번 턴 동안, 자신이 원래 코스트가 3 이상인 이벤트를 발동한 경우"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-014": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "이 캐릭터가 KO 당할 경우, 대신 자신의 패에서 이벤트 1장을 버릴 수 있다.",
+    "timing": "replacement",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "discard",
+      "n": 1,
+      "filter": {
+       "type": "event"
+      },
+      "optional": true
+     }
+    ],
+    "replace": {
+     "event": "ko",
+     "target": {
+      "side": "self",
+      "zone": "character",
+      "count": 1,
+      "upTo": false,
+      "filter": {},
+      "thisCard": true
+     }
+    }
+   },
+   {
+    "src": "【등장 시】자신의 패에서 원래 코스트가 3 이하인 《드레스로자》 특징을 가진 이벤트를 1장까지 발동한다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_activateEventFromHand",
+      "filter": {
+       "baseCostMax": 3,
+       "trait": "드레스로자"
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-031": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】상대의 레스트 상태인 캐릭터를 1장까지 선택한다. 선택한 캐릭터의 코스트가 그 캐릭터에게 부여되어 있는 두웅!! 수와 같은 경우, KO 시킨다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_koIfCostEqDon"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-037": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【메인】자신의 덱 위에서 5장을 보고, 「강하고 약한 건 결과가 말해주는 거다….」 이외의 《이스트 블루》 특징을 가진 카드를 1장까지 공개하고 패에 더한다. 그 후, 남은 카드를 원하는 순서대로 덱 맨 아래로 되돌린다.",
+    "timing": "main",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "search",
+      "look": 5,
+      "filter": {
+       "trait": "이스트 블루",
+       "notName": "강하고 약한 건 결과가 말해주는 거다…."
+      },
+      "take": 1,
+      "reveal": true,
+      "dest": "hand",
+      "rest": "bottom"
+     }
+    ]
+   },
+   {
+    "src": "【트리거】카드를 1장 뽑는다.",
+    "timing": "trigger",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-101": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 패 1장을 버릴 수 있다: 자신의 덱 위에서 5장을 보고, 「몽블랑 노랜드」 또는 《샨도라의 전사》 특징을 가진 카드를 합계 2장까지 공개하고 패에 더한다. 그 후, 남은 카드를 원하는 순서대로 덱 맨 아래로 되돌린다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "discard",
+      "n": 1,
+      "upTo": false,
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "search",
+      "look": 5,
+      "filter": {
+       "anyOf": [
+        {
+         "name": "몽블랑 노랜드"
+        },
+        {
+         "trait": "샨도라의 전사"
+        }
+       ]
+      },
+      "take": 2,
+      "reveal": true,
+      "dest": "hand",
+      "rest": "bottom"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-059": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【상대의 어택 시】이 캐릭터를 레스트할 수 있다: 상대는 자신의 액티브 상태인 두웅!! 1장을 두웅!! 덱으로 되돌릴 수 있다. 되돌리지 않았다면, 이번 턴 동안, 상대의 리더 또는 캐릭터 1장까지의 파워 -2000.",
+    "timing": "onOppAttack",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [
+     {
+      "do": "rest",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "optional": true
+     }
+    ],
+    "condition": null,
+    "optional": true,
+    "steps": [
+     {
+      "do": "g5_oppReturnDonOrPower",
+      "amount": -2000,
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-086": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【등장 시】자신의 리더가 《밀짚모자 일당》 특징을 가진 경우, 자신의 트래시에서 코스트 7 이하인 《밀짚모자 일당》 특징을 가진 캐릭터 카드를 1장까지 등장시킨다. 이 효과로 등장시킨 캐릭터는 이번 턴 동안, 【속공】을 얻는다.",
+    "timing": "onPlay",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "leaderTrait": "밀짚모자 일당"
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_markChars"
+     },
+     {
+      "do": "play",
+      "from": "trash",
+      "filter": {
+       "costMax": 7,
+       "trait": "밀짚모자 일당",
+       "type": "character"
+      },
+      "n": 1,
+      "upTo": true,
+      "state": "active"
+     },
+     {
+      "do": "g5_grantNewChars",
+      "keyword": "rush",
+      "duration": "turn"
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-041": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【상대의 턴 동안】자신의 캐릭터가 등장했을 때, 카드를 1장 뽑는다.",
+    "timing": "onCharPlayed",
+    "during": "oppTurn",
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "draw",
+      "n": 1
+     }
+    ],
+    "eventWhen": "자신의 캐릭터가 등장했을 때",
+    "event": {
+     "side": "self"
+    }
+   },
+   {
+    "src": "【두웅!!×1】【턴 1회】자신의 원래 파워가 5000 이상인 《아마존 릴리》 또는 《구사 해적단》 특징을 가진 캐릭터가 KO 당했을 때, 상대의 라이프 위에서 1장까지를 주인의 패에 더한다.",
+    "timing": "onEvent",
+    "during": null,
+    "donReq": 1,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "lifeToHand",
+      "n": 1,
+      "upTo": true,
+      "side": "opp",
+      "from": "top"
+     }
+    ],
+    "eventWhen": "자신의 원래 파워가 5000 이상인 《아마존 릴리》 또는 《구사 해적단》 특징을 가진 캐릭터가 KO 당했을 때"
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP15-119": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "자신 필드의 두웅!!이 6장 이상인 경우, 이 캐릭터는 【속공】을 얻는다.",
+    "timing": "static",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": {
+     "donFieldAtLeast": 6
+    },
+    "optional": false,
+    "steps": [
+     {
+      "do": "grant",
+      "target": {
+       "side": "self",
+       "zone": "character",
+       "count": 1,
+       "upTo": false,
+       "filter": {},
+       "thisCard": true
+      },
+      "keyword": "rush",
+      "duration": "continuous"
+     }
+    ]
+   },
+   {
+    "src": "상대가 이벤트 또는 【블로커】를 발동했을 때, 자신의 라이프 위에서 1장까지를 공개한다. 이번 턴 동안, 공개한 카드의 코스트 1당, 이 캐릭터의 파워 +1000.",
+    "timing": "onEventCardUsed",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_revealLifeTopPower",
+      "per": 1000,
+      "duration": "turn"
+     }
+    ],
+    "eventWhen": "상대가 이벤트 또는 【블로커】를 발동했을 때",
+    "timing2": "onBlockerUsed",
+    "event": {
+     "side": "opp"
+    }
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-001": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【기동: 메인】【턴 1회】자신의 《초신성》 또는 《하트 해적단》 특징을 가진 캐릭터 2장을 선택한다. 이번 턴 동안, 선택한 캐릭터 각각의 원래 파워를 맞바꾼다.",
+    "timing": "activateMain",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": true,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_swapBasePower",
+      "side": "self",
+      "filter": {
+       "traitAny": [
+        "초신성",
+        "하트 해적단"
+       ]
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ },
+ "OP14-017": {
+  "keywords": [],
+  "abilities": [
+   {
+    "src": "【메인】상대의 원래 파워가 9000 이하인 캐릭터 2장을 선택한다. 이번 턴 동안, 선택한 캐릭터 각각의 원래 파워를 맞바꾼다.",
+    "timing": "main",
+    "during": null,
+    "donReq": 0,
+    "oncePerTurn": false,
+    "cost": [],
+    "condition": null,
+    "optional": false,
+    "steps": [
+     {
+      "do": "g5_swapBasePower",
+      "side": "opp",
+      "filter": {
+       "basePowerMax": 9000
+      }
+     }
+    ]
+   }
+  ],
+  "coverage": 1,
+  "unparsed": []
+ }
+}
