@@ -52,3 +52,5 @@
 .board .field-piece + .zlabel{margin-top:5px}
 .board .pile.trash:has(img) b{right:0;bottom:-4px;transform:translateY(58%);border-radius:1px}
 .board .zone>div:has(.pile.trash img)>.zlabel{margin-top:10px}
+/* Tutor indications are advisory: no overlay or automatic card selection. */
+.board .mid>.table-tutor{order:-1;flex:1 0 100%;box-sizing:border-box;max-width:100%;background:#fff9e9;color:#263e36;border:1px solid #778e7b;border-left:5px solid #346457;border-radius:10px 10px 10px 2px;padding:8px 13px;line-height:1.5;word-break:keep-all;overflow-wrap:anywhere}.table-tutor .tutor-title{display:block;color:#2c5347;font-size:14px}.table-tutor .tutor-line{display:block;font-size:15px}.board .mid:has(>.table-tutor){flex-wrap:wrap}.play-wrap .tutor-focus{outline:3px solid #eeae43;outline-offset:2px}.arena-controls #practice-guide{width:auto}.prehand.intro .order-lesson{margin:10px 0 6px}

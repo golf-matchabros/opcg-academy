@@ -1,11 +1,12 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202611262018';
-import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202611262018';
-import { easySentence, glossify } from './easy.js?v=202611262018';
-import { evalPlay, roleOf } from './coach.js?v=202611262018';
-import { EffectReader, collectEffects } from './effect-reader.js?v=202611262018';
-import { donArea, attachedDon } from './don.js?v=202611262018';
-import { cardMentor, mentorHtml } from './card-mentor.js?v=202611262018';
+import * as E from '../engine/core.js?v=202612011244';
+import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612011244';
+import { easySentence, glossify } from './easy.js?v=202612011244';
+import { evalPlay, roleOf } from './coach.js?v=202612011244';
+import { EffectReader, collectEffects } from './effect-reader.js?v=202612011244';
+import { donArea, attachedDon } from './don.js?v=202612011244';
+import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612011244';
+import { cardMentor, mentorHtml } from './card-mentor.js?v=202612011244';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
 const KW_TIP = { blocker: '블로커: 상대가 어택하면 이 캐릭터를 눕혀서 대신 막을 수 있어요', rush: '속공: 나온 턴에 바로 어택할 수 있어요', rushCharacter: '속공(캐릭터): 나온 턴에 상대 캐릭터만 어택할 수 있어요', doubleAttack: '더블 어택: 리더를 맞히면 라이프 2장', banish: '배니시: 맞은 라이프가 트래시로 (트리거 불가)', unblockable: '블록 불가: 블로커로 막을 수 없어요' };
@@ -19,17 +20,26 @@ export function imgSrc(c) { return c ? `${c.thumb || c.img}?v=${IMGV}` : ''; }
 export function imgBig(c) { return c ? `img/m/${c.no}.webp?v=${IMGV}` : ''; }
 export function imgFallback(el, c) { el.onerror = () => { el.onerror = null; if (c && c.src) el.src = c.src; }; }
 
+// The same glyph and word travel together in the legend, card captions and prompts.
+const MARK = {legal:['○','행동 가능'], effect:['◇','효과 가능'], recommended:['★','추천'], target:['◎','대상'], selected:['✓','선택됨'], lesson:['⚑','레슨']};
+const mark = key => '<span class="bl-mark bl-'+key+'"><b aria-hidden="true">'+MARK[key][0]+'</b> '+MARK[key][1]+'</span>';
+const legend = '<div class="bl-legend" role="group" aria-label="보드 표시 안내"><strong>보드 표시</strong>'+Object.keys(MARK).map(mark).join('')+'</div>';
+let boardSequence=0;
 export class Board {
   // opts: { me, mode:'practice'|'ai'|'demo'|'lesson'|'online'|'hotseat', send(action) -> Promise, onCardInfo(no), speed, panel:Element }
   constructor(root, db, opts) {
-    this.root = root; this.db = db; this.o = Object.assign({ me: 0, speed: 1, slow: false }, opts);
+    this.boardId = ++boardSequence; this.root = root; this.db = db; this.o = Object.assign({ me: 0, speed: 1, slow: false }, opts);
     this.G = null; this.sel = null; this.picks = []; this.rects = {}; this.busy = false; this.sending = false; this.revision = 0; this.destroyed = false;
-    if (this.o.assist === undefined) this.o.assist = localStorage.getItem('assist') !== '0';
-    if (this.o.coach === undefined) this.o.coach = true;
-    root.innerHTML = `<div class="play-wrap"><div class="board"></div><aside class="panel"><section class="effect-reader" aria-label="효과 읽기"></section><div class="assist"></div><div class="preview" style="display:none"></div><div style="display:flex;gap:6px;flex-wrap:wrap"><div class="sizebar">카드 크기 <button data-sz="s">작게</button><button data-sz="m">보통</button><button data-sz="l">크게</button></div><div class="sizebar">확대 보기 <button class="zm">${localStorage.getItem('zoom') === '0' ? '꺼짐' : '켜짐'}</button></div><button class="ghost as">초보 도우미: ${this.o.assist ? '켜짐' : '꺼짐'}</button><button class="ghost sp">연출 속도: 보통</button><button class="ghost lg">로그 지우기</button></div><details class="match-log"><summary>대전 로그</summary><div class="log"></div></details></aside></div>`;
+    // The selected match is the source of truth, never a previous match's helper setting.
+    const practice = this.o.mode === 'practice';
+    this.o.coach = practice && this.o.tableTutor === true;
+    this.o.assist = this.o.coach;
+    const reader = '<section class="effect-reader" aria-label="효과 읽기"></section>';
+    const archive = practice && !this.o.coach;
+    const settings = '<details class="board-settings"><summary>화면 설정</summary><div class="board-setting-controls">';
+    root.innerHTML = `<div class="play-wrap${practice ? ' practice-flow' : ''}"><div class="board"></div><aside class="panel">${archive ? '<details class="effect-archive"><summary>효과 기록</summary>'+reader+'</details>' : reader}<div class="assist"></div><div class="preview" style="display:none"></div>${settings}<div class="sizebar">카드 크기 <button data-sz="s">작게</button><button data-sz="m">보통</button><button data-sz="l">크게</button></div><div class="sizebar">확대 보기 <button class="zm">${localStorage.getItem('zoom') === '0' ? '꺼짐' : '켜짐'}</button></div><button class="ghost sp">연출 속도: 보통</button></div></details><details class="match-log"><summary>대전 로그</summary><div class="log"></div><button type="button" class="ghost lg">로그 지우기</button></details></aside></div>`;
     this.el = root.querySelector('.board');
     this.asEl = root.querySelector('.assist'); this.pvEl = root.querySelector('.preview');
-    root.querySelector('.as').onclick = (e) => { this.closeMenu(); this.pvEl.style.display = 'none'; this.o.assist = !this.o.assist; localStorage.setItem('assist', this.o.assist ? '1' : '0'); e.target.textContent = '초보 도우미: ' + (this.o.assist ? '켜짐' : '꺼짐'); this.render(); };
     this.el.addEventListener('mouseover', e => { const n = e.target.closest('[data-uid]'); if (n && n.dataset.uid !== this._hov) { this._hov = n.dataset.uid; this.preview(n.dataset.uid); } });
     this.el.addEventListener('mouseleave', () => { this._hov = null; this.pvEl.style.display = 'none'; this.hideZoom(); });
     // 카드 크기
@@ -39,7 +49,7 @@ export class Board {
     root.querySelector('.zm').onclick = (e) => { const on = localStorage.getItem('zoom') === '0'; localStorage.setItem('zoom', on ? '1' : '0'); e.target.textContent = on ? '켜짐' : '꺼짐'; if (!on) this.hideZoom(); };
     // 확대 보기: 카드에 마우스를 올리면 크게
     this.el.addEventListener('mousemove', e => {
-      if (this.busy || localStorage.getItem('zoom') === '0') { this.hideZoom(); return; }
+      if (this.busy || this.menu || this.inspectDialog?.open || localStorage.getItem('zoom') === '0') { this.hideZoom(); return; }
       const n = e.target.closest('[data-uid]'); const c = n && n.dataset.uid && this.cardOf(n.dataset.uid);
       if (!c) { this.hideZoom(); return; }
       if (!this.zoomEl) { this.zoomEl = document.createElement('div'); this.zoomEl.className = 'zoom'; this.zoomEl.innerHTML = '<img>'; document.body.appendChild(this.zoomEl); }
@@ -59,13 +69,14 @@ export class Board {
     const panel = root.querySelector('.panel');
     this.readerLayout = window.matchMedia('(max-width:760px)');
     this.placeReader = () => {
+      if (archive) return; // Quiet practice keeps read-only results folded, including on mobile.
       if (this.readerLayout.matches) this.el.before(this.reader.el);
       else panel.prepend(this.reader.el);
     };
     this.placeReader(); this.readerLayout.addEventListener('change',this.placeReader);
     this.logEl = root.querySelector('.log');
+    root.querySelector('.lg').onclick = () => { this.logEl.textContent = ''; };
     root.querySelector('.sp').onclick = (e) => { const s = [1, 1.8, 0.5]; const n = ['보통', '천천히', '빠르게']; this.spi = ((this.spi || 0) + 1) % 3; this.o.speed = s[this.spi]; e.target.textContent = '연출 속도: ' + n[this.spi]; };
-    root.querySelector('.lg').onclick = () => { this.logEl.innerHTML = ''; };
     this.el.addEventListener('click', e => this.onClick(e));
     this.el.addEventListener('keydown', e => { if ((e.key === 'Enter' || e.key === ' ') && e.target.matches('[data-trash]')) { e.preventDefault(); e.target.click(); } });
     document.addEventListener('click', this._docClick = (e) => { if (this.menu && !this.menu.contains(e.target)) this.closeMenu(); }, true);
@@ -73,9 +84,11 @@ export class Board {
   hideZoom() { if (this.zoomEl) this.zoomEl.style.display = 'none'; }
   destroy() { this.destroyed = true; this.inspectDialog?.close(); this.reader.close(); this.readerLayout.removeEventListener('change',this.placeReader); document.removeEventListener('click', this._docClick, true); this.closeMenu(); if (this.zoomEl) { this.zoomEl.remove(); this.zoomEl = null; } }
   get me() { return this.o.me; }
+  get tutoring() { return this.o.mode === 'practice' && this.o.tableTutor === true && !this.observing; }
+  get plainPractice() { return this.o.mode === 'practice' && !this.o.tableTutor; }
   get observing() { return this.o.mode === 'demo' || !!this.G?.ai?.[this.me]; }
   C(no) { return this.db.cards.get(no); }
-  cardOf(uid) { const i = this.G.cards[uid]; return i && !i.hidden ? this.C(i.no) : null; }
+  cardOf(uid) { return visibleTutorCard(this.G,this.db,this.me,uid); }
 
   // ---------- 렌더 ----------
   captureRects() {
@@ -93,9 +106,14 @@ export class Board {
     this.legal = legal;
     const pend = G.pending && G.pending.p === me && !this.observing ? G.pending : null;
     const optSet = new Set(this.sel?.mode === 'replace' ? G.players[me].chars : pend?.options || []);
-    if (this.o.coach && this.o.assist && this.isMyMain()) this.computePlan(); else this.plan = null;
-    this.computeAssist(pend);
+    if (!this.tutoring && this.o.coach && this.o.assist && this.isMyMain()) this.computePlan(); else this.plan = null;
+    if (this.tutoring) { this.rec = null; if (this.asEl) this.asEl.textContent = ''; }
+    else this.computeAssist(pend);
     const atkTargets = this.sel?.mode === 'attack' ? new Set(E.attackTargets(G, this.db, this.sel.uid)) : new Set();
+    const stem = uid => 'bl-'+this.boardId+'-'+esc(uid);
+    // Labels live in their own row: rotated field cards and enlarged hands keep their frames.
+    const marks = this.plainPractice ? ['target','selected'] : Object.keys(MARK);
+    const caption = uid => !this.cardOf(uid) ? '' : '<label class="bl-caption" id="'+stem(uid)+'-caption" for="'+stem(uid)+'">'+marks.map(mark).join('')+'</label>';
     const cardHtml = (uid, extra = '') => {
       const i = G.cards[uid];
       if (!i || i.hidden) return `<div class="card back" data-uid="${uid}"></div>`;
@@ -103,28 +121,29 @@ export class Board {
       const onField = ['leader', 'chars', 'stage'].includes(i.zone) || G.players[i.owner].leader === uid;
       let cls = 'card';
       if (i.rested && onField) cls += ' rested';
-      if (!this.sel && (legal.play.includes(uid) || legal.attack.includes(uid) || legal.activate.some(x => x.uid === uid) || (legal.attachDon && i.owner === me && (G.players[me].leader === uid || i.zone === 'chars')))) cls += ' can';
+      if (!this.plainPractice && !this.sel && (legal.play.includes(uid) || legal.attack.includes(uid) || legal.activate.some(x => x.uid === uid) || (legal.attachDon && i.owner === me && (G.players[me].leader === uid || i.zone === 'chars')))) cls += ' can';
       if (optSet.has(uid)) cls += ' opt';
-      if (this.picks.includes(uid)) cls += ' picked';
+      if (this.picks.includes(uid) || this.sel?.uid === uid) cls += ' picked';
+      if (!this.plainPractice && !this.sel && legal.activate.some(x => x.uid === uid)) cls += ' bl-activatable';
       if (atkTargets.has(uid)) cls += ' opt atk';
       let badges = '';
       if (i.zone === 'hand' && pend && pend.type === 'counter' && optSet.has(uid)) badges += `<div class="cb">${c.type === 'event' ? '이벤트' : '+' + c.counter}</div>`;
-      if (this.rec && this.rec.includes(uid)) cls += ' rec';
+      if (!this.sel && this.rec && this.rec.includes(uid)) cls += ' rec';
       if (onField && c.type !== 'stage') {
         const pw = E.power(G, this.db, uid), bp = c.power || 0;
         badges += `<div class="pw ${pw > bp ? 'up' : pw < bp ? 'down' : ''}">${pw}</div>`;
         const kws = Object.keys(KW_LABEL).filter(k => E.hasKw(G, this.db, uid, k));
-        if (kws.length) badges += `<div class="kw">${kws.map(k => `<span data-tip="${esc(KW_TIP[k] || '')}">${KW_LABEL[k]}</span>`).join('')}</div>`;
+        if (kws.length) badges += `<div class="kw">${kws.map(k => `<span${this.plainPractice ? '' : ' data-tip="'+esc(KW_TIP[k] || '')+'"'}>${KW_LABEL[k]}</span>`).join('')}</div>`;
       }
       const explainDefense = this.o.assist && i.owner === me && ((pend?.type === 'counter' && i.zone === 'hand') || (pend?.type === 'block' && i.zone === 'chars'));
       const locked = this.busy || this.sending || (pend && !optSet.has(uid) && !explainDefense) || (this.sel && !optSet.has(uid) && !atkTargets.has(uid));
-      return `<button type="button" ${locked && !(onField && i.owner===op) ? 'disabled' : ''} class="${cls}" data-uid="${uid}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><img alt="" src="${imgSrc(c)}" data-src2="${c.src}" loading="lazy">${badges}${this.coachTags(uid)}${extra}</button>`;
+      return `<button type="button" ${locked && !(onField && i.owner===op) ? 'disabled' : ''} class="${cls}" id="${stem(uid)}" aria-describedby="${stem(uid)}-caption" ${pend && ['target','search'].includes(pend.type) && optSet.has(uid) ? `aria-pressed="${this.picks.includes(uid)}"` : ''} data-uid="${uid}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><img alt="" src="${imgSrc(c)}" data-src2="${c.src}" loading="lazy">${badges}${this.coachTags(uid)}${extra}</button>`;
     };
-    const lifeHtml = (P, p) => `<div class="life" data-pile="life${p}" data-tip="라이프: 리더가 맞으면 1장씩 손패로 가요. 0장일 때 한 번 더 맞으면 패배!"><div class="stack">${P.life.map((l, k) => { const c = l.faceUp && !l.hidden && this.cardOf(l.uid); return c ? `<div class="lc face-up" style="top:${k * 8}px" data-life="${p}" title="공개 라이프: ${esc(c.name)}"><img alt="${esc(c.name)}" src="${esc(imgSrc(c))}"></div>` : `<div class="lc back" style="top:${k * 8}px" data-life="${p}" title="비공개 라이프"></div>`; }).join('')}</div><div class="num">${P.life.length}</div><div class="zlabel">라이프</div></div>`;
+    const lifeHtml = (P, p) => `<div class="life" data-pile="life${p}" ${this.plainPractice ? '' : 'data-tip="라이프: 리더가 맞으면 1장씩 손패로 가요. 0장일 때 한 번 더 맞으면 패배!"'}><div class="stack">${P.life.map((l, k) => { const c = l.faceUp && !l.hidden && this.cardOf(l.uid); return c ? `<div class="lc face-up" style="top:${k * 8}px" data-life="${p}" title="공개 라이프: ${esc(c.name)}"><img alt="${esc(c.name)}" src="${esc(imgSrc(c))}"></div>` : `<div class="lc back" style="top:${k * 8}px" data-life="${p}" title="비공개 라이프"></div>`; }).join('')}</div><div class="num">${P.life.length}</div><div class="zlabel">라이프</div></div>`;
     const fieldSlot = uid => {
       const card = G.cards[uid];
       const attached = card && !card.hidden && card.don > 0 ? attachedDon(uid, card.don, esc(this.C(card.no).name)) : '';
-      return `<div class="field-piece${attached ? ' with-don' : ''}"><div class="slot">${cardHtml(uid)}</div>${attached}</div>`;
+      return `<div class="field-piece${attached ? ' with-don' : ''}"><div class="slot">${cardHtml(uid)}</div>${attached}${caption(uid)}</div>`;
     };
     const pileHtml = (P, p) => {
       const top = P.trash[P.trash.length - 1]; const tc = top && G.cards[top] && !G.cards[top].hidden ? this.C(G.cards[top].no) : null;
@@ -146,10 +165,11 @@ export class Board {
     const turnTxt = G.winner !== null ? '게임 종료' : `<span class="mat-turn">${G.turn}턴</span> <b>${esc(G.players[G.active].name)}</b> <span class="mat-phase">${esc(PHASE[G.phase] || G.phase)} 페이즈</span>`;
     this.el.innerHTML = `
       <div class="side opp">${rail(op)}${fieldRow(op)}<div class="hand" data-pile="hand${op}">${O.hand.map(() => '<div class="card back"></div>').join('')}<span class="mut" style="align-self:center;font-size:12px">상대 패 ${O.hand.length}장</span></div></div>
-      <div class="mid"><div class="turn-status"><div class="comic-turn-heading">${leaderInset}<div>${leaderCaption}<div class="phase">${turnTxt}${G.battle ? ' · <span class="comic-battle">배틀 중</span>' : ''}</div></div></div>${this.turnRules()}</div><div class="ctrl" aria-live="polite"></div></div>
-      <div class="side me">${rail(me)}${fieldRow(me)}<div class="hand" data-pile="hand${me}">${P.hand.map(u => cardHtml(u)).join('')}</div></div>`;
+      <div class="mid"><div class="turn-status"><div class="comic-turn-heading">${leaderInset}<div>${leaderCaption}<div class="phase">${turnTxt}${G.battle ? ' · <span class="comic-battle">배틀 중</span>' : ''}</div></div></div>${this.turnRules()}</div>${this.tutoring ? '<section class="table-tutor" role="status" aria-live="polite" aria-atomic="true"><span class="tutor-art"></span><div class="tutor-copy"><small class="tutor-kind"></small><strong class="tutor-title"></strong><span class="tutor-line"></span><small class="tutor-facts"></small></div></section>' : ''}<div class="ctrl" aria-live="polite"></div></div>
+      <div class="side me">${rail(me)}${this.o.mode === 'practice' ? '' : legend}${fieldRow(me)}<div class="hand" data-pile="hand${me}">${P.hand.map(u => `<div class="bl-hand-piece">${cardHtml(u)}${caption(u)}</div>`).join('')}</div></div>`;
     this.el.querySelectorAll('img[data-src2]').forEach(im => { im.onerror = () => { im.onerror = null; im.src = im.dataset.src2; }; });
     this.renderCtrl(pend);
+    if (this.tutoring) this.renderTutor();
     try { this.drawCallout(); } catch (e) { console.warn(e); }
     if (G.winner !== null && !this.busy) {
       const w = document.createElement('div'); w.className = 'winbox';
@@ -158,9 +178,28 @@ export class Board {
       this.el.appendChild(w);
     }
   }
+  renderTutor() {
+    const bubble = this.el.querySelector('.table-tutor'); if (!bubble) return;
+    const tip = tableTutor(this.G, this.db, this.me, {legal:this.legal, sel:this.sel, picks:this.picks, busy:this.busy || this.sending, reading:!!this.reader?.wait});
+    const c = visibleTutorCard(this.G,this.db,this.me,tip.subject);
+    const art = bubble.querySelector('.tutor-art');
+    art.innerHTML = c ? '<img alt="' + esc(c.name) + '" src="' + esc(imgSrc(c)) + '">' : '';
+    bubble.querySelector('.tutor-kind').textContent = {recommendation:'추천 행동',candidates:'선택 가능 · 직접 고르기',status:'진행 안내'}[tip.kind];
+    bubble.querySelector('.tutor-facts').textContent = tip.facts;
+    bubble.querySelector('.tutor-title').textContent = tip.action;
+    bubble.querySelector('.tutor-line').textContent = (tip.kind==='recommendation' ? '이유 · ' : '') + tip.why;
+    const cards = new Set(tip.cards), controls = new Set(tip.controls);
+    for (const node of this.el.querySelectorAll('button[data-uid],button[data-a],button[data-opt]')) {
+      const {uid,a,opt} = node.dataset;
+      const marked = !node.disabled && (cards.has(uid) || controls.has(a) || (opt !== undefined && controls.has('option')));
+      node.classList.toggle('tutor-candidate', marked && tip.kind === 'candidates');
+      node.classList.toggle('tutor-focus', marked && tip.kind !== 'candidates');
+    }
+    if (controls.has('reader')) this.reader.el.querySelector('[data-reader-continue]')?.classList.add('tutor-focus');
+  }
   turnRules() {
     const G = this.G;
-    if (!G.turn || G.winner !== null) return '';
+    if (this.o.mode === 'practice' || !G.turn || G.winner !== null) return '';
     const P = G.players[G.active], who = G.active === this.me ? '내' : '상대';
     const first = G.turn === 1;
     const rule = firstPersonalTurn(G, G.active) ? '각 플레이어는 자신의 첫 턴에 어택할 수 없어요.' : '레스트한 카드는 어택할 수 없어요. 이번 턴에 나온 캐릭터도 속공 등이 없으면 어택할 수 없어요.';
@@ -213,7 +252,7 @@ export class Board {
   }
   coachTags(uid) {
     // 카드 위에 붙는 감독 표시 (연습 모드에서만)
-    if (!this.o.coach || !this.o.assist || this.sel || !this.isMyMain()) return '';
+    if (this.tutoring || !this.o.coach || !this.o.assist || this.sel || !this.isMyMain()) return '';
     const G = this.G, i = G.cards[uid]; if (!i || i.owner !== this.me) return '';
     const c = this.C(i.no); const L = this.legal; const P = G.players[this.me];
     const steps = (this.plan || []).map((p, k) => (p.uid === uid ? k + 1 : null)).filter(Boolean);
@@ -236,7 +275,7 @@ export class Board {
   }
   drawCallout() {
     this.el.querySelectorAll('.callout').forEach(n => n.remove());
-    if (!this.o.coach || !this.o.assist || !this.isMyMain() || this.sel || !this.plan || !this.plan.length) return;
+    if (this.tutoring || !this.o.coach || !this.o.assist || !this.isMyMain() || this.sel || !this.plan || !this.plan.length) return;
     const step = this.plan[0];
     const verb = { play: '이걸 내봐!', attachDon: '여기에 두웅!!을 붙여봐!', attack: '이걸로 어택해봐!', activate: '이 효과를 써봐!', endTurn: '이제 턴을 끝내도 돼!', win: '이번 턴에 이길 수 있어!' }[step.a.type] || '';
     const d = document.createElement('div'); d.className = 'callout';
@@ -272,7 +311,7 @@ export class Board {
         const c = this.cardOf(pend.uid); const ab = c && E.effectsOf(db, c.no).abilities.find(a => a.timing === 'trigger');
         h += `<b>【트리거】란?</b><div>맞아서 라이프에서 나온 카드에 【트리거】가 있으면, 손으로 가져가는 대신 <b>트리거 효과</b>를 쓸 수 있어요. 효과에 적힌 조건이나 비용이 있다면 따라야 해요.</div>${ab ? `<div>이 카드의 트리거: ${esc(easySentence(explainAbility(ab, c).sentence))}</div>` : ''}<div class="mut">발동하지 않으면 이 카드를 손패에 넣어요</div>`;
       } else if (pend && (pend.type === 'target' || pend.type === 'search')) {
-        h += `<b>고르기</b><div>${esc(pend.text || '')}</div><div class="mut">주황색으로 깜빡이는 카드만 고를 수 있어요. 다 고르면 '확인'</div>`;
+        h += `<b>고르기</b><div>${esc(pend.text || '')}</div><div class="mut">「◎ 대상」 표시가 있는 카드만 고를 수 있어요. 다 고르면 '확인'</div>`;
       } else if (pend && pend.type === 'mulligan') {
         const low = P.hand.map(u => this.cardOf(u)).filter(c => c.type === 'character' && (c.cost ?? 9) <= 3).length;
         h += `<b>첫 손패 확인</b><div>초반에 낼 수 있는 3코스트 이하 캐릭터가 <b>${low}장</b> 있어요. ${low >= 2 ? '이대로 시작해도 좋아요' : '적으면 다시 뽑는 것도 좋아요'}</div>`;
@@ -312,7 +351,7 @@ export class Board {
   }
   nowBox(uid, c) {
     const G = this.G, i = G.cards[uid];
-    if (!this.o.coach || !i || i.owner !== this.me) return '';
+    if (this.tutoring || !this.o.coach || !i || i.owner !== this.me) return '';
     const r = roleOf(this.db, c);
     let h = `<div class="nowbox">${esc(r.role || r.line || "")}`;
     if (i.zone === 'hand' && this.isMyMain()) {
@@ -367,12 +406,12 @@ export class Board {
       else if (unknownCond) btns = '<button class="pri" data-a="no">미적용 확인</button>';
       else if (pend.type === 'yesno') btns = `<button class="pri" data-a="yes">예</button><button data-a="no">아니오</button>`;
       else if (pend.type === 'trigger') btns = `<button class="pri" data-a="tyes">트리거 발동</button><button data-a="tno">패에 넣기</button>`;
-      else if (pend.type === 'block') btns = `<span class="mut">${this.o.assist ? '블로커를 눌러 설명을 읽고 막기를 골라요' : '빛나는 블로커를 누르면 막아요'}</span><button data-a="noblock">막지 않기</button>`;
-      else if (pend.type === 'counter') btns = `<span class="mut">${this.o.assist ? '손패를 눌러 확인한 뒤 카운터 사용을 골라요' : '빛나는 패 카드를 누르면 카운터로 써요'}</span><button class="pri" data-a="nocounter">카운터 끝</button>`;
+      else if (pend.type === 'block') btns = `<span class="mut">${this.o.assist ? '블로커를 눌러 설명을 읽고 막기를 골라요' : '「◎ 대상」 블로커를 누르면 막아요'}</span><button data-a="noblock">막지 않기</button>`;
+      else if (pend.type === 'counter') btns = `<span class="mut">${this.o.assist ? '손패를 눌러 확인한 뒤 카운터 사용을 골라요' : '「◎ 대상」 패 카드를 누르면 카운터로 써요'}</span><button class="pri" data-a="nocounter">카운터 끝</button>`;
       else if (pend.type === 'target' || pend.type === 'search') btns = `<span class="mut">${this.picks.length}/${pend.max}장 선택${pend.min ? ` (최소 ${pend.min})` : ' (고르지 않아도 돼요)'}</span><button class="pri" data-a="choose" ${this.picks.length < (pend.min || 0) ? 'disabled' : ''}>${this.picks.length || pend.min ? '선택 확인' : '고르지 않고 계속'}</button>`;
       else if (pend.type === 'option') btns = pend.options.map((o, k) => `<button class="pri" data-opt="${k}">${esc(pend.labels?.[k] ?? o.map(x => { try { return actionText(x); } catch { return x.do; } }).join(' → '))}</button>`).join('');
       else if (pend.type === 'manual') btns = `<strong>미지원 효과: 이 단계는 적용하지 않아요.</strong><button class="pri" data-a="mdone">안내 확인 후 계속</button>`;
-      box.innerHTML = `<div class="prompt"><div class="t">${t}</div>${btns}</div>`;
+      box.innerHTML = `<div class="prompt"><strong class="bl-prompt">${['target','search','yesno','option','manual','trigger'].includes(pend.type) ? '효과 처리 · 내 선택' : '진행 · 내 선택'}</strong><div class="t">${t}</div>${btns}</div>`;
       if (pend.type === 'search' || pend.type === 'target') this.showChoices(pend);
     } else if (G.pending) {
       box.innerHTML = `<span class="mut">상대가 선택 중…</span>`;
@@ -380,8 +419,10 @@ export class Board {
       const L = this.legal;
       const moves = [L.play.length && `낼 수 있는 카드 ${L.play.length}장`, L.attack.length && `어택 가능 ${L.attack.length}장`, L.activate.length && `사용 가능한 효과 ${L.activate.length}개`, L.attachDon && '남은 두웅!! 붙이기'].filter(Boolean);
       if (this.sel) box.innerHTML = `<strong>${this.sel.mode === 'replace' ? '트래시로 보낼 내 캐릭터를 고르세요.' : '어택할 상대 대상을 고르세요.'}</strong><button data-a="cancel">선택 취소</button>`;
+      else if (this.o.mode === 'practice') box.innerHTML = '<button type="button" data-a="end">턴 종료</button>';
       else box.innerHTML = `<div class="move-hint">${this.o.assist ? '<small class="mentor-hint">내 카드를 누르면 지금 쓸 수 있는지, 왜 안 되는지 볼 수 있어요.</small>' : ''}${moves.length ? '<b>강조된 카드를 눌러 행동을 골라요.</b><div>' + moves.join(' · ') + '</div>' : '<b>지금 할 수 있는 행동이 없어요.</b><div>턴을 종료하면 상대 차례가 돼요.</div>'}</div><button class="pri" data-a="end">턴 종료</button>`;
     } else box.innerHTML = G.winner === null ? '<span class="mut">상대 차례…</span>' : '';
+    if (this.tutoring) box.querySelectorAll('button.pri').forEach(b => b.classList.remove('pri'));
     box.querySelectorAll('button[data-a]').forEach(b => b.onclick = (e) => { e.stopPropagation(); this.onCtrl(b.dataset.a); });
     box.querySelectorAll('button[data-opt]').forEach(b => b.onclick = (e) => { e.stopPropagation(); this.send({ type: 'option', index: +b.dataset.opt }); });
   }
@@ -394,7 +435,7 @@ export class Board {
     const wrap = document.createElement('div'); wrap.className = 'choice-row';
     wrap.innerHTML = '<div>' + (search ? '효과로 확인한 카드' : '추가 선택 대상') + '</div><div class="choice-cards">' + ids.map((u,k) => {
       const c = this.cardOf(u), name = c?.name || `비공개 카드 ${k + 1}`, ok = pend.options.includes(u), picked = this.picks.includes(u);
-      return `<button type="button" class="choice-card" data-uid="${esc(u)}" aria-pressed="${picked}" ${ok ? '' : 'disabled'}>${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : ''}<span>${picked ? '선택: ' : ''}${esc(name)}</span></button>`;
+      return `<button type="button" class="choice-card" data-uid="${esc(u)}" aria-pressed="${picked}" ${ok ? '' : 'disabled'}>${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : ''}<span>${esc(name)}</span>${ok ? mark(picked ? 'selected' : 'target') : ''}</button>`;
     }).join('') + '</div>';
     this.el.querySelector('.ctrl').appendChild(wrap);
   }
@@ -445,9 +486,12 @@ export class Board {
       if (stopped()) return;
       const rec = records.get(e);
       if (rec) {
-        const pause = this.o.mode === 'practice' && rec.p === 1-this.me;
-        if (pause) this.el.querySelector('.ctrl').textContent = '상대 효과를 읽은 뒤 효과 읽기에서 계속을 누르세요.';
-        if (!await this.reader.show(rec, pause) || stopped()) return;
+        const pause = this.tutoring && rec.p === 1-this.me;
+        if (pause) this.el.querySelector('.ctrl').textContent = '효과 읽기 · 읽었어를 눌러 연출을 계속해요. 효과를 새로 발동하지 않아요.';
+        const read = this.reader.show(rec, pause);
+        if (pause && this.tutoring) this.renderTutor();
+        if (!await read || stopped()) return;
+        if (pause && this.tutoring) this.renderTutor();
       }
       this.markMatEvent(e);
       const dupKO = e.t === 'move' && events.some(x => x.t === 'ko' && x.uid === e.uid);
@@ -571,7 +615,11 @@ export class Board {
     this.hideZoom();
     const n = e.target.closest('[data-uid]');
     if (!confirmed && !this.destroyed && n?.closest('.side.opp') && this.G) {
-      const u=n.dataset.uid, o=this.G.players[1-this.me];if((u===o.leader||u===o.stage||o.chars.includes(u)) && !this.G.cards[u]?.hidden){this.inspectOpponent(u,n);return;}
+      const u=n.dataset.uid, o=this.G.players[1-this.me], pending=this.G.pending;
+      const selecting=this.o.mode==='practice' && !this.busy && !this.sending && !this.observing && (
+        (this.sel?.mode==='attack' && E.attackTargets(this.G,this.db,this.sel.uid).includes(u)) ||
+        (pending?.p===this.me && ['target','search'].includes(pending.type) && pending.options.includes(u)));
+      if(!selecting && (u===o.leader||u===o.stage||o.chars.includes(u)) && !this.G.cards[u]?.hidden){this.inspectOpponent(u,n);return;}
     }
     if (e.target.closest('.ctrl button:not([data-uid])') || this.destroyed || this.sending || this.busy) return;
     if (!n || !n.dataset.uid || !this.G || this.busy) { if (e.target.closest('[data-trash]')) this.showTrash(+e.target.closest('[data-trash]').dataset.trash); return; }
@@ -600,41 +648,56 @@ export class Board {
     this.openMenu(n, uid);
   }
   closeMenu() { if (this.menu) { this.menu.remove(); this.menu = null; } }
+  menuSections(uid) {
+    const G=this.G, me=this.me, P=G.players[me], c=this.cardOf(uid), L=this.legal;
+    if (!c) return null;
+    const main=this.isMyMain() && G.cards[uid].owner===me, pend=G.pending;
+    const basic=[], effects=[], info=[];
+    if (this.o.assist && !this.observing && pend?.p===me && ['counter','block'].includes(pend.type) && pend.options.includes(uid)) {
+      basic.push({label:pend.type==='counter'?'이 카드로 카운터 사용':'이 블로커로 막기',run:()=>this.send({type:pend.type,uid})});
+    }
+    if (main && L.play.includes(uid)) basic.push({label:c.type==='event'?'손패 이벤트 사용':'손에서 내기',note:'비용 · 액티브 두웅!! '+E.costOf(G,this.db,uid)+'장',run:()=>this.playCard(uid)});
+    if (main && L.attack.includes(uid)) basic.push({label:'어택하기',note:'다음 단계에서 상대 대상을 골라요.',run:()=>{this.sel={mode:'attack',uid};this.render();}});
+    if (main && L.attachDon && (uid===P.leader || P.chars.includes(uid))) {
+      for(const n of new Set([1,P.donActive])) basic.push({label:'두웅!! '+(n===1?'1장':'전부 '+n+'장')+' 붙이기',note:'내 턴 파워 +'+n*1000,run:()=>this.send({type:'attachDon',uid,n})});
+    }
+    const abilities=E.effectsOf(this.db,c.no).abilities;
+    abilities.forEach((ab,i)=>{
+      if(ab.timing!=='activateMain') return;
+      const x=explainAbility(ab,c), ready=main && L.activate.some(a=>a.uid===uid && a.i===i && !a.event);
+      effects.push({label:'기동: 메인'+(abilities.filter(a=>a.timing==='activateMain').length>1?' · 효과 '+(i+1):''),
+        note:[x.when, x.condition && '조건 · '+x.condition, '비용 · '+(x.cost||'별도 지불 없음'), x.result].filter(Boolean).join('\n'),
+        raw:ab.src,run:ready?()=>this.send({type:'activate',uid,i}):null});
+    });
+    if(this.o.onCardInfo) info.push({label:'카드 설명 보기',note:'읽기 전용 · 게임은 바뀌지 않아요.',run:()=>this.o.onCardInfo(c.no)});
+    return [{title:'기본 행동',key:'basic',rows:basic,empty:'지금 할 수 있는 기본 행동이 없어요.'},{title:'카드 효과',key:'effect',rows:effects,empty:'직접 누르는 기동 효과가 없어요. 다른 효과는 카드 설명에서 읽어요.'},{title:'정보',key:'info',rows:info,empty:'이 화면에는 별도 카드 설명이 없어요.'}];
+  }
   openMenu(node, uid) {
-    this.closeMenu();
-    const G = this.G, me = this.me, i = G.cards[uid]; if (!i || i.hidden) return;
-    const c = this.C(i.no); const L = this.legal || { play: [], attack: [], activate: [] };
-    const items = [];
-    const pend = G.pending;
-    if (this.o.assist && !this.observing && pend?.p === me && ['counter','block'].includes(pend.type) && pend.options.includes(uid)) {
-      items.push([pend.type === 'counter' ? '이 카드로 카운터 사용' : '이 블로커로 막기', () => this.send({type:pend.type, uid})]);
-    }
-    if (this.isMyMain() && i.owner === me) {
-      if (L.play.includes(uid)) items.push([c.type === 'event' ? `이벤트 사용 (코스트 ${E.costOf(G, this.db, uid)})` : `내기 (코스트 ${E.costOf(G, this.db, uid)})`, () => this.playCard(uid)]);
-      if (L.attack.includes(uid)) items.push(['어택하기', () => { this.sel = { mode: 'attack', uid }; this.render(); }]);
-      if ((G.players[me].leader === uid || G.players[me].chars.includes(uid)) && G.players[me].donActive > 0) {
-        items.push(['두웅!! 1장 붙이기 (+1000)', () => this.send({ type: 'attachDon', uid, n: 1 })]);
-        if (G.players[me].donActive > 1) items.push([`두웅!! 전부 붙이기 (+${G.players[me].donActive}000)`, () => this.send({ type: 'attachDon', uid, n: G.players[me].donActive })]);
-      }
-      L.activate.filter(x => x.uid === uid).forEach(x => { const ab = E.effectsOf(this.db, i.no).abilities[x.i]; items.push([`효과 발동: ${(ab.src || '').replace(/【[^】]+】/g, '').slice(0, 22)}…`, () => this.send({ type: 'activate', uid, i: x.i })]); });
-    }
-    items.push(['카드 설명 보기', () => this.o.onCardInfo && this.o.onCardInfo(i.no)]);
-    const m = document.createElement('div'); m.className = 'menu';
-    const help = this.o.assist && !this.observing && i.owner === me ? mentorHtml(cardMentor(G,this.db,uid,me,L)) : '';
-    if (help) m.className += ' mentor-menu';
-    m.innerHTML = `<div class="h">${esc(c.name)} · ${esc(c.no)}</div>${help}`;
-    const rev = this.revision;
-    for (const [label, fn] of items) {
-      if (!fn) { const h = document.createElement('div'); h.className = 'h'; h.textContent = label; m.appendChild(h); continue; }
-      const b = document.createElement('button'); b.textContent = label; b.onclick = (ev) => { ev.stopPropagation(); if (this.menu !== m || rev !== this.revision || this.busy || this.sending || this.destroyed) return; this.closeMenu(); fn(); }; m.appendChild(b);
-    }
+    this.closeMenu(); this.hideZoom();
+    let sections=this.menuSections(uid); if(!sections) return;
+    const c=this.cardOf(uid), m=document.createElement('div'), rev=this.revision;
+    m.className='menu bl-menu'; m.role='dialog'; m.ariaLabel=c.name+' 카드 메뉴';
+    const help=this.o.assist && !this.observing && this.G.cards[uid].owner===this.me ? mentorHtml(cardMentor(this.G,this.db,uid,this.me,this.legal)) : '';
+    if (this.o.mode === 'practice') sections=sections.filter(group=>group.rows.length || (group.key==='info' && help));
+    m.innerHTML='<header><div><small>'+esc(c.no)+'</small><h3>'+esc(c.name)+'</h3></div><button type="button" data-close>닫기</button></header>'+sections.map(({title,key,rows,empty})=>
+      '<section data-group="'+key+'"><h4>'+title+'</h4>'+(rows.length ? rows.map(({label,note,raw},i)=>'<div data-slot="'+key+i+'">'+(key==='effect' ? '<strong>'+esc(label)+'</strong><p>'+esc(note)+'</p>'+(raw?'<details><summary>원문 읽기</summary><p>'+esc(raw)+'</p></details>':'') : '')+'</div>').join('') : '<p>'+empty+'</p>')+(key==='info' && help ? '<details><summary>초보 도우미 설명</summary>'+help+'</details>' : '')+'</section>'
+    ).join('');
+    const dismiss=()=>{this.closeMenu();node.focus({preventScroll:true});}; const closer=m.querySelector('[data-close]'); if(closer)closer.onclick=dismiss;
+    for(const {key,rows} of sections) rows.forEach(({label,note,run},i)=>{
+      const b=document.createElement('button');b.type='button';b.disabled=!run;
+      b.innerHTML=esc(key==='effect'?(run?'효과 발동':'지금 발동할 수 없음'):label)+(key!=='effect' && note?'<small>'+esc(note)+'</small>':'');
+      if(run)b.onclick=e=>{e.stopPropagation();if(this.menu!==m || rev!==this.revision || this.busy || this.sending || this.destroyed)return;this.closeMenu();run();};
+      (m.querySelector('[data-slot="'+key+i+'"]') || m).appendChild(b);
+    });
     document.body.appendChild(m);
     const r = node.getBoundingClientRect();
     const mh = m.offsetHeight, mw = m.offsetWidth;
     const top = r.top - mh - 6 >= 8 ? r.top - mh - 6 : Math.max(8, Math.min(r.bottom + 6, window.innerHeight - mh - 8));
-    m.style.top = top + 'px'; m.style.left = Math.min(window.innerWidth - mw - 10, Math.max(10, r.left + r.width / 2 - mw / 2)) + 'px'; m.style.position = 'fixed';
+    const rightOfCard = r.left + r.width + 8, leftOfCard = r.left - mw - 8;
+    const left = rightOfCard + mw <= window.innerWidth-10 ? rightOfCard : leftOfCard >= 10 ? leftOfCard : Math.min(window.innerWidth-mw-10, Math.max(10,r.left+r.width/2-mw/2));
+    m.style.top = top + 'px'; m.style.maxHeight = 'min(calc(100dvh - 20px), '+(window.innerHeight-top-8)+'px)'; m.style.left=left+'px'; m.style.position='fixed';
     this.menu = m; m.querySelector('button')?.focus({preventScroll:true});
-    m.onkeydown = e => { if (e.key === 'Escape') { this.closeMenu(); node.focus(); } }; 
+    m.onkeydown = e => { if (e.key === 'Escape') { e.preventDefault(); dismiss(); } }; 
   }
   playCard(uid) {
     const G = this.G, me = this.me, P = G.players[me]; const c = this.cardOf(uid);
@@ -659,11 +722,24 @@ export class LocalMatch {
     this.b = board; this.db = db; this.G = G; this.aiDelay = aiDelay; this.onEvents = onEvents; this.stopped = false;
     board.o.send = (a) => this.act(board.me, a);
   }
-  async start() { const events = this.G.events || []; this.G.events = []; await this.b.update(this.G, events); this.loop(); }
+  takeEvents() {
+    const G = this.G, events = G.events || []; G.events = [];
+    // In an ordinary local practice match this is an acknowledgement, not a choice.
+    // Preserve the original manual event and the engine's skipped-effect log. Never
+    // answer optional effects, sandbox rulings, targets or another player's input.
+    if (this.b.o.mode === 'practice' && G.sandbox !== true) {
+      for (let k = 0; k < 128 && G.winner === null && G.pending?.type === 'manual'; k++) {
+        E.apply(G, this.db, G.pending.p, {type:'manualDone'});
+        events.push(...G.events); G.events = [];
+      }
+    }
+    return events;
+  }
+  async start() { const events = this.takeEvents(); await this.b.update(this.G, events); this.loop(); }
   async act(p, a) {
     if (this.stopped || this.b.busy || this.b.destroyed) return;
     E.apply(this.G, this.db, p, a);
-    const evs = this.G.events; this.G.events = [];
+    const evs = this.takeEvents();
     this.onEvents && this.onEvents(a, evs, p);
     await this.b.update(this.G, evs);
     this.loop();
@@ -688,7 +764,7 @@ export class LocalMatch {
             this.b.addLog(why); this.b.toast(why); this.b.el.querySelector('.ctrl').textContent = why;
             return; // Do not invent a pass or acknowledgement to recover from an invalid action.
           }
-          const evs = this.G.events; this.G.events = [];
+          const evs = this.takeEvents();
           this.onEvents && this.onEvents(a, evs, p);
           await this.b.update(this.G, evs);
           acted = true; break;

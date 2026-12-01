@@ -2,6 +2,7 @@
 export function validateDeck(db, reg, d) {
   if (!d || !d.leader || !Array.isArray(d.cards)) return '덱 정보가 없어요';
   const L = db.cards.get(d.leader); if (!L || L.type !== 'leader') return '리더 카드가 올바르지 않아요';
+  if ((reg.banned || []).includes(L.base)) return `금지 리더: ${L.name}`;
   if(!d.cards.every(x=>x && Number.isInteger(x.count) && x.count>0 && x.count<=50)) return '카드 매수가 올바르지 않아요';
   let total = 0; const counts = {};
   for (const { no, count } of d.cards) {
@@ -13,7 +14,7 @@ export function validateDeck(db, reg, d) {
     if ((reg.banned || []).includes(c.base)) return `금지 카드: ${c.name}`;
     total += count;
   }
-  for (const [a, b] of reg.pairs || []) if ((counts[a] || d.leader === a) && (counts[b] || d.leader === b)) return `금지 페어: ${a} + ${b}`;
+  for (const [a, b] of reg.pairs || []) if ((counts[a] || L.base === a) && (counts[b] || L.base === b)) return `금지 페어: ${a} + ${b}`;
   if (total !== 50) return `메인 덱은 50장이어야 해요 (지금 ${total}장)`;
   return null;
 }

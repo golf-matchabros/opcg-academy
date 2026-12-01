@@ -1,0 +1,22 @@
+/* The tutor is a read-only annotation; all controls stay in the original strip. */
+.board .mid > .table-tutor {
+  display: flex; align-items: center; gap: 13px; min-width: 0;
+  padding: 10px 14px; border-left-color: #277052; background: #fffaf0;
+}
+.table-tutor .tutor-art { flex: 0 0 auto; line-height: 0; }
+.table-tutor .tutor-art:empty, .table-tutor .tutor-facts:empty { display: none; }
+.table-tutor .tutor-art img {
+  display: block; width: 55px; height: auto; aspect-ratio: 63/88; object-fit: contain;
+  border-radius: 3px; box-shadow: 0 2px 5px #273b3429;
+}
+.table-tutor .tutor-copy { min-width: 0; }
+.table-tutor .tutor-kind { display: block; color: #3d6554; font-weight: 750; font-size: 12px; }
+.table-tutor .tutor-copy .tutor-title { margin: 2px 0; color: #173b2b; font-size: 17px; line-height: 1.35; }
+.table-tutor .tutor-copy .tutor-line { color: #263e36; font-size: 14px; }
+.table-tutor .tutor-facts { display: block; margin-top: 4px; color: #435547; font-size: 13px; font-variant-numeric: tabular-nums; }
+.play-wrap .board .tutor-candidate { outline: 2px dashed #387568; outline-offset: 2px; }
+@media (max-width: 600px) {
+  .board .mid > .table-tutor { gap: 9px; padding: 8px 10px; }
+  .table-tutor .tutor-art img { width: 45px; }
+  .table-tutor .tutor-copy .tutor-title { font-size: 16px; }
+}

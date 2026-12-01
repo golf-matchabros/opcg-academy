@@ -1,0 +1,7 @@
+/* Game controls stay on the board. Optional reading and display preferences stay folded. */
+.play-wrap :is(.effect-archive,.board-settings)>summary { cursor:pointer; padding:6px 0; font-weight:700; }
+.play-wrap .board-setting-controls { display:flex; gap:8px; flex-wrap:wrap; align-items:center; padding-block:8px; }
+.practice-flow .assist:empty { display:none; }
+.practice-flow .ctrl .prompt { min-width:0; }
+.practice-flow .effect-archive .effect-reader { margin-block:6px; }
+.practice-flow .ctrl button { min-height:44px; }
