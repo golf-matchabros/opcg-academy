@@ -1,9 +1,9 @@
 // One-tap card sheet: the big card, its text, a plain-language reading and every
 // legal action live in a single panel. A second tap on the same card runs the
 // first (primary) action, so experienced players never need a second menu.
-import * as E from '../engine/core.js?v=202612011900';
-import { explainCard } from '../engine/explain.js?v=202612011900';
-import { easySentence, glossify } from './easy.js?v=202612011900';
+import * as E from '../engine/core.js?v=202612012100';
+import { explainCard } from '../engine/explain.js?v=202612012100';
+import { easySentence, glossify } from './easy.js?v=202612012100';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TYPE_KO = { leader: '리더', character: '캐릭터', event: '이벤트', stage: '스테이지' };

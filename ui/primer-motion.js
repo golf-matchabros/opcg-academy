@@ -1,6 +1,6 @@
 // 레슨 0 · 클릭형 모션 설명: 누를 때마다 한 장면씩, 실제 카드가 움직이며 규칙을 보여 준다.
 // 각 장면은 "앞 장면 + 바뀐 점"으로 정의한 상태이고, 화면은 상태만 보고 그린다(이전으로 가기도 같은 방식).
-import { markPrimer } from './progress.js?v=202612011900';
+import { markPrimer } from './progress.js?v=202612012100';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const IMGV = 'official-sample-1';
@@ -81,6 +81,7 @@ export function mountMotionPrimer(main, db) {
   E.killer = el('mo-card', face(CARDS.killer, '<i class="mo-tag mo-trig">【트리거】</i>'));
   E.lifeMe = [...Array(5)].map(() => el('mo-life')); E.lifeOpp = [...Array(5)].map(() => el('mo-life'));
   E.don = [...Array(10)].map(() => el('mo-don', '<span>두웅!!</span>'));
+  E.donCount = el('mo-doncount');
   E.ribbon = el('mo-ribbon', `<span class="mo-turn"></span>${PHASES.map(([k, t]) => `<i data-ph="${k}">${t}</i>`).join('')}`);
   E.compare = el('mo-compare');
   E.stamp = el('mo-stamp');
@@ -146,6 +147,11 @@ export function mountMotionPrimer(main, db) {
       else if (k < att + D.rested + D.active) { at = [L.cost[0] + k * L.cost[2], L.cost[1]]; rot = (k - att) < D.rested ? 90 : 0; show = true; }
       put(t, at, { rot, show: show && S.decks, z }); t.classList.toggle('mo-focus', focus.has('don') && show);
     });
+    // 두웅!! 장수 표시
+    const onField = D.active + D.rested + att;
+    put(E.donCount, [L.cost[0] - L.cost[2] * 0.5 + 4.5 * L.cost[2], L.cost[1] + (L === LAYOUT.wide ? 8 : 6.5)], { show: S.decks && onField > 0, z: 20 });
+    E.donCount.innerHTML = `<b>${D.active}</b> 쓸 수 있음${D.rested ? ` · 눕힘 <b>${D.rested}</b>` : ''}${att ? ` · 붙임 <b>${att}</b>` : ''} · 덱 <b>${10 - onField}</b>`;
+    E.donCount.classList.toggle('mo-focus', focus.has('don'));
     // 페이즈 띠
     E.ribbon.style.top = L.ribbon + '%'; E.ribbon.classList.toggle('show', !!S.phase && !S.compare); E.ribbon.classList.toggle('mo-focus', focus.has('ribbon'));
     E.ribbon.querySelector('.mo-turn').textContent = S.turn || '';
