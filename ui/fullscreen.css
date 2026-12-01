@@ -22,3 +22,9 @@ body.is-app main{padding-left:env(safe-area-inset-left);padding-right:env(safe-a
 body.is-app>.top{padding-top:env(safe-area-inset-top)}
 .fs-tip{position:fixed;left:50%;bottom:16px;transform:translateX(-50%);z-index:130;width:min(460px,calc(100vw - 24px));display:flex;flex-direction:column;gap:6px;padding:12px 14px;border-radius:12px;background:#fff8e6;color:#1d2b3a;border:2px solid #10233b;box-shadow:4px 4px 0 #ffd54a;font-size:13.5px;line-height:1.5}
 .fs-tip button{align-self:flex-end;min-height:36px;padding:4px 14px;border-radius:8px;border:2px solid #10233b;background:#ffd54a;font-weight:800;cursor:pointer}
+body .top nav button.fs-btn{display:inline-flex!important;align-items:center;justify-content:center;min-height:30px;padding:6px 9px!important;border-radius:999px}
+body .top nav button.fs-btn svg{display:block!important;width:16px!important;height:16px!important;fill:none!important;stroke:currentColor!important;stroke-width:2.2!important}
+.play-wrap>.panel>.fs-hud{flex:0 0 auto;display:inline-flex;align-items:center;gap:5px;min-height:30px;padding:4px 12px;border-radius:999px;border:1px solid #9cc0d466;background:#ffffff12;color:#eaf4fb;font:inherit;font-size:12.5px;font-weight:800;cursor:pointer}
+.play-wrap>.panel>.fs-hud:hover{background:#ffffff22}
+.play-wrap>.panel>.fs-hud svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+body.is-fs .play-wrap>.panel>.fs-hud{background:#ffd54a;color:#10233b;border-color:#ffd54a}

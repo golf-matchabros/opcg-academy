@@ -1,7 +1,7 @@
 // A read-only card desk for the live board. Never consult a player's state or copy a card control.
 // Readable card text for the desk: name, numbers, effect text with keyword badges, and a plain reading.
-import { explainCard } from '../engine/explain.js?v=202612020000';
-import { easySentence, glossify } from './easy.js?v=202612020000';
+import { explainCard } from '../engine/explain.js?v=202612020200';
+import { easySentence, glossify } from './easy.js?v=202612020200';
 const TYPE_KO = { leader: '리더', character: '캐릭터', event: '이벤트', stage: '스테이지' };
 const COLOR_KO = { red: '빨강', green: '초록', blue: '파랑', purple: '보라', black: '검정', yellow: '노랑' };
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

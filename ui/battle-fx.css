@@ -1,0 +1,71 @@
+/* 전투·효과 연출 (ui/battle-fx.js). 화면 위 고정 레이어라 보드 레이아웃을 밀지 않는다. */
+.fx-layer{position:fixed;inset:0;z-index:9000;pointer-events:none;overflow:hidden;perspective:1200px}
+.fx-card{position:absolute;border-radius:7%/5%;overflow:hidden;will-change:transform;transform-origin:center;backface-visibility:visible}
+.fx-card img{display:block;width:100%;height:100%;object-fit:cover}
+.fx-card .card.back{width:100%;height:100%}
+.fx-hero{box-shadow:0 0 0 2px #fff8,0 0 22px 6px var(--fx-tint,#ffd54a),0 18px 30px #0009;z-index:3}
+.fx-charge{box-shadow:0 0 0 3px #ffe2b0,0 0 34px 10px #ff6a2a,0 20px 34px #000a}
+.fx-guard{box-shadow:0 0 0 3px #d6f1ff,0 0 30px 10px #3fb6ff,0 18px 30px #0009}
+.fx-boost{box-shadow:0 0 0 3px #c9ffe6,0 0 26px 8px #3ddc97}
+.fx-glow{box-shadow:0 0 0 3px #fff,0 0 30px 12px var(--fx-tint),0 0 70px 20px color-mix(in srgb,var(--fx-tint) 55%,transparent);z-index:4}
+.fx-phantom{z-index:1}
+.fx-shard{z-index:2;border-radius:6px}
+.fx-hurt{filter:brightness(1.6) saturate(1.4) drop-shadow(0 0 12px #ff3b3b)!important}
+
+.fx-stamp{position:absolute;z-index:8;white-space:nowrap;font-weight:900;font-size:clamp(20px,2.6vw,38px);letter-spacing:-.02em;line-height:1;
+  color:#fff;-webkit-text-stroke:2px #1b0d05;paint-order:stroke fill;text-shadow:0 3px 0 #1b0d05,0 0 18px #000a;font-style:italic}
+.fx-stamp.atk{color:#ff5d4a}
+.fx-stamp.blk{color:#59c6ff}
+.fx-stamp.ko{color:#ff3434;font-size:clamp(30px,4vw,60px)}
+.fx-stamp.buff{color:#4dffa8}
+.fx-stamp.skill{color:#ffe066;font-size:clamp(16px,1.9vw,28px)}
+
+.fx-ring{position:absolute;width:calc(140px*var(--fx-s,1));height:calc(140px*var(--fx-s,1));border-radius:50%;z-index:6;
+  border:5px solid var(--fx-tint);box-shadow:0 0 22px var(--fx-tint),inset 0 0 22px var(--fx-tint)}
+.fx-ring.hit,.fx-ring.ko{background:radial-gradient(circle,#fff 0 12%,color-mix(in srgb,var(--fx-tint) 70%,transparent) 30%,transparent 62%)}
+.fx-ring.shield{border-radius:28%;border-width:4px;background:radial-gradient(circle,color-mix(in srgb,var(--fx-tint) 35%,transparent),transparent 70%)}
+.fx-ring.land{height:calc(46px*var(--fx-s,1));border-width:4px;background:none}
+.fx-slash{position:absolute;z-index:7;width:calc(190px*var(--fx-s,1));height:7px;border-radius:7px;
+  background:linear-gradient(90deg,transparent,#fff 30%,#fff 70%,transparent);box-shadow:0 0 14px 4px var(--fx-tint)}
+.fx-spark{position:absolute;z-index:7;width:8px;height:8px;border-radius:50%;box-shadow:0 0 10px currentColor}
+
+.fx-line{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:2}
+.fx-line path{fill:none;stroke-linecap:round}
+.fx-aim path{stroke-width:5;stroke-dasharray:.035 .025;filter:drop-shadow(0 0 6px var(--fx-tint));animation:fx-march .5s linear infinite}
+.fx-trail path{stroke-width:10;stroke-dasharray:1;stroke-dashoffset:1;opacity:.85;filter:drop-shadow(0 0 10px var(--fx-tint));animation:fx-draw .45s ease-out forwards}
+@keyframes fx-march{to{stroke-dashoffset:-.06}}
+@keyframes fx-draw{to{stroke-dashoffset:0;opacity:0}}
+
+.fx-reticle{position:absolute;z-index:5;border-radius:50%;border:3px dashed #ff4d5e;box-shadow:0 0 16px #ff4d5e,inset 0 0 16px #ff4d5e88}
+.fx-reticle::before,.fx-reticle::after{content:"";position:absolute;left:50%;top:-12%;bottom:-12%;width:3px;translate:-50% 0;background:linear-gradient(#ff4d5e 0 22%,transparent 22% 78%,#ff4d5e 78%)}
+.fx-reticle::after{rotate:90deg}
+
+.fx-versus{position:absolute;z-index:9;display:grid;grid-template-columns:auto auto auto;align-items:center;gap:6px 14px;padding:10px 22px 12px;border-radius:16px;
+  background:linear-gradient(180deg,#1b2433ee,#0d141fee);border:2px solid #ffffff40;box-shadow:0 14px 40px #000a;color:#fff;font-weight:900;white-space:nowrap}
+.fx-versus span{font-size:clamp(22px,2.6vw,40px);font-variant-numeric:tabular-nums}
+.fx-versus .ap{color:#ff8a65}.fx-versus .tp{color:#7fd3ff}
+.fx-versus b{font-size:clamp(16px,1.6vw,24px);color:#ffd54a;font-style:italic}
+.fx-versus em{grid-column:1/-1;text-align:center;font-style:normal;font-size:clamp(14px,1.4vw,20px)}
+.fx-versus.win em{color:#ff8a65}.fx-versus.lose em{color:#7fd3ff}
+
+.fx-vignette{position:absolute;inset:0;z-index:1}
+.fx-vignette.me{background:linear-gradient(0deg,#ff1e1e88,transparent 45%),radial-gradient(ellipse at 50% 100%,transparent 50%,#ff1e1e55)}
+.fx-vignette.op{background:linear-gradient(180deg,#ff1e1e88,transparent 45%),radial-gradient(ellipse at 50% 0%,transparent 50%,#ff1e1e55)}
+
+.fx-dim{position:absolute;inset:0;z-index:0;background:radial-gradient(ellipse at center,#0a0f1a55,#05080fcc)}
+.fx-rays{position:absolute;z-index:1;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--fx-tint) 70%,transparent) 0 6deg,transparent 6deg 18deg);
+  -webkit-mask:radial-gradient(circle,#000 18%,transparent 68%);mask:radial-gradient(circle,#000 18%,transparent 68%)}
+.fx-cut{z-index:5;box-shadow:0 0 0 4px #fff,0 0 40px 14px var(--fx-tint),0 30px 60px #000c;border-radius:4.5%/3.3%}
+.fx-ribbon{position:absolute;z-index:6;transform-origin:center;display:flex;flex-direction:column;align-items:center;gap:2px;padding:8px 26px 10px;
+  background:linear-gradient(90deg,transparent,#101826f2 12%,#101826f2 88%,transparent);color:#fff;white-space:nowrap;text-align:center}
+.fx-ribbon b{font-size:clamp(18px,2.2vw,30px);font-weight:900;font-style:italic;color:var(--fx-tint);text-shadow:0 0 14px var(--fx-tint)}
+.fx-ribbon span{font-size:clamp(13px,1.3vw,18px);font-weight:800;opacity:.95}
+.fx-ribbon.trigger b{color:#ffd54a;text-shadow:0 0 14px #ffb020}
+
+.fx-aura{position:absolute;z-index:2;border-radius:50%;
+  background:repeating-conic-gradient(from 0deg,color-mix(in srgb,var(--fx-tint) 80%,transparent) 0 8deg,transparent 8deg 22deg);
+  -webkit-mask:radial-gradient(circle,#000 20%,transparent 66%);mask:radial-gradient(circle,#000 20%,transparent 66%)}
+
+@media (prefers-reduced-motion: reduce){.fx-layer{display:none}}
+.fx-flash{position:absolute;z-index:8;width:150px;height:150px;border-radius:50%;background:radial-gradient(circle,#fff 0 18%,var(--fx-tint) 34%,transparent 66%);mix-blend-mode:screen}
