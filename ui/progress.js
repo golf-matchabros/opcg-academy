@@ -23,7 +23,7 @@ export function journeySteps(db) {
   const tacticalWins = count(g, x => x.kind === 'ai' && !x.coach && x.level === 'tactical' && x.win);
   const peopleGames = count(g, x => x.kind === 'hotseat' || x.kind === 'online');
   const steps = [
-    { id: 'primer', no: 1, title: '규칙 5분 만에 이해하기', sub: '게임 목표, 카드 종류, 두웅!!, 턴, 어택과 방어를 그림과 퀴즈로', done: p.primer, href: '#/primer', cta: p.primer ? '다시 보기' : '시작하기', time: '5분' },
+    { id: 'primer', no: 1, title: '규칙 5분 만에 이해하기', sub: '누를 때마다 카드가 움직이며 목표·턴·두웅!!·어택·방어를 보여 줘 (퀴즈는 선택)', done: p.primer, href: '#/primer', cta: p.primer ? '다시 보기' : '시작하기', time: '5분' },
     { id: 'lessons', no: 2, title: '보드에서 한 수씩 따라 하기', sub: `코치가 시키는 대로 직접 카드를 내고 싸워 봐 · ${lessonCount}/${boardLessons.length} 완료`, done: boardLessons.length > 0 && lessonCount === boardLessons.length, href: nextLesson ? '#/lesson/' + encodeURIComponent(nextLesson.id) : '#/learn/lessons', cta: nextLesson ? (lessonCount ? '이어 하기' : '레슨 1 시작') : '복습하기', time: '레슨당 2~4분', progress: boardLessons.length ? lessonCount / boardLessons.length : 0 },
     { id: 'coach', no: 3, title: '코치와 함께 AI랑 한 판', sub: '추천 수와 이유를 보면서 처음부터 끝까지 한 게임', done: coachGames > 0, href: '#/practice/coach', cta: coachGames ? '한 판 더' : '코치와 대전', time: '10~15분' },
     { id: 'solo', no: 4, title: '혼자 입문 AI 이기기', sub: '추천 표시 없이 내 판단으로. 막히면 💡 힌트 버튼', done: basicWins > 0, href: '#/practice/basic', cta: basicWins ? `한 판 더 (${basicWins}승)` : '도전하기', time: '10~15분' },

@@ -1,4 +1,4 @@
-import { validateDeck } from '../engine/rules.js?v=202612011800';
+import { validateDeck } from '../engine/rules.js?v=202612011900';
 
 const GROUPS = {
   recommended: '공식 추천 덱', starter: '스타트 덱', recent: '최근 대회 기록',

@@ -1,8 +1,8 @@
 // 같은 기기 2인 대전: 한 화면을 번갈아 보며 사람끼리 겨룬다. 서버가 필요 없다.
-import * as E from '../engine/core.js?v=202612011800';
-import { Board, LocalMatch } from './board.js?v=202612011800';
-import { validateDeck } from '../engine/rules.js?v=202612011800';
-import { recordGame } from './progress.js?v=202612011800';
+import * as E from '../engine/core.js?v=202612011900';
+import { Board, LocalMatch } from './board.js?v=202612011900';
+import { validateDeck } from '../engine/rules.js?v=202612011900';
+import { recordGame } from './progress.js?v=202612011900';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const decider = G => G.winner !== null ? null : G.pending ? G.pending.p : G.active;

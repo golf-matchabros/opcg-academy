@@ -1,4 +1,4 @@
-import * as E from '../engine/core.js?v=202612011800';
+import * as E from '../engine/core.js?v=202612011900';
 
 // Local practice holds an unmasked state. A selectable UID is NOT a reveal.
 export function visibleTutorCard(G, db, me, uid) {
