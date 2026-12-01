@@ -1,4 +1,4 @@
-import * as E from '../engine/core.js?v=202612011307';
+import * as E from '../engine/core.js?v=202612011514';
 
 // Local practice holds an unmasked state. A selectable UID is NOT a reveal.
 export function visibleTutorCard(G, db, me, uid) {
@@ -12,8 +12,8 @@ export function visibleTutorCard(G, db, me, uid) {
 }
 
 // No callbacks or engine actions. The single illustration is independent of the set of clickable candidates.
-const tip = (kind, title, why, {facts = '', cards = [], controls = [], subject = null, action = title} = {}) =>
-  ({kind, title, action, why, facts, cards, controls, subject, line:[facts,why,action].filter(Boolean).join(' · ')});
+const tip = (kind, title, why, {facts = '', metric = '', cards = [], controls = [], subject = null, action = title} = {}) =>
+  ({kind, title, action, why, facts, metric, cards, controls, subject, line:[facts,why,action].filter(Boolean).join(' · ')});
 const rec = (...args) => tip('recommendation', ...args);
 const choices = (...args) => tip('candidates', ...args);
 const status = (...args) => tip('status', ...args);
@@ -86,11 +86,11 @@ export function tableTutor(G, db, me, {legal, sel, picks = [], busy, reading} = 
   if (play) {
     const c=card(play), k=cost(play), title=`${nm(play)} ${c.type==='event'?'이벤트 사용':'내기'}`;
     const why = c.type==='character' ? (P.chars.length >= E.MAX_CHARS ? '필드가 가득 차 내 캐릭터 한 장과 교체해야 해요.' : '지금 남은 두웅!!으로 내 필드에 캐릭터 한 장을 세울 수 있어요.') : c.type==='event' ? '비용을 내면 이 이벤트의 메인 효과를 쓸 수 있어요.' : '이 카드를 내 스테이지 칸에 놓을 수 있어요.';
-    return rec(title,why,one(play,`두웅!! ${P.donActive}장 중 ${k}장 사용 · ${P.donActive-k}장 남음`));
+    return rec(title,why,{...one(play,`두웅!! ${P.donActive}장 중 ${k}장 사용 · ${P.donActive-k}장 남음`),metric:`비용 ${k} · 낼 카드 ${L.play.length}장`});
   }
   for (const a of L.attack) {
     const ap=pw(a), ts=E.attackTargets(G,db,a), t=ts.find(t=>ap>=pw(t));
-    if (t) return rec(`${nm(a)}로 어택하기`, `${nm(t)}의 파워에 닿아 상대에게 방어 선택을 요구할 수 있어요.`,one(a,`공격 ${ap} · 대상 ${pw(t)}`));
+    if (t) return rec(`${nm(a)}로 어택하기`, `${nm(t)}의 파워에 닿아 상대에게 방어 선택을 요구할 수 있어요.`,{...one(a,`공격 ${ap} · 대상 ${pw(t)}`),metric:`파워 ${ap} · 대상 ${ts.length}장`});
     const near=L.attachDon && ts.find(t=>ap+1000>=pw(t));
     if (near) return rec(`${nm(a)}에 두웅!! 1장 붙이기`, `1장을 붙이면 내 턴 파워가 ${ap+1000}이 되어 ${nm(near)}의 파워에 닿아요.`,one(a,`두웅!! 1장 · 파워 ${ap} → ${ap+1000}`));
   }

@@ -1,3 +1,4 @@
+import {readTableKit} from './table-cosmetics.js?v=202612011514';
 // Public rooms use the same local identity as the ranked/casual queue.
 function guestId() {
   const key = 'academy.rank.guest.v1';
@@ -169,7 +170,7 @@ export function mountPublicTable(root, {intent, code = '', roomTitle = '', decks
     stage = 'connecting'; title.disabled = player.disabled = deck.disabled = submit.disabled = true;
     status.textContent = '테이블에 연결하는 중…';
     timer = setTimeout(() => { if (ws === sock && stage === 'connecting') lost(); }, 15000);
-    sock.onopen = () => { if (ws === sock && !send({...command, name, deck:deckData})) lost(); };
+    sock.onopen = () => { if (ws === sock && !send({...command, name, kit:readTableKit(), deck:deckData})) lost(); };
     // Preserve arrival order even while board animations are running; never revive a destroyed route.
     let chain = Promise.resolve();
     sock.onmessage = e => { chain = chain.then(() => { if (ws === sock) return receive(sock, JSON.parse(e.data)); }).catch(() => {

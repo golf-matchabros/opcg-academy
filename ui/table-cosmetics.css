@@ -1,0 +1,38 @@
+/* The renderer supplies only allowlisted ids: all materials are local static assets. */
+.side[data-mat="hancock"] { --kit-print:url('art/kit/mat-hancock.webp'); --kit-field:#49243c; --kit-thread:#dc9b9d; }
+.side[data-mat="sanji"]   { --kit-print:url('art/kit/mat-sanji.webp'); --kit-field:#20394b; --kit-thread:#dbc486; }
+.side[data-mat="nami"]    { --kit-print:url('art/kit/mat-nami.webp'); --kit-field:#164042; --kit-thread:#e8b175; }
+:is(.side,.flyer)[data-sleeve="luffy"] { --kit-back:url('art/kit/sleeve-luffy.webp'); }
+:is(.side,.flyer)[data-sleeve="manga"] { --kit-back:url('art/kit/sleeve-manga.webp'); }
+:is(.side,.flyer)[data-sleeve="crew"]  { --kit-back:url('art/kit/sleeve-crew.webp'); }
+:is(.side,.flyer)[data-sleeve="classic"] { --kit-back:url('art/twin-sounding.svg'); }
+
+.play-wrap .board[data-kit-source] { background:#1b2227; border:2px solid #101519; border-radius:13px; box-shadow:inset 0 0 0 1px #566068,0 3px 0 #101519; }
+.play-wrap .board .side[data-mat] {
+  --te-rail:#fff5d6; --te-stitch:#e5d6ba88;
+  background:linear-gradient(90deg,transparent 65%,var(--kit-field) 92%),var(--kit-print) center 28% / cover no-repeat,var(--kit-field);
+  border-color:#17191d; border-radius:9px; outline:1px dashed var(--kit-thread); outline-offset:-4px;
+  box-shadow:inset 0 0 0 3px #0a10184a,0 2px 3px #0009;
+}
+.board .side[data-mat] .mat-rail { border-color:var(--kit-thread); }
+.board .side[data-mat] .mat-rail :is(strong,span),
+.board .side[data-mat] :is(.zlabel,.life .num,.mut,.don-stock,.don-caption,.don-empty,.don-head strong,.don-attached) {
+  width:fit-content; max-width:100%; margin-inline:auto; padding-inline:.35em; border-radius:4px; color:#fff8e7; background:#101c26df;
+}
+.board .side[data-mat] .mat-rail :is(strong,span) { margin-inline:0; }
+.board .side[data-mat] :is(.don-caption b,.don-stock b,.don-attached b) { color:#fff8e7; }
+.board .side[data-mat] .hand { background:#14202921; }
+.board .side[data-mat] .don { background:#15212e39; border-color:#f9e9c980; }
+.board .side[data-mat] .frow .slot>.pile,
+.board .side[data-mat] .pile.trash:not(:has(img)),
+.board .side[data-mat] .pile[data-empty] { background:#18222fb3; color:#fff8e7; border-color:#e3d8b5; }
+.board .side[data-mat] .pile.trash:not(:has(img)) b { color:#fff8e7; }
+
+/* A seat's concealed cards all wear exactly the same backing. The life pseudo-element
+   handles rotation. Do not restyle face-up life, DON, trash or empty piles. */
+.board[data-kit-source] .side[data-sleeve] .pile[data-pile^="deck"]:not([data-empty]),
+.board[data-kit-source] .side[data-sleeve] .life .lc.back[data-facedown]::before,
+.board[data-kit-source] .side[data-sleeve] .hand .card.back,
+.flyer[data-sleeve]>.card.back {
+  background-image:var(--kit-back); background-position:center; background-size:100% 100%; background-repeat:no-repeat;
+}

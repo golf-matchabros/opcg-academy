@@ -1,21 +1,23 @@
-import {openPracticePicker} from './practice-picker.js?v=202612011307';
-import {mountDirectory} from './room-directory.js?v=202612011307';
-import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612011307';
-import {peerEvents} from '../engine/peer-view.js?v=202612011307';
+import {wireKitPicker} from './kit-picker.js?v=202612011514';
+import {openPracticePicker} from './practice-picker.js?v=202612011514';
+import {mountDirectory} from './room-directory.js?v=202612011514';
+import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612011514';
+import {readTableKit, resolvePublicKit} from './table-cosmetics.js?v=202612011514';
+import {peerEvents} from '../engine/peer-view.js?v=202612011514';
 // 앱: 라우터 + 카드 사전 + 덱 + 연습 대전 + 효과 시연 + 튜토리얼 + 온라인 대전
-import * as E from '../engine/core.js?v=202612011307';
-import { practiceStep } from '../engine/practice-ai.js?v=202612011307';
-import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612011307';
-import { drawOpening } from './opening.js?v=202612011307';
-import { explainCard } from '../engine/explain.js?v=202612011307';
-import { validateDeck } from '../engine/rules.js?v=202612011307';
-import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612011307';
-import { wireOnlyEnd } from './only-end.js?v=202612011307';
-import { startSparring } from './sparring.js?v=202612011307';
-import { orderLesson } from './order-lesson.js?v=202612011307';
-import { lessonVoice } from './lesson-voice.js?v=202612011307';
-import { cardCaution } from './rule-cautions.js?v=202612011307';
-import { easySentence, glossify, tipsFor } from './easy.js?v=202612011307';
+import * as E from '../engine/core.js?v=202612011514';
+import { practiceStep } from '../engine/practice-ai.js?v=202612011514';
+import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612011514';
+import { drawOpening } from './opening.js?v=202612011514';
+import { explainCard } from '../engine/explain.js?v=202612011514';
+import { validateDeck } from '../engine/rules.js?v=202612011514';
+import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612011514';
+import { wireOnlyEnd } from './only-end.js?v=202612011514';
+import { startSparring } from './sparring.js?v=202612011514';
+import { orderLesson } from './order-lesson.js?v=202612011514';
+import { lessonVoice } from './lesson-voice.js?v=202612011514';
+import { cardCaution } from './rule-cautions.js?v=202612011514';
+import { easySentence, glossify, tipsFor } from './easy.js?v=202612011514';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -29,8 +31,9 @@ const db = { cards: new Map(), effects: {}, decks: [], glossary: {}, reg: {}, le
 let current = null; // 현재 화면 정리 함수
 
 async function boot() {
+  wireKitPicker();
   const [cards, effects, decks, glossary, reg, lessons] = await Promise.all([
-    getJSON('data/cards.json?v=202612011307', []), getJSON('data/effects.json?v=202612011307', {}), getJSON('data/decks.json?v=202612011307', []), getJSON('data/glossary.json?v=202612011307', {}), getJSON('data/regulation.json?v=202612011307', {}), getJSON('data/lessons.json?v=202612011307', []),
+    getJSON('data/cards.json?v=202612011514', []), getJSON('data/effects.json?v=202612011514', {}), getJSON('data/decks.json?v=202612011514', []), getJSON('data/glossary.json?v=202612011514', {}), getJSON('data/regulation.json?v=202612011514', {}), getJSON('data/lessons.json?v=202612011514', []),
   ]);
   const ord = c => { const m = c.no.match(/^([A-Z]+)(\d+)-(\d+)/); if (!m) return [9, 0, 0]; const t = { OP: 0, EB: 1, ST: 2, PRB: 3, P: 4 }[m[1]] ?? 5; return [t, -(+m[2]), +m[3]]; };
   cards.sort((a, b) => { const x = ord(a), y = ord(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.no.localeCompare(b.no); });
@@ -64,8 +67,8 @@ function pageHome(main){
   setNav('home');let done={};try{done=JSON.parse(localStorage.getItem('lessonsDone')||'{}')||{};}catch{}const next=db.lessons.find(l=>!done[l.id]);
   current=mountDirectory(main,{lessonLink:next?'#/lesson/'+encodeURIComponent(next.id):'#/learn',lessonText:next?(db.lessons.some(l=>done[l.id])?'레슨 이어 하기':'첫 레슨 시작'):'전체 레슨 복습',onRoom:r=>{selectedRoom=r;}});
 }
-function matchOptions(){return {casualDecks:[...db.decks.filter(d=>deckLegal(d)&&!validateDeck(db,db.reg,d))].sort((a,b)=>(b.id==='starter-st21')-(a.id==='starter-st21')),personalDecks:listPlayablePersonalDecks(db),activeDeckId:getActivePersonalDeckId(db),openOpening:(mount,msg,send)=>drawOpening(mount,{...msg.view,leaders:leaderLabels(msg.leaders)},msg.you,send),createBoard:(mount,msg,send)=>new Board(mount,db,{me:msg.you,mode:'online',coach:false,assist:false,onCardInfo:no=>showCard(no,{rawOnly:true}),send})};}
-function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612011307').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
+function matchOptions(){return {casualDecks:[...db.decks.filter(d=>deckLegal(d)&&!validateDeck(db,db.reg,d))].sort((a,b)=>(b.id==='starter-st21')-(a.id==='starter-st21')),personalDecks:listPlayablePersonalDecks(db),activeDeckId:getActivePersonalDeckId(db),openOpening:(mount,msg,send)=>drawOpening(mount,{...msg.view,leaders:leaderLabels(msg.leaders)},msg.you,send),createBoard:(mount,msg,send)=>new Board(mount,db,{me:msg.you,kits:msg.kits,mode:'online',coach:false,assist:false,onCardInfo:no=>showCard(no,{rawOnly:true}),send})};}
+function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612011514').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
 
 // ---------------- 카드 사전 ----------------
 const cardState = { q: '', color: '', type: '', cost: '', set: '', page: 0, auto: '', base: '1' };
@@ -326,11 +329,18 @@ function deckOptions(sel) {
 }
 export function getDeck(v) { if (!v) return null; if(v.startsWith('personal:'))return getPlayablePersonalDeck(db,v); if (v.startsWith('auto:')) return db.cards.get(v.slice(5))?.type==='leader'?autoDeck(v.slice(5), 7):null; return db.decks.find(d => d.id === v); }
 function defaultDeckId(i = 0) { const active=i===0&&getActivePersonalDeckId(db);if(active)return active;const starter=db.decks.find(d=>d.id===(i===0?'starter-st21':'starter-st02')&&deckLegal(d));if(starter)return starter.id;const ds = db.decks.filter(d => deckLegal(d)); return ds.length ? ds[i % ds.length].id : 'auto:' + (db.bases.filter(c => c.type === 'leader')[i]?.no); }
-function pagePlay(main, arg) {
+function pagePlay(main, arg, previousMode = 'coach') {
   setNav('play');
   const firstDeck=getDeck(arg)?arg:defaultDeckId(0), rivalId=defaultDeckId(1);
-  main.innerHTML=`<section class="practice-gate harbor"><header class="gate-head"><small>PRACTICE &nbsp; / &nbsp; AI 대전</small><h1>AI 연습 대전</h1></header><section class="arena-versus practice-versus" aria-label="이번 대전의 리더" aria-live="polite"><div class="captain" data-versus="0"></div><b class="arena-vs" aria-hidden="true">VS</b><div class="captain rival" data-versus="1"></div></section><div class="pp-difficulty"><label>AI 난이도 <select id="opponent-level"><option value="basic">입문 AI</option><option value="tactical">실전 AI</option></select></label></div><div class="practice-pair"><button id="go" class="mode-start coached"><small>01 / 처음이라면 추천</small><b>코치와 연습</b><span>지금 가능한 수와 추천 이유를 판 위에서 보고 직접 골라.</span><strong>코치 연습 시작 →</strong></button><button id="solo" class="mode-start"><small>02 / 도움 없이</small><b>일반 연습</b><span>추천 표시 없이 내 판단으로 AI와 한 판을 치러.</span><strong>일반 연습 시작 →</strong></button></div>
-<a class="focused-drill" href="#/sparring">한 판 대신 비용·공격·방어만 집중 훈련 →</a><p role="alert" id="setup-error"></p></section><div id="order-note" role="status"></div><div id="bd"></div>`;
+  main.innerHTML=`<section class="practice-gate harbor"><header class="gate-head"><small>PRACTICE</small><h1>AI 연습 대전</h1></header>
+    <section class="arena-versus practice-versus" aria-label="이번 대전의 리더" aria-live="polite"><div class="captain" data-versus="0"></div><b class="arena-vs" aria-hidden="true">VS</b><div class="captain rival" data-versus="1"></div></section>
+    <div class="entry-launch"><fieldset class="entry-modes" aria-describedby="entry-mode-hint"><legend>연습 방식</legend><label><input type="radio" name="practice-mode" value="coach" checked> 코치와 연습</label><label><input type="radio" name="practice-mode" value="plain"> 일반 연습</label></fieldset><button id="go" type="button" class="entry-start">연습 시작 <span aria-hidden="true">→</span></button><p id="entry-mode-hint" aria-live="polite"></p></div>
+    <details class="entry-options"><summary>난이도 · 꾸미기 · 집중 훈련</summary><div class="pp-difficulty"><label>AI 난이도 <select id="opponent-level"><option value="basic">입문 AI</option><option value="tactical">실전 AI</option></select></label><button type="button" class="kit-inline" data-open-kit aria-haspopup="dialog">슬리브 · 매트 꾸미기</button><a href="#/sparring">비용·공격·방어 집중 훈련 →</a></div></details>
+    <p role="alert" id="setup-error"></p></section><div id="order-note" role="status"></div><div id="bd"></div>`;
+  const mode=()=>main.querySelector('[name="practice-mode"]:checked').value;
+  const modeHint=()=>{main.querySelector('#entry-mode-hint').textContent=mode()==='coach'?'코치가 가능한 수와 그 이유를 알려 줘.':'추천 없이 내 판단으로 플레이해.';};
+  main.querySelector('[value="'+previousMode+'"]').checked=true;
+  main.querySelector('.entry-modes').onchange=modeHint;modeHint();
   const level=$('#opponent-level');level.value=localStorage.getItem('practice-level')==='tactical'?'tactical':'basic';
   const selected=[firstDeck,rivalId];
   const entries=[...listPlayablePersonalDecks(db),...db.decks.filter(d=>deckLegal(d)).sort((a,b)=>Number(b.category==='starter')-Number(a.category==='starter')),...db.bases.filter(c=>c.type==='leader'&&!db.reg.banned?.includes(c.base)).map(c=>({id:'auto:'+c.no,name:c.name+' · '+c.no,leader:c.no,category:'auto'}))].map(d=>({...d,leader:db.cards.get(d.leader)})).filter(d=>d.leader);
@@ -350,12 +360,10 @@ function pagePlay(main, arg) {
     const ds = selected.map(getDeck);
     const invalid=ds.map(d=>validateDeck(db,db.reg,d)).find(Boolean);if(invalid){$('#setup-error').textContent=invalid;return;}
     const G = E.createGame({decks:ds,names:['나','AI'],previewFirstHand:true,ai:[false,!tactical],sandbox:false},db);
-    const handPanel=document.createElement('section');handPanel.className='prehand intro';handPanel.innerHTML='<div class="hand-intro"><small>첫 번째 장면 · 연습전</small><h2>내 첫 패 5장</h2><b class="hand-bubble">궁금한 카드를 눌러 봐!</b></div><div class="prehand-list"></div><p>카드를 누르면 크게 볼 수 있어. 가위바위보 뒤에도 이 패가 유지돼.</p>';
+    const handPanel=document.createElement('section');handPanel.className='prehand intro';handPanel.innerHTML='<div class="hand-intro"><h2>내 첫 패 5장</h2><p>카드를 누르면 크게 볼 수 있어. 순서를 정한 뒤에도 같은 패야.</p></div><div class="prehand-list"></div>';
     for(const uid of G.players[0].hand){const c=db.cards.get(G.cards[uid].no);const b=document.createElement('button');b.type='button';b.dataset.uid=uid;b.innerHTML='<img alt=""><span></span>';b.querySelector('img').src=imgBig(c);b.querySelector('span').textContent=c.name;b.onclick=()=>showCard(c.no,{rawOnly:!guided});handPanel.querySelector('.prehand-list').append(b);}
-    if(guided)handPanel.querySelector('.prehand-list').after(orderLesson(G.players[0].hand.map(u=>db.cards.get(G.cards[u].no)),db.cards.get(ds[0].leader),(idx,turn)=>{const tile=handPanel.querySelectorAll('.prehand-list button')[idx];if(!tile)return;const hint=document.createElement('small');hint.className='hand-rec-tag';hint.textContent=`${idx+1}번 · 내 ${turn}턴 후보`;tile.append(hint);tile.classList.add('hand-route-pick');}));
-
     ui.hidden = true; ui.style.display='none'; $('#order-note').textContent='';
-    const again = () => { match?.stop(); board?.destroy(); pagePlay(main,arg); };
+    const again = () => { match?.stop(); board?.destroy(); pagePlay(main,arg,guided?'coach':'plain'); };
     const launch = () => {
       const first = setup.first;
       $('#order-note').textContent = (setup.winner===0 ? '내가 이겼어. ' : 'AI가 이겼어. ') + (first===0 ? '내가 선공, AI가 후공이야.' : 'AI가 선공, 내가 후공이야.');
@@ -372,11 +380,18 @@ function pagePlay(main, arg) {
         if(setup.winner===1) applyOpening(setup,1,{kind:'order',round:setup.round,first:Math.random()<0.5?0:1});
         if(setup.first!==null) launch(); else draw();
       });
-      root.prepend(handPanel);
+      root.append(handPanel);
+      if(guided && setup.winner===0){
+        const details=document.createElement('details');details.className='entry-strategy';
+        const summary=document.createElement('summary');summary.textContent='이 패로 선공·후공 비교하기';details.append(summary);
+        details.ontoggle=()=>{if(details.open&&!details.querySelector('.order-lesson'))details.append(orderLesson(G.players[0].hand.map(u=>db.cards.get(G.cards[u].no)),db.cards.get(ds[0].leader)));};
+        handPanel.append(details);
+      }
+      const prompt=root.querySelector('.opening h2');prompt.tabIndex=-1;prompt.focus({preventScroll:true});window.scrollTo(0,0);
     };
     draw(); // The hand stays visible during RPS. No separate acknowledgement is needed.
   };
-  $('#go').onclick=()=>start(true);$('#solo').onclick=()=>start(false);
+  $('#go').onclick=()=>start(mode()==='coach');
   current={cleanup:()=>{match?.stop();board?.destroy();}};
 }
 
@@ -504,10 +519,10 @@ const PEER_PREFIX = 'oddlys-opcg-rps1-';
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
 function loadPeer() {
   if (window.Peer) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ui/peerjs.min.js?v=202612011307'; s.onload = res; s.onerror = () => rej(new Error('PeerJS 로드 실패')); document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ui/peerjs.min.js?v=202612011514'; s.onload = res; s.onerror = () => rej(new Error('PeerJS 로드 실패')); document.head.appendChild(s); });
 }
 function pageWorkshop(main,arg){setNav('decks');current=mountDeckWorkshop(main,db,{cloneId:arg,showCard,onPlay:id=>{location.hash='#/play/'+encodeURIComponent(id);}});}
-function rankedView(root,start){let closed=false,view;root.textContent='대전 서버 화면 준비 중…';current={cleanup(){closed=true;view?.destroy();}};import('./ranked.js?v=202612011307').then(mod=>{if(!closed)view=start(mod);}).catch(()=>{if(!closed)root.textContent='실전 화면을 불러오지 못했어. 새로고침해 줘.';});}
+function rankedView(root,start){let closed=false,view;root.textContent='대전 서버 화면 준비 중…';current={cleanup(){closed=true;view?.destroy();}};import('./ranked.js?v=202612011514').then(mod=>{if(!closed)view=start(mod);}).catch(()=>{if(!closed)root.textContent='실전 화면을 불러오지 못했어. 새로고침해 줘.';});}
 function pageRanking(main){setNav('ranking');main.innerHTML='<div id="rank-view"></div>';const root=main.firstElementChild;rankedView(root,mod=>mod.renderLeaderboard(root));}
 function pageArena(main){
   setNav('online');main.innerHTML='<div id="rank-lobby"></div>';
@@ -531,9 +546,9 @@ function pageOnline(main) {
   const st = t => {const el=main.querySelector('#st');if(el)el.textContent=t;};
   const cleanup = () => { const old=ws;ws=null;try { old && old.close(); } catch { } try { conn && conn.close(); } catch { } try { peer && peer.destroy(); } catch { } board && board.destroy(); board = null; };
   const lostRoom=()=>{const bd=main.querySelector('#bd');if(!bd)return;bd.inert=true;const stEl=main.querySelector('#st');if(!stEl)return;stEl.textContent='상대 연결이 종료됐어. ';const b=document.createElement('button');b.textContent='대전 준비로 돌아가기';b.onclick=()=>{cleanup();pageOnline(main);};stEl.append(b);};
-  const showState = async (you, names, state, events, code) => {
+  const showState = async (you, names, state, events, code, kits) => {
     st(`방 ${code} · ${names.join(' vs ')}`);
-    if (!board) board = new Board($('#bd'), db, { me: you, coach: false, onCardInfo: showCard, send: a => sendAction(a) });
+    if (!board) board = new Board($('#bd'), db, { me: you, kits, mode:'online', coach: false, onCardInfo: showCard, send: a => sendAction(a) });
     board.o.me = you;
     await board.update(state, events || []);
   };
@@ -544,7 +559,7 @@ function pageOnline(main) {
     try{ws = new WebSocket($('#url').value);}catch{st('서버 주소를 확인해. ws:// 또는 wss://로 시작해야 해.');return;}
     let pendingResolve = null;
     sendAction = a => new Promise(r => { pendingResolve = r; ws.send(JSON.stringify({ t: 'act', action: a })); });
-    ws.onopen = () => ws.send(JSON.stringify({ t: mode, code: $('#code').value.trim().toUpperCase(), name: $('#nm').value, deck: getDeck($('#dk').value) }));
+    ws.onopen = () => ws.send(JSON.stringify({ t: mode, code: $('#code').value.trim().toUpperCase(), name: $('#nm').value, kit:readTableKit(), deck: getDeck($('#dk').value) }));
     const sock=ws;let admitted=false;ws.onclose=()=>{if(sock!==ws||!main.querySelector('#st'))return;pendingResolve?.();pendingResolve=null;if(!admitted){lock(false);st('서버에 연결하지 못했어. 서버 주소와 실행 상태를 확인해.');return;}lostRoom();};
     ws.onerror = () => st('서버 연결 실패: 서버가 켜져 있는지 확인해 주세요');
     ws.onmessage = async (m) => {
@@ -552,7 +567,7 @@ function pageOnline(main) {
       if (msg.t === 'opening') openingPanel(msg, action=>ws.send(JSON.stringify({t:'opening',action})));
       if (msg.t === 'room') { $('#code').value = msg.code; st(`방 코드 ${msg.code} · 상대를 기다리는 중`); }
       if (msg.t === 'error') { if(!admitted)lock(false);st(msg.message); board && board.toast(msg.message); if(msg.message==='상대가 나갔어요')lostRoom(); }
-      if (msg.t === 'state') await showState(msg.you, msg.names, msg.state, msg.events, msg.code);
+      if (msg.t === 'state') await showState(msg.you, msg.names, msg.state, msg.events, msg.code, msg.kits);
       if (pendingResolve && (msg.t === 'state' || msg.t === 'error')) { pendingResolve(); pendingResolve = null; }
     };
   };
@@ -569,11 +584,11 @@ function pageOnline(main) {
     peer.on('connection', c => {
       if (conn && conn.open) { c.on('open', () => { c.send({ t: 'error', message: '방이 꽉 찼어요' }); setTimeout(() => c.close(), 500); }); return; }
       conn = c;
-      let names, otherDeck, opening; G=null;
+      let names, otherDeck, opening, kits; G=null;
       const push = async (events) => {
         const ev = events || [];
-        conn.open && conn.send({ t: 'state', you: 1, names, code, state: E.viewFor(G, 1), events: peerEvents(ev,1) });
-        await showState(0, names, E.viewFor(G,0), peerEvents(ev,0), code);
+        conn.open && conn.send({ t: 'state', you: 1, names, code, kits, state: E.viewFor(G, 1), events: peerEvents(ev,1) });
+        await showState(0, names, E.viewFor(G,0), peerEvents(ev,0), code, kits);
       };
       const act = async (p, a) => {
         try { E.apply(G, db, p, a); } catch (e) { if (p === 1) conn.send({ t: 'error', message: e.message }); else board && board.toast(e.message); return; }
@@ -581,7 +596,7 @@ function pageOnline(main) {
       };
       const updateOpening = () => {
         const leaders=[myDeck.leader,otherDeck.leader];
-        c.send({t:'opening',you:1,code,leaders,view:openingView(opening,1)});
+        c.send({t:'opening',you:1,code,leaders,kits,view:openingView(opening,1)});
         openingPanel({you:0,code,leaders,view:openingView(opening,0)}, a=>step(0,a));
       };
       const step = async (p,a) => {
@@ -596,6 +611,10 @@ function pageOnline(main) {
         if (m.t === 'join' && !opening && !G) {
           const err = validateDeck(db, db.reg, m.deck); if (err) { c.send({ t: 'error', message: '덱 오류: ' + err }); return; }
           names = [myName, m.name || '상대'];
+          // A new guest can enter the same Peer host code after a disconnect. This is a new match.
+          if (board) { board.destroy(); board=null; }
+          $('#bd').inert=false;
+          kits=[resolvePublicKit(readTableKit()),resolvePublicKit(m.kit)];
           otherDeck=m.deck; opening=newOpening(); updateOpening();
         }
         if (m.t === 'opening') await step(1,m.action);
@@ -616,11 +635,11 @@ function pageOnline(main) {
       conn = peer.connect(PEER_PREFIX + code, { reliable: true });
       let pendingResolve = null;
       sendAction = a => new Promise(r => { pendingResolve = r; conn.send({ t: 'act', action: a }); setTimeout(() => { if (pendingResolve === r) { r(); pendingResolve = null; } }, 8000); });
-      conn.on('open', () => { st('연결됨 · 게임 준비 중'); conn.send({ t: 'join', name: $('#nm').value, deck }); });
+      conn.on('open', () => { st('연결됨 · 게임 준비 중'); conn.send({ t: 'join', name: $('#nm').value, kit:readTableKit(), deck }); });
       conn.on('data', async (m) => {
         if (m.t === 'error') { st(m.message); board && board.toast(m.message); }
         if (m.t === 'opening') openingPanel(m,action=>conn.send({t:'opening',action}));
-        if (m.t === 'state') await showState(m.you, m.names, m.state, m.events, m.code);
+        if (m.t === 'state') await showState(m.you, m.names, m.state, m.events, m.code, m.kits);
         if (pendingResolve) { pendingResolve(); pendingResolve = null; }
       });
       conn.on('close', () => { lostRoom(); });

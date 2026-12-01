@@ -1,0 +1,129 @@
+/* Voyage edition. Load after the component styles. Keep tokens off the app shell. */
+.port-lobby, .deck-workshop, .pt-panel, .rk-lobby {
+  --voy-ink: #132d47;
+  --voy-blue: #125d83;
+  --voy-red: #ac3741;
+  --voy-straw: #ffda68;
+  --voy-stock: #fbfcf8;
+  --voy-mist: #edf4f5;
+  --voy-line: #b5c6cb;
+  --voy-dim: #435c6b;
+  word-break: keep-all;
+  overflow-wrap: anywhere;
+}
+
+/* Port of departure. The woodcut is decorative and lives only on the mast. */
+.port-lobby { --ink: var(--voy-ink); --dim: var(--voy-dim); --line: var(--voy-line); }
+.port-lobby .port-mast {
+  --voy-ship: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='360' height='206' viewBox='0 0 360 206'%3E%3Cg fill='none' stroke='%23bef0ee' opacity='.45'%3E%3Ccircle cx='223' cy='100' r='83'/%3E%3Ccircle cx='223' cy='100' r='77' stroke-dasharray='1 6'/%3E%3Cpath d='M15 172h96m-54 6h44m166-8h83m-38-6h32M54 85q7-5 14 1 2-7 10-8m203-22q7-4 14 1 3-6 10-6'/%3E%3C/g%3E%3Cg stroke='%23132d47' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath fill='%23f4bd5d' d='m183 25 5-1 19 136-6 2z'/%3E%3Cpath fill='%23bd3845' d='m185 26-33 4 10 5-9 8 33-5z'/%3E%3Cpath fill='%23fff9e9' d='m151 55 75-11q-16 28 1 61l-92 14q26-38 16-64z'/%3E%3Cpath fill='%23ffda68' d='M165 88q0-17 13-18t19 13l10 1q-1 9-47 10-4-3 5-6z'/%3E%3Cpath fill='none' stroke='%23af3641' stroke-width='4' d='m167 85 27-4'/%3E%3Cpath fill='%23e5efe9' d='m233 68 41 57-37 1q9-28-4-58z'/%3E%3Cpath fill='none' stroke='%23d6dacb' stroke-width='1.5' d='m142 61-26 90m111-108 66 95'/%3E%3Cpath fill='%23e2b778' d='m100 138 33 8 65-3 56-8 42-12q-19 30-39 39l-109 10q-28-4-48-34z'/%3E%3Cpath fill='%23b93943' d='m117 152 30 7 105-13 28-9-9 11-24 8-98 10-22-3z'/%3E%3C/g%3E%3Cg fill='none' stroke='%23d4f1ed' stroke-linecap='round'%3E%3Cpath stroke-width='2.5' d='M48 177q28-9 56-2t54-1 61-2 60-4 58 1'/%3E%3Cpath opacity='.6' d='M81 183q22-4 49-1m17 2 43-4m60-5 37-3'/%3E%3C/g%3E%3C/svg%3E");
+  display: grid; grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+  justify-items: start; gap: 18px; padding: clamp(23px, 3.3vw, 42px);
+  border: 1px solid #113c58; border-bottom: 4px solid var(--voy-straw); border-radius: 10px;
+  color: #fff; background: var(--voy-ship) right 3% center / auto 96% no-repeat,
+    linear-gradient(110deg, #102e4a 12%, #13567a 65%, #187c92);
+}
+.port-lobby .port-mast > * { grid-column: 1; }
+.port-lobby .port-mast h1 { color: #fff; letter-spacing: -.04em; }
+.port-lobby .port-mast small { color: var(--voy-straw); }
+.port-lobby .port-mast p { color: #ecf6f7; }
+.port-lobby .port-cta, .pt-panel .pt-primary:not(:disabled) {
+  color: var(--voy-ink); background: var(--voy-straw); border: 1px solid var(--voy-ink);
+  border-radius: 6px; box-shadow: 0 2px 0 var(--voy-ink); font-weight: 800;
+}
+.port-lobby .port-hall, .port-lobby .port-paths a, .pt-panel, .rk-lobby, .deck-workshop {
+  background: var(--voy-stock); color: var(--voy-ink); border: 1px solid var(--voy-line);
+  border-radius: 9px; box-shadow: 0 3px 0 #173c5114;
+}
+.port-lobby .port-title small, .port-lobby .port-paths small { color: var(--voy-blue); }
+.port-lobby .port-live { color: var(--voy-ink); }
+.port-lobby .port-bar, .port-lobby .port-foot { background: var(--voy-mist); }
+.port-lobby .port-tabs [aria-pressed="true"], .port-lobby .port-join {
+  color: #fff; background: var(--voy-blue); border-color: var(--voy-blue);
+}
+.port-lobby .port-tabs button, .port-lobby .port-reload, .port-lobby .port-join { min-height: 44px; align-content: center; }
+.port-lobby .port-empty small { color: var(--voy-red); }
+.port-lobby .port-paths a { border-top: 3px solid var(--voy-blue); }
+.port-lobby .port-paths a:nth-child(2) { border-top-color: var(--voy-red); }
+.port-lobby .port-paths a:nth-child(3) { border-top-color: #c69a25; }
+.port-lobby .port-paths a:hover, .port-lobby .port-reload:not(:disabled):hover { background: #e8f1f5; }
+.port-lobby .port-extra { padding: 0 12px; border-radius: 6px; background: var(--voy-stock); }
+.port-lobby .port-extra summary { padding-block: 12px; color: var(--voy-ink); }
+.port-lobby .port-extra a { color: var(--voy-blue); }
+.pt-panel { --pt-ink: var(--voy-ink); --pt-paper: var(--voy-stock); }
+.pt-panel .pt-head { border-color: var(--voy-blue); }
+.pt-panel .pt-seat:nth-child(2) { border-top-color: var(--voy-red); }
+
+/* Ship's log and deck folios. Card art retains its original crop and colors. */
+.deck-workshop {
+  --dw-ink: var(--voy-ink); --dw-paper: var(--voy-stock);
+  --dw-line: var(--voy-line); --dw-muted: var(--voy-dim);
+  --voy-pad: clamp(14px, 3vw, 32px); padding: var(--voy-pad);
+}
+.deck-workshop .dw-head {
+  padding: clamp(19px, 2.8vw, 35px) var(--voy-pad); margin: calc(-1 * var(--voy-pad)) calc(-1 * var(--voy-pad)) 16px;
+  background: linear-gradient(115deg, #12354e, #125d83); border-radius: 8px 8px 0 0;
+  border-bottom: 4px solid var(--voy-straw);
+}
+.deck-workshop .dw-head h1, .deck-workshop .dw-head p { color: #fff; }
+.deck-workshop .dw-head small { color: var(--voy-straw); }
+.deck-workshop .dw-status:not(:empty), .deck-workshop .dw-exchange { background: var(--voy-mist); border-color: var(--voy-blue); }
+.deck-workshop .dw-review { background: #f0f6fa; border-color: var(--voy-line); }
+.deck-workshop .dw-review progress { accent-color: var(--voy-blue); }
+.deck-workshop .workshop-gallery {
+  --wg-ink: var(--voy-ink); --wg-paper: #fff; --wg-line: var(--voy-line); --wg-muted: var(--voy-dim);
+  background: var(--voy-mist); border-radius: 8px;
+}
+.deck-workshop .wg-header { border-color: var(--voy-blue); }
+.deck-workshop .wg-tile { border-radius: 7px; }
+.deck-workshop .wg-type { color: var(--voy-red); }
+.deck-workshop .wg-art { background: #e6edf1; }
+.deck-workshop .workshop-gallery a { color: var(--voy-blue); }
+.deck-workshop .workshop-coach {
+  --wc-ink: var(--voy-ink); --wc-line: var(--voy-line);
+  background: #eff5f6; border-top-color: var(--voy-blue);
+}
+.deck-workshop .wc-panel, .deck-workshop .wc-intents button { background: var(--voy-stock); }
+.deck-workshop .wc-intents button[aria-pressed="true"], .deck-workshop .dw-primary,
+.deck-workshop .workshop-gallery .wg-primary { background: var(--voy-blue); border-color: var(--voy-blue); color: #fff; }
+.deck-workshop .dw-primary:not(:disabled):hover, .deck-workshop .workshop-gallery .wg-primary:not(:disabled):hover,
+.deck-workshop .wc-intents button[aria-pressed="true"]:not(:disabled):hover { background: #0e455f; color: #fff; }
+
+/* Score sheet. Avoid styling anything inside the ranked match's mounted board. */
+.rk-lobby { border-top: 4px solid var(--voy-blue); }
+.rk-lobby > h1 { color: var(--voy-ink); font-size: clamp(28px, 3.5vw, 42px); }
+.rk-lobby .rk-kicker { color: var(--voy-red); }
+.rk-lobby > p { color: var(--voy-dim); line-height: 1.6; }
+.rk-lobby .rk-standings, .rk-lobby .rk-status { background: var(--voy-mist); border-left-color: var(--voy-blue); }
+.rk-lobby .rk-standings :is(th, td) { border-bottom-color: var(--voy-line); font-variant-numeric: tabular-nums; }
+.rk-lobby .rk-standings caption { padding-block: .4rem; }
+.rk-lobby .rk-standings tbody tr:first-child td:first-child { color: var(--voy-red); font-weight: 800; }
+.rk-lobby .rk-controls :is(select, input), .rk-lobby .rk-links button { color: var(--voy-ink); background: white; border-color: #91a6b3; }
+.rk-lobby .rk-controls .pri, .rk-lobby .rk-links a { background: var(--voy-straw); color: var(--voy-ink); border: 1px solid var(--voy-ink); padding: 8px 14px; border-radius: 6px; font-weight: 750; }
+.rk-lobby > nav a { color: var(--voy-blue); }
+.port-lobby :is(a,button,summary):focus-visible, .pt-panel :is(input,select,button):focus-visible,
+.deck-workshop :is(a,button,summary,input,select):focus-visible,
+.rk-lobby :is(.rk-controls,.rk-links) :focus-visible {
+  outline: 3px solid #0c608e; outline-offset: 2px; box-shadow: 0 0 0 2px #fff;
+}
+
+/* Quiet table furniture only. Do not target cards, action controls or captions. */
+.play-wrap > .board { background: #cedbe0; border-color: #768e9c; border-radius: 6px; box-shadow: none; }
+.play-wrap > .board > .side { --te-stitch: #b4c6cd; --te-rail: #174f72; background: #edf4f6; border-color: var(--te-stitch); }
+.play-wrap > .board > .side.opp { --te-stitch: #d3c4bb; --te-rail: #873e41; background: #f5f1eb; }
+.play-wrap > .board > .mid { background: #fffef8; border-color: #aababf; border-inline-start-color: #266682; box-shadow: none; }
+.play-wrap > .board .mat-rail strong { font-family: inherit; }
+.play-wrap > .board .mat-rail i { height: 0; border: 0; }
+
+@media (max-width: 620px) {
+  .port-lobby .port-mast { grid-template-columns: minmax(0, 1fr); gap: 12px; padding: 20px 16px; background-size: 99px auto, auto; background-position: right 8px bottom 9px, center; }
+  .port-lobby .port-mast p { font-size: 15px; }
+  .port-lobby .port-title, .port-lobby .port-bar, .port-lobby .port-tabs { flex-wrap: wrap; }
+  .port-lobby .port-paths { grid-template-columns: minmax(0, 1fr); gap: 7px; }
+  .port-lobby .port-paths a { grid-template-columns: minmax(0, 1fr) auto; padding: 11px 14px; border-top: 1px solid var(--voy-line); border-inline-start: 3px solid var(--voy-blue); }
+  .port-lobby .port-paths a:nth-child(2) { border-inline-start-color: var(--voy-red); }
+  .port-lobby .port-paths a:nth-child(3) { border-inline-start-color: #c69a25; }
+  .port-lobby .port-paths small { grid-column: 1 / -1; font-size: 10px; }
+  .port-lobby .port-paths span { align-self: center; font-size: 13px; }
+  .deck-workshop :is(input,select), .rk-lobby .rk-controls :is(input,select) { font-size: 16px; }
+  .deck-workshop :is(.dw-actions,.wc-intents) button { min-height: 44px; }
+}

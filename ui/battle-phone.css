@@ -1,0 +1,146 @@
+/* Compact matches only. Card buttons, menus, move handlers and hidden cards all
+   remain the native Board DOM. --bv-card is still measured by battle-viewport. */
+@media (max-width:760px), (max-height:520px) and (max-width:1000px) {
+  .play-wrap[data-battle-viewport] > .board {
+    --phone-hand:clamp(50px, min(23vw, 12.5dvh), 116px);
+    --phone-gold:#ffdb7c;
+    grid-template-areas:'opponent' 'player' 'actions'; gap:3px; padding:3px;
+    & > .side.opp {grid-area:opponent;}
+    & > .side.me {grid-area:player;}
+    & > .mid {grid-area:actions; display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:2px 6px; padding:3px 5px; border-radius:10px;}
+    & > .mid .turn-status {max-width:none;}
+    & > .mid .comic-portrait {display:none;}
+    & > .mid > .table-tutor {grid-column:1/-1; order:-1; max-height:clamp(27px,6.5dvh,58px); padding:2px 5px; border-radius:5px;}
+    & > .mid .tutor-art {display:none;}
+    & > .mid .ctrl {min-width:0; width:auto; padding:0;}
+    & > .mid:has(.prompt,.choice-row) .ctrl {grid-column:1/-1; max-height:clamp(52px,14dvh,108px);}
+    & > .mid .ctrl button:not(.choice-card) {min-height:40px; min-width:52px; font:800 14px/1.15 system-ui; padding:5px 12px;}
+    & > .mid [data-a=end] {background:var(--phone-gold); color:#172338; border:1px solid #e7bb52;}
+    & .side:is(.opp,.me) {min-width:0; padding:3px 5px; border-radius:8px; gap:2px 4px; grid-template-columns:auto minmax(0,1fr);}
+    & .side.opp {grid-template-areas:'rail hand' 'don don' 'field field';}
+    & .side.me {grid-template-areas:'field field' 'rail don' 'hand hand';}
+    & .side .mat-rail strong {font-size:11px; padding:1px 4px;}
+    & .side .frow {grid-template-columns:repeat(4,minmax(0,auto)); justify-content:space-evenly; gap:2px;}
+    & .side .field-characters {grid-row:2; grid-column:1/-1; justify-content:space-evenly; gap:2px; align-items:center;}
+    & .side.me .field-characters {grid-row:1;}
+    & .side .frow > :not(.field-characters) {grid-row:1;}
+    & .side.me .frow > :not(.field-characters) {grid-row:2;}
+    & .side .frow > .life {grid-column:1;}
+    & .side .frow > :nth-child(2) {grid-column:2;}
+    & .side .frow > :nth-child(3) {grid-column:3;}
+    & .side .frow > .zone:last-child {grid-column:4;}
+    & .side .don {gap:3px; justify-content:space-around; padding:1px 2px;}
+    & .side .don-head {flex-direction:column; gap:0;}
+    & .side .don-lane {gap:2px;}
+    & .side.opp .hand {flex-flow:row nowrap; align-items:center; justify-content:flex-end; gap:0; padding:2px 5px;}
+    & .side.opp .hand .mut {order:-1; margin-inline-end:7px; width:auto;}
+    & .side.opp .hand .card {width:16px; flex:none; height:22px; transform:rotate(-6deg);}
+    & .side.opp .hand .card + .card {margin-inline-start:-8px;}
+    & .side .hand {border-radius:7px;}
+    & .side.me .hand {min-width:0; gap:0; padding:5px 7px; justify-content:safe center; border:1px solid #eaca7e8c; background:linear-gradient(160deg,#294454,#11263a); overscroll-behavior-inline:contain;}
+    & .side.me .hand .card {width:var(--phone-hand); height:calc(var(--phone-hand)*1.397);}
+    & .side.me .bl-hand-piece {flex:0 0 auto; width:var(--phone-hand); position:relative;}
+    /* Light shingling leaves >50% of every button exposed, including its centre. */
+    & .side.me .bl-hand-piece+.bl-hand-piece {margin-inline-start:calc(-.28 * var(--phone-hand));}
+    & .side.me .bl-hand-piece:focus-within {z-index:2;}
+    & .side.me .hand .bl-caption {max-width:100%;}
+  }
+  .play-wrap[data-battle-viewport] > .panel {justify-content:center; gap:2px 5px; padding:2px;}
+  .play-wrap[data-battle-viewport] > .panel::before {display:none;}
+  .play-wrap[data-battle-viewport] > .panel > details > summary {padding:4px 6px!important;}
+}
+/* Short, wide phones: a continuous two-seat battlefield on the left, and
+   a swipeable hand + decision dock by the right thumb. Lift only the local
+   seat's grid boxes (not its DOM); cosmetic variables still inherit. */
+@media (orientation:landscape) and (max-width:760px), (orientation:landscape) and (max-height:520px) and (max-width:1000px) {
+  .play-wrap[data-battle-viewport] > .board {
+    --phone-hand:clamp(46px,min(12vw,19dvh),100px);
+    grid-template-columns:minmax(0,1fr) minmax(150px,29%);
+    grid-template-areas:'opponent hand' 'rail actions' 'field actions' 'don actions';
+    gap:2px 5px; align-items:stretch;
+    & > .side.me {display:contents;}
+    & > .side.me::before,& > .side.me::after {display:none;}
+    & > .side.opp {grid-template-areas:'rail hand' 'field field' 'don don'; padding:2px 4px;}
+    & .side .frow {grid-template-columns:auto auto auto minmax(0,1fr) auto; gap:2px; justify-content:normal;}
+    & .side:is(.me,.opp) .frow > :is(.life,:nth-child(2),:nth-child(3),.zone:last-child,.field-characters) {grid-area:auto;}
+    & .side .field-characters {justify-content:safe center; gap:1px;}
+    & .side.me .frow {background:linear-gradient(90deg,#12273340,#0f263270),var(--kit-print,none) center/cover,var(--kit-field,#254350); border-radius:6px; padding:2px 4px;}
+    & .side.me .mat-rail {justify-content:flex-start;}
+    & .side.me .hand {align-self:stretch; align-items:center; padding:4px; justify-content:flex-start;}
+    & .side.me .hand .card {width:var(--phone-hand); height:calc(var(--phone-hand)*1.397);}
+    & .side.me .hand .bl-hand-piece {width:var(--phone-hand);}
+    & .side .don-head,& .side .don-lane {flex-direction:row;}
+    & .side .don {align-self:center; min-height:18px; justify-content:space-evenly;}
+    & > .mid {grid-template-columns:minmax(0,1fr) auto; gap:2px; align-self:end;}
+    & > .mid .phase {font-size:10px;}
+    & > .mid .mat-turn {font-size:11px;}
+    & > .mid .ctrl button:not(.choice-card) {min-height:34px; padding:4px 7px;}
+    & > .mid .ctrl:has(.prompt) {max-height:64px;}
+    & > .mid > .table-tutor {max-height:32px;}
+  }
+}
+@media (max-width:760px), (max-height:520px) and (max-width:1000px) {
+  body:has([data-battle-viewport]) .top {flex-flow:row nowrap; min-height:32px; padding:1px 5px; justify-content:space-between;}
+  body:has([data-battle-viewport]) .top .voy-brand {display:none;}
+  body:has([data-battle-viewport]) .top .voy-badge {width:28px; height:28px;}
+  body:has([data-battle-viewport]) .top nav {flex-wrap:nowrap;}
+  main:has([data-battle-viewport]) #order-note {color:#c4d2df; background:#16283a;}
+  .play-wrap[data-battle-viewport] > .board {
+    & .side[data-mat] {background-image:linear-gradient(90deg,#0d1b24af,#1626339c),var(--kit-print);}
+    & .side .bl-caption {line-height:1; min-height:0; flex-flow:row nowrap; gap:1px;}
+    & .side .bl-mark {font-size:0; line-height:1; margin:0; padding:1px 3px; gap:0;}
+    & .side .bl-mark b {font:800 11px/1 system-ui;}
+    & .side .bl-mark:is(.bl-target,.bl-selected) {font:800 10px/1 system-ui;}
+    & .side .don-attached {width:max-content; margin-inline:auto; gap:1px;}
+    & .side .don-attached > span {font-size:0;}
+    & .side .don-attached > span b {font:800 10px/1 system-ui;}
+    & .side .field-piece {max-width:100%;}
+    & .side .card.rested .pw {transform:rotate(-90deg); transform-origin:center;}
+  }
+}
+@media (orientation:portrait) and (max-height:720px) and (max-width:760px) {
+  .play-wrap[data-battle-viewport] > .board {
+    --phone-hand:clamp(45px,10dvh,70px); padding:2px; gap:2px;
+    & .side:is(.opp,.me) {padding:2px 3px; gap:1px 3px;}
+    & .side.opp .hand {padding:0;}
+    & .side.opp .hand .card {width:14px; height:19px;}
+    & .side .don {padding:0;}
+    & .side .don-head {flex-direction:row;}
+    & .side .don-lane {gap:1px;}
+    & .side .don-lane .don-mini {--don-w:9px;--don-h:12px;}
+    & .side .don-lane .don-mini+.don-mini {margin-inline-start:-6px;}
+    & .side .don-lane [data-don-state=rested]+.don-mini {margin-inline-start:-9px;}
+    & .side .don-head :is(strong,.don-stock),& .side .don-caption {padding-inline:1px;}
+    & .side.me .hand {padding:3px 5px; scrollbar-width:none;}
+    & > .mid > .table-tutor {max-height:26px;}
+    & > .mid .ctrl button:not(.choice-card) {min-height:35px;}
+  }
+}
+@media (orientation:portrait) and (max-height:615px) and (max-width:760px) {
+  .play-wrap[data-battle-viewport] > .board {
+    --phone-hand:clamp(44px,9dvh,55px);
+    & .side.opp .hand .mut {white-space:nowrap; flex-shrink:0;}
+    & .side.opp .hand {height:21px;}
+    & .side .frow > :nth-child(2) {display:grid; grid-template-columns:auto auto; align-items:center;}
+    & .side .frow > :nth-child(2) .field-piece {display:grid; grid-template-columns:auto auto; align-items:center;}
+    & .side .frow > :nth-child(2) .slot {grid-row:1/3;}
+    & .side .frow > :nth-child(2) .bl-caption {grid-column:2;}
+    & .side .frow > :nth-child(2) > .zlabel {writing-mode:vertical-rl; margin:0;}
+    & .side .field-piece.with-don {position:relative;}
+    & .side .life {display:grid; grid-template-columns:auto auto; align-items:center;}
+    & .side .life .stack {grid-row:1/3;}
+    & .side .frow .slot {width:calc(var(--card-h) + 2px);height:calc(var(--card-h) + 2px);}
+    & > .mid:has(.prompt) {grid-template-columns:73px minmax(0,1fr);}
+    & > .mid:has(.prompt) .ctrl {grid-column:auto;}
+    & > .mid:has(.prompt) .prompt {display:block;}
+  }
+}
+@media (max-width:760px), (max-height:520px) and (max-width:1000px) {
+  .play-wrap[data-battle-viewport] > .board {
+    & > .mid .turn-status :is(.phase,.mat-phase,.phase b) {color:#edf6ff;}
+    & > .mid .turn-status .mat-turn {color:#ffdb7c; border-color:#91a5b8;}
+    & .side .frow .pile.trash b {color:white; background:#142a3f;}
+    & .side.me .hand {scrollbar-color:#7394a5 #183043;}
+    & > .mid > .table-tutor {align-items:flex-start; overscroll-behavior:contain;}
+  }
+}

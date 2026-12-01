@@ -1,0 +1,87 @@
+/* Reading distance, not card width, sets the type scale. In a short game the
+   field can compact; rules and control text must not shrink with the cards. */
+:root {
+  --type-family:system-ui,-apple-system,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;
+  --type-display:clamp(30px,1.5rem + 2.1vw,max(48px,3rem));
+  --type-heading:clamp(21px,1.12rem + .7vw,max(28px,1.75rem));
+  --type-title:clamp(17px,.97rem + .38vw,max(20px,1.25rem));
+  --type-body:clamp(15px,.9rem + .2vw,max(17px,1.0625rem));
+  --type-control:clamp(14px,.83rem + .18vw,max(16px,1rem));
+  --type-meta:clamp(12px,.71rem + .2vw,max(14px,.875rem));
+  --type-label:clamp(12px,.78rem + .14vw,max(13px,.8125rem));
+}
+main :is(.port-lobby,.practice-gate,.prehand,.opening,.entry-start),
+.hud-dialog,.desk-inspector,.effect-reader {font-family:var(--type-family);}
+main :is(.port-mast,.gate-head,.entry-start) h1 {
+  font:800 var(--type-display)/1.13 var(--type-family);letter-spacing:-.045em;text-wrap:balance;
+}
+main :is(.port-title,.entry-start,.prehand,.opening) h2,.hud-dialog > header h2,.desk-inspector header h2 {
+  font:760 var(--type-heading)/1.22 var(--type-family);letter-spacing:-.035em;text-wrap:balance;
+}
+main :is(.port-paths a,.port-empty,.mode-start) > b,.desk-inspector .desk-caption strong,.effect-reader header h3 {
+  font:740 var(--type-title)/1.32 var(--type-family);letter-spacing:-.025em;
+}
+main :is(.port-mast,.prehand,.opening,.entry-start)>p,.port-lobby .port-mast p,
+main :is(.port-empty,.mode-start)>span,.effect-reader :is(p,dd,li),.hud-sheet .log {
+  font:450 var(--type-body)/1.55 var(--type-family);word-break:keep-all;overflow-wrap:anywhere;
+}
+main :is(.port-paths a,.port-mast,.port-title,.port-empty,.gate-head,.mode-start,.hand-intro) small,
+.hud-dialog header small,.desk-inspector :is(.desk-eyebrow,.desk-caption small) {
+  font:700 var(--type-meta)/1.35 var(--type-family);letter-spacing:.045em;
+}
+main :is(.port-lobby,.practice-gate,.opening) :is(button,select,.port-join,.port-cta),
+.play-wrap > .panel > details > summary,.hud-dialog button,.effect-reader [data-reader-continue] {
+  font:700 var(--type-control)/1.32 var(--type-family);letter-spacing:-.018em;
+}
+main .prehand .prehand-list button span {font:650 var(--type-meta)/1.35 var(--type-family);white-space:normal;overflow:visible;text-overflow:clip;overflow-wrap:anywhere;}
+main .port-lobby :is(.port-foot,.port-room-id small,.port-badge,.port-live),
+.desk-inspector .desk-tip,.effect-reader :is(.er-status,small,summary),.hud-sheet label {
+  font:550 var(--type-meta)/1.45 var(--type-family);letter-spacing:0;
+}
+/* Slot labels live on the physical card axis, independent of its badges or
+   attached DON. The deck count is on its sleeve, not on a second outside tag. */
+.play-wrap .board .side .frow > :is(:nth-child(2),:nth-child(3)),
+.play-wrap .board .side .frow > .zone:not(.field-characters) > div {
+  display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px;
+}
+.play-wrap .board .side .frow .zlabel,
+.play-wrap .board .side .frow .slot > .pile:not([data-pile]) {
+  font:650 var(--type-label)/1.2 var(--type-family);letter-spacing:-.02em;text-align:center;
+}
+.play-wrap .board .side .frow .zlabel {width:max-content;max-width:none;writing-mode:horizontal-tb;margin:0;white-space:nowrap;}
+/* Four Korean syllables can exceed a mini card. Use the empty slot's label
+   width as its minimum rather than overflowing its border or scaling text. */
+.play-wrap .board .side .frow .slot:has(> .pile:not([data-pile])) {min-width:max-content;}
+.play-wrap .board .side .frow .slot > .pile:not([data-pile]) {
+  display:grid;place-content:center;min-width:max-content;box-sizing:border-box;padding:0 .22em;white-space:nowrap;
+}
+.play-wrap .board .side .frow .pile[data-pile^="deck"] {
+  box-sizing:border-box;display:flex;align-items:center;justify-content:flex-end;flex-direction:column;
+  min-width:2.05em;min-height:2.65em;gap:0;padding:0 0 1px;font:650 var(--type-label)/1 var(--type-family);
+}
+.play-wrap .board .side .frow .pile[data-pile^="deck"] b {font:780 var(--type-control)/1 var(--type-family);}
+.play-wrap .board .side .frow .pile.trash b {font:750 var(--type-label)/1.15 var(--type-family);}
+.play-wrap .board .side .frow .pile.trash:not(:has(img)) b {position:static;}
+.play-wrap .board .side .life .num {font:770 var(--type-control)/1.12 var(--type-family);}
+.play-wrap .board .side :is(.num,.don-stock,.don-caption,.pile b,.pw) {font-variant-numeric:tabular-nums;}
+.play-wrap[data-battle-viewport] > .board .side .don :is(.don-head strong,.don-stock,.don-empty,.don-caption,.don-caption b) {
+  font:650 var(--type-label)/1.16 var(--type-family);letter-spacing:-.025em;
+}
+.play-wrap[data-battle-viewport] > .board .side .don :is(.don-head strong,.don-caption b,.don-stock b) {font-weight:760;}
+.play-wrap[data-battle-viewport] > .board .side :is(.mat-rail strong,.card .pw,.don-attached > span b) {
+  font:740 var(--type-label)/1.12 var(--type-family);letter-spacing:-.02em;
+}
+.play-wrap[data-battle-viewport] > .board .mid .turn-status .phase {font:650 var(--type-label)/1.25 var(--type-family);}
+.play-wrap[data-battle-viewport] > .board .mid .turn-status .mat-turn {font:760 var(--type-control)/1.1 var(--type-family);}
+@media(max-width:760px) {
+  /* Name and count remain below the life stack, not stranded in a side column. */
+  .play-wrap[data-battle-viewport] > .board .side .frow > .life {display:flex;flex-direction:column;align-items:center;gap:0;}
+  .play-wrap[data-battle-viewport] > .board .side .frow > :nth-child(2),
+  .play-wrap[data-battle-viewport] > .board .side .frow > :nth-child(2) .field-piece {display:flex;flex-direction:column;align-items:center;}
+  .play-wrap[data-battle-viewport] > .board .side .frow > :nth-child(2) > .zlabel {writing-mode:horizontal-tb;}
+  .play-wrap[data-battle-viewport] > .board .side .don {column-gap:3px;}
+}
+/* Keep a live trash count on the card, not on top of its outside name.
+   A short opaque foot behind deck info works with every custom sleeve. */
+.play-wrap .board .side .frow .pile.trash b {transform:none;inset:auto 1px 1px auto;margin:0;padding:0 3px;}
+.play-wrap .board .side .frow .pile[data-pile^="deck"] {box-shadow:inset 0 -2.35em 0 #142c3be8,1px 2px 0 #a9b8b4;}

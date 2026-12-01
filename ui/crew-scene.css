@@ -1,0 +1,70 @@
+/* Local preview: crew-scene-reference.jpg is a full-frame display copy of the
+   supplied reference. No retouching; CSS frames the lower crew illustration.
+   The sky, ocean, horizon window and print furniture are separate original art. */
+body[data-section]:has(main > :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening)) {
+  --crew-w: min(47.5vw, clamp(392px, calc(81vw - 480px), 894px));
+  --crew-height: calc(var(--crew-w) * .680346);
+  --crew-top: clamp(112px, calc(49vh - var(--crew-w) * .30), 370px);
+  --crew-offset: max(0px, calc((100vw - 1880px) / 2));
+  --crew-gutter: clamp(14px,2vw,44px);
+  min-height: 100vh;
+  background: #138db8 url('art/crew-scene-ocean.svg') center center / cover no-repeat fixed;
+}
+main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening)) {
+  position: relative;
+  isolation: isolate;
+  padding: clamp(20px,3vh,42px) var(--crew-gutter) 36px calc(var(--crew-offset) + var(--crew-w));
+  max-width: 1880px;
+  margin-inline: auto;
+}
+main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening))::before {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  left: var(--crew-offset);
+  top: var(--crew-top);
+  width: var(--crew-w);
+  aspect-ratio: 926 / 630;
+  background: url('art/crew-scene-reference.jpg') center bottom / 100% auto no-repeat;
+  mask: url('art/crew-scene-surf-mask.svg') center / 100% 100% no-repeat;
+  pointer-events: none;
+}
+main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening))::after {
+  content: '';
+  position: fixed;
+  z-index: -1;
+  left: calc(var(--crew-offset) + 1.3vw);
+  top: calc(var(--crew-top) + var(--crew-height) - 2px);
+  width: calc(var(--crew-w) - 2.6vw);
+  aspect-ratio: 620 / 54;
+  background: url('art/crew-scene-imprint.svg') center / contain no-repeat;
+  box-shadow: 3px 4px 0 #07507980;
+  transform: rotate(-1.2deg);
+  pointer-events: none;
+}
+main > :is(.port-lobby,.practice-gate.harbor):not([hidden]) {margin: 0 auto;}
+@media(min-width:1881px){
+  main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening)) {padding-inline-start: 894px;}
+}
+/* No token-width gutters on a phone: give the crew its own full-width panel
+   of sky, then stack the original untouched controls immediately below it. */
+@media(max-width:1090px){
+  body[data-section]:has(main > :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening)) {
+    --crew-banner: clamp(152px, 34vw, 286px);
+    --crew-mobile-w: clamp(370px, 106vw, 790px);
+    background-position: 19% center;
+  }
+  main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening)) {
+    max-width: 930px;
+    padding: var(--crew-banner) clamp(9px, 2.2vw, 24px) 24px;
+    overflow: clip;
+  }
+  main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening))::before {
+    position: absolute;
+    left: 50%; top: 3px;
+    width: var(--crew-mobile-w);
+    transform: translateX(-50%);
+    clip-path: inset(0 0 max(0px, calc(100% - var(--crew-banner) - 12px)));
+  }
+  main:has(> :is(.port-lobby,.practice-gate):not([hidden])):not(:has(.board,.opening))::after {display:none;}
+}

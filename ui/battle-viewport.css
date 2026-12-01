@@ -1,0 +1,150 @@
+/* Live matches only. No transform/zoom, locked document or clipped battlefield. */
+main:has([data-battle-viewport]) { max-width:none; padding:3px max(3px,env(safe-area-inset-right)) max(2px,env(safe-area-inset-bottom)) max(3px,env(safe-area-inset-left)); }
+main:has([data-battle-viewport]) #order-note { font-size:11px; line-height:15px; margin:0; padding:0 5px; }
+/* Setup has already finished. Restore connection/restart UI as soon as its mount goes inert. */
+main:has(#bd:not([inert])>[data-battle-viewport]):has(#st) > :not(#st,#bd),
+.rk-lobby:has(+.rk-board:not([inert])>[data-battle-viewport]) {display:none}
+main:has([data-battle-viewport]) #st {margin:0;font-size:12px}
+.play-wrap[data-battle-viewport] { display:flex; flex-direction:column; gap:2px; align-items:stretch; min-width:0; }
+.play-wrap[data-battle-viewport] .board {
+  --card-w:var(--bv-card,64px); --card-h:calc(var(--card-w)*1.397); --bv-slot:calc(var(--card-h) + 5px);
+  min-width:0; min-height:0; padding:4px; display:grid; grid-template-columns:minmax(0,1fr); gap:3px; align-content:start;
+  & .side:is(.me,.opp) {display:grid; grid-template-columns:auto minmax(0,1fr); grid-template-areas:'rail don' 'field field' 'hand hand'; align-items:center; align-content:start; gap:3px 12px; padding:5px 9px; margin:0; min-height:0;}
+  & .side.opp {grid-template-areas:'rail hand' 'field field' 'don don';}
+  & .mat-rail {grid-area:rail; padding:0; border:0; gap:4px;}
+  & .mat-rail :is(i,span) {display:none}
+  & .mat-rail strong {font:800 13px/1.15 system-ui; white-space:nowrap}
+  & .frow {grid-area:field; display:grid; grid-template-columns:auto auto auto minmax(0,1fr) auto; align-items:center; justify-items:center; gap:4px; min-height:0; margin:0;}
+  & .field-characters {display:flex; flex-wrap:nowrap; justify-content:safe center; gap:3px; min-width:0; width:100%;}
+  & .slot {width:var(--bv-slot); height:var(--bv-slot)}
+  & .field-piece {min-width:0}
+  & .frow>.zone:not(.field-characters) {gap:6px;flex-wrap:nowrap}
+  & .frow .pile {width:calc(var(--card-w)*.71); height:calc(var(--card-h)*.71);font-size:10px}
+  & .frow .pile b {font-size:13px}
+  & .field-piece+.zlabel,& .zone>div:has(.pile.trash img)>.zlabel {margin-top:2px}
+  & .zlabel {font-size:10px;line-height:1.1}
+  & .life {gap:1px}
+  & .life .num {font-size:16px;line-height:1}
+  & .life .stack {width:calc(var(--card-w)*.63);height:calc(var(--card-w)*.52 + 19px)}
+  & .life .stack:not(:has(.face-up)) .lc {width:100%;height:calc(var(--card-w)*.44);top:calc(sibling-index()*3px - 3px)!important}
+  & .life .stack:has(.face-up) {--te-life-w:clamp(15px,calc(var(--card-w)*.34),36px);width:auto;height:auto;gap:1px}
+  & .card .pw {bottom:-3px;font:800 10px/1 system-ui;padding:1px 3px}
+  & .card .kw {top:0;left:0;gap:0}
+  & .card .kw span {font:750 9px/1.1 system-ui;padding:1px}
+  & .bl-mark {font-size:10px;line-height:1.1;margin:1px 0;padding:1px 2px}
+  & .bl-caption {gap:1px}
+  & .side .hand {grid-area:hand;min-width:0;min-height:0;align-items:flex-start;justify-content:safe center;flex-flow:row nowrap;overflow-x:auto;overscroll-behavior-x:contain;scrollbar-width:thin;gap:6px;margin:0;padding:5px;}
+  & .side.opp .hand {padding:1px 3px;gap:3px;border:0;align-items:center;}
+  & .side.opp .hand .card {width:clamp(15px,calc(var(--card-w)*.36),36px);height:auto;aspect-ratio:1/1.397;}
+  & .side.opp .hand .mut {flex:none;order:-1}
+  & .side.me .hand .card {width:calc(var(--card-w)*1.35);height:calc(var(--card-h)*1.35);}
+  & .hand .card:hover {transform:none}
+  & .card.picked:not(.rested){transform:none}
+  & .don {grid-area:don;display:flex;align-items:center;justify-content:safe center;gap:clamp(4px,1.3vw,18px);padding:2px 4px;min-width:0;min-height:0;}
+  & .don-head {display:flex;align-items:center;gap:4px;min-height:0;padding:0;}
+  & .don-head strong,& .don-head .don-stock,& .don-caption,& .don-caption b {font:700 11px/1.2 system-ui;white-space:nowrap;display:inline}
+  & .don-head::before {display:none}
+  & .don-lane {display:flex;flex-flow:row nowrap;align-items:center;align-self:center;gap:3px;padding:0;border:0}
+  & .don-lane .don-faces {flex-wrap:nowrap;gap:0;}
+  & .don-lane .don-mini {--don-w:14px;--don-h:19.5px}
+  & .don-lane .don-mini+.don-mini {margin-left:-9px}
+  & .don-lane .don-mini[data-don-state=rested]+.don-mini {margin-left:-14px}
+  & .don-attached {width:100%;padding:0;line-height:1.1;font-size:10px}
+  & .don-attached .don-faces {display:none} /* Count and host remain explicit. */
+  & .mid {order:0;display:flex;flex-flow:row nowrap;align-items:center;gap:8px;padding:3px 7px;margin:0;min-width:0;}
+  & .turn-status {flex:0 1 auto;width:auto;min-width:0;line-height:1.2}
+  & .comic-turn-heading {gap:4px}
+  & .comic-portrait {width:32px;height:32px}
+  & .comic-byline {display:none}
+  & .phase {gap:3px;font-size:12px}
+  & .mat-turn {font-size:14px}
+  & .ctrl {display:flex;justify-content:flex-end;align-items:center;flex:1 1 0%;min-width:0;width:auto;font-size:12px}
+  & .ctrl button:not(.choice-card) {min-height:32px;padding:4px 9px;font-size:13px}
+  & .ctrl .prompt {display:flex;gap:4px;padding:3px 5px;font-size:12px}
+  & .prompt .t {flex:1 1 auto;font-size:12px}
+  & .ctrl:has(.prompt),& .ctrl:has(.choice-row) {display:block;max-height:clamp(64px,15dvh,140px);overflow:auto;overscroll-behavior:contain;}
+  & .table-tutor {order:0;flex:1 1 50%;gap:5px;padding:2px 6px;line-height:1.25;max-height:13dvh;overflow:auto;}
+  & .table-tutor .tutor-art img {width:32px}
+  & .tutor-copy :is(.tutor-title,.tutor-line,.tutor-kind,.tutor-facts) {display:inline;margin:0 4px 0 0;font-size:12px;line-height:1.25}
+  & .tutor-copy .tutor-kind {font-size:10px}
+  & .bl-legend {grid-column:1/-1;order:4;padding:1px;gap:2px;line-height:1}
+}
+.play-wrap[data-battle-viewport]>.panel {position:relative;inset:auto;display:flex;flex-flow:row wrap;align-items:center;justify-content:flex-end;align-self:stretch;gap:3px 8px;padding:2px 5px;max-height:none;min-height:0;overflow:visible;}
+.play-wrap[data-battle-viewport]>.panel .preview {display:none!important} /* Hover zoom and card menu replace the duplicate inline preview. */
+.play-wrap[data-battle-viewport]>.panel summary {padding:3px;font-size:12px;line-height:1.2}
+.play-wrap[data-battle-viewport]>.panel>details[open]>:not(summary,.hud-sheet){position:absolute;z-index:30;bottom:100%;right:0;max-height:65dvh;width:min(400px,94vw);overflow:auto;background:#fffaf0;padding:10px;}
+@media(max-width:660px),(max-height:510px) and (orientation:landscape){
+ .play-wrap[data-battle-viewport] .board {
+  & .side:is(.me,.opp) {gap:2px 4px;padding:4px;grid-template-areas:'rail rail' 'field field' 'don don' 'hand hand';}
+  & .side.opp {grid-template-areas:'rail hand' 'field field' 'don don'}
+  & .frow {grid-template-columns:auto auto auto auto;gap:3px;justify-content:space-evenly}
+  & .field-characters {grid-row:2;grid-column:1/-1;justify-content:space-evenly;gap:2px;}
+  & .field-characters:has(>.mut) {min-height:var(--card-h);align-items:center}
+  & .don {gap:6px;justify-content:space-evenly;padding:2px 1px;}
+  & .don-head {gap:2px}
+  & .don-head .don-stock,& .don-head strong,& .don-caption,& .don-caption b {font-size:10px}
+  & .don-mini {--don-w:12px;--don-h:16.7px}
+  & .mid {flex-wrap:wrap;gap:2px 4px;}
+  & .mid>.table-tutor {order:2;flex:1 0 100%;max-height:60px;}
+  & .tutor-art {display:none}
+  & .turn-status {max-width:46%}
+  & .comic-portrait {display:none}
+  & .ctrl {max-width:100%}
+ }
+}
+@media(max-height:510px) and (orientation:landscape){
+ /* Wide but very short: the hands become right-hand trays, not a third card row. */
+ .play-wrap[data-battle-viewport] .board {
+  & .side:is(.me,.opp) {grid-template-columns:auto minmax(0,1fr) minmax(126px,20%);grid-template-areas:'rail don hand' 'field field hand';gap:1px 5px;padding:3px;}
+  & .side .frow {grid-template-columns:auto auto auto minmax(0,1fr) auto;justify-content:normal;gap:2px;}
+  & .side .field-characters {grid-area:auto;justify-content:safe center;gap:1px;}
+  & .side .hand {align-self:center;align-items:flex-start;justify-content:safe center;gap:4px;padding:4px;}
+  & .side.opp .hand {flex-wrap:wrap;max-height:80px;overflow:auto;}
+  & .side.opp .hand .card {width:14px;}
+  & .side.opp .hand .mut {width:100%;text-align:center;}
+  & .side.me .hand .card {width:calc(var(--card-w)*1.15);height:calc(var(--card-h)*1.15);}
+  & .side .bl-hand-piece {width:max-content;}
+  & .mid {flex-wrap:nowrap;}
+  & .mid>.table-tutor {order:0;flex:1 1 45%;max-height:40px;}
+  & .ctrl:has(.prompt) {max-height:60px;}
+  & .side .don {justify-content:flex-start;min-height:0;}
+ }
+}
+.play-wrap[data-battle-viewport]>.panel>.bv-reader[open]>.effect-reader {display:block;position:absolute;z-index:35;inset:auto 0 100% auto;width:min(420px,95vw);max-height:66dvh;overflow:auto;overscroll-behavior:contain;background:#fffaf0;border:2px solid #35564e;border-radius:6px;padding:12px;box-shadow:0 4px 22px #10201842;}
+/* Attached DON keeps its own visible stack and count with its host. */
+.play-wrap[data-battle-viewport] .board .don-attached {display:flex;align-items:center;justify-content:center;gap:2px;white-space:nowrap;}
+.play-wrap[data-battle-viewport] .board .don-attached .don-faces {display:flex;flex-flow:row nowrap;gap:0;margin:0;}
+.play-wrap[data-battle-viewport] .board .don-attached .don-mini {--don-w:7px;--don-h:10px;}
+.play-wrap[data-battle-viewport] .board .don-attached .don-mini+.don-mini {margin-left:-6px;}
+@media(max-height:510px) and (orientation:landscape){
+ .play-wrap[data-battle-viewport] .board {
+  & .side:is(.me,.opp) {grid-template-columns:minmax(0,1fr) minmax(190px,28%);grid-template-areas:'field rail' 'field hand' 'field don';align-content:center;gap:1px 4px;}
+  & .side .don {flex-wrap:wrap;gap:2px 5px;justify-content:center;}
+  & .side .don-faces {gap:0}
+  & .mat-rail strong {font-size:11px;}
+  & .side.me .hand {padding:2px;}
+  & .side.me .hand .card {width:var(--card-w);height:var(--card-h);}
+  & .side.me .hand .bl-caption,.side .field-piece .bl-caption {flex-flow:row nowrap;}
+  & .side.me .hand .bl-mark,& .side .field-piece .bl-mark {font-size:9px;}
+  & .don-attached {font-size:9px;}
+ }
+}
+@media(max-height:510px) and (orientation:landscape){
+ .play-wrap[data-battle-viewport] .board {
+  & .side:is(.me,.opp) {grid-template-columns:minmax(0,1fr) minmax(228px,31%);}
+  & .side .don {flex-wrap:nowrap;justify-content:space-around;gap:2px;}
+  & .side .don-head {flex-flow:column;align-items:center;gap:0;}
+  & .side .don-lane {flex-direction:column;gap:0;}
+  & .side .don-lane .don-mini {--don-w:9px;--don-h:12px;}
+  & .side .don-lane .don-mini+.don-mini {margin-left:-6px;}
+  & .side .don-lane [data-don-state=rested]+.don-mini {margin-left:-9px;}
+  & .side.opp .hand {flex-wrap:nowrap;align-items:center;}
+  & .side.opp .hand .mut {width:auto;}
+  & .side .hand {scrollbar-width:thin;}
+ }
+}
+.pt-view:has(.pt-board>[data-battle-viewport]) .pt-panel {max-width:none;margin:0;padding:1px 5px;border:0;border-radius:4px;box-shadow:none;}
+.pt-view:has(.pt-board>[data-battle-viewport]) .pt-head {display:none;}
+.pt-view:has(.pt-board>[data-battle-viewport]) .pt-panel footer {gap:3px;margin:0;padding:0;border:0;}
+.pt-view:has(.pt-board>[data-battle-viewport]) .pt-panel :is(p,button) {font-size:11px;line-height:1.2;margin:0;padding:2px 5px;min-height:24px;}
+.play-wrap[data-battle-viewport] .bv-rules>section {color:#213c4e;}

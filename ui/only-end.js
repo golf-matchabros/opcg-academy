@@ -1,4 +1,4 @@
-import {legalMain} from '../engine/core.js?v=202612011307';
+import {legalMain} from '../engine/core.js?v=202612011514';
 // Called only between fully finished Board.update calls, not in a game render.
 export function tutorOnlyEnd(b,G,db){
  if(!(b.o.tableTutor||b.o.autoEndWhenEmpty)||b.o.mode!=='practice'||b.destroyed||b.busy||b.sending||b.sel||b.menu||b.reader?.wait||G.winner!==null||G.active!==b.me||G.phase!=='main'||G.pending||G.battle||G.queue.length)return false;

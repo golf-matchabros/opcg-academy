@@ -1,0 +1,329 @@
+/* Practice chapter only. No route, shell or game-board rules. */
+.practice-gate.harbor, dialog.practice-picker {
+  --du-ink: #0c172b;
+  --du-paper: #f6f8fb;
+  --du-sea: #154c88;
+  --du-scarlet: #a42b32;
+  --du-straw: #ffcd4b;
+  --du-mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+  color-scheme: light;
+}
+.practice-gate.harbor {
+  max-width: 1120px;
+  margin: clamp(12px,2.8vw,36px) auto;
+  padding: clamp(14px,2.6vw,34px);
+  color: var(--du-ink);
+  background: var(--du-paper);
+  border: 2px solid var(--du-ink);
+  box-shadow: 5px 6px 0 var(--du-ink);
+}
+.practice-gate .gate-head {
+  position: relative;
+  isolation: isolate;
+  padding: 0 0 clamp(12px,1.75vw,22px);
+  overflow: hidden;
+  border-bottom: 2px solid var(--du-ink);
+}
+.practice-gate .gate-head::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 40%;
+  background: url('art/soundings.svg') right 38% / cover no-repeat;
+  mask-image: linear-gradient(to right, transparent, #000 65%);
+  pointer-events: none;
+}
+.practice-gate .gate-head small, .practice-picker header small {
+  display: inline-flex;
+  align-items: center;
+  gap: 9px;
+  color: var(--du-ink);
+  font: 800 11px/1.4 var(--du-mono);
+  letter-spacing: .12em;
+}
+.practice-gate .gate-head small::before, .practice-picker header small::before {
+  content: '';
+  width: 30px;
+  height: 12px;
+  background: repeating-linear-gradient(105deg, var(--du-ink) 0 2px, var(--du-straw) 2px 7px, transparent 7px 10px);
+  transform: skewX(-7deg);
+}
+.practice-gate .gate-head h1 {
+  color: var(--du-ink);
+  font-size: clamp(33px,4.4vw,58px);
+  font-weight: 950;
+  line-height: 1.12;
+  letter-spacing: -.07em;
+  margin: 9px 0 0;
+}
+/* The enlarged art is only a backdrop. Both interactive cards remain uncropped. */
+.practice-gate .practice-versus {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  grid-template-columns: repeat(2,minmax(0,1fr));
+  gap: 0;
+  margin: 16px 0 0;
+  border: 3px solid var(--du-ink);
+  border-radius: 0;
+  background: var(--du-ink);
+  box-shadow: 0 4px 0 var(--du-ink);
+}
+.practice-gate .practice-versus::after {
+  content: '';
+  pointer-events: none;
+  position: absolute;
+  z-index: 1;
+  inset: 0 calc(50% - 21px);
+  background: var(--du-paper);
+  clip-path: polygon(86% 0,100% 0,57% 44%,77% 42%,17% 100%,0 100%,44% 53%,23% 56%);
+}
+.practice-gate .captain, .practice-gate .captain.rival {
+  --panel: var(--du-sea);
+  --shade: #081e3f;
+  --direction: 98deg;
+  position: relative;
+  isolation: isolate;
+  display: flex;
+  flex-direction: row-reverse;
+  justify-content: space-between;
+  align-items: center;
+  min-height: clamp(255px,25vw,314px);
+  gap: clamp(10px,1.6vw,24px);
+  padding: clamp(18px,2.8vw,40px);
+  padding-inline-end: clamp(34px,4vw,60px);
+  background: var(--panel);
+}
+.practice-gate .captain.rival {
+  --panel: var(--du-scarlet);
+  --shade: #411725;
+  --direction: 262deg;
+  flex-direction: row;
+  padding-inline: clamp(34px,4vw,60px) clamp(18px,2.8vw,40px);
+}
+.practice-gate .captain-cut {mix-blend-mode: luminosity; opacity: .56;}
+.practice-gate .captain-cut img {opacity: 1; object-position: 50% 26%;}
+.practice-gate .practice-versus .captain::after {
+  background: linear-gradient(var(--direction),var(--shade) 1%,transparent 88%),
+              linear-gradient(0deg,#080e2599,transparent 55%),
+              radial-gradient(#07132966 .75px,transparent 1px) 0 0 / 4px 4px;
+}
+.practice-gate .captain-art {
+  display: block;
+  flex: 0 0 auto;
+  width: clamp(114px,13vw,178px);
+  max-width: 48%;
+  height: auto;
+  object-fit: contain;
+  border-radius: 5%;
+  transform: rotate(4deg);
+  filter: drop-shadow(3px 6px 1px #071020ba);
+}
+.practice-gate .rival .captain-art {transform: rotate(-4deg);}
+.practice-gate .captain-id, .practice-gate .rival .captain-id {
+  align-self: center;
+  text-align: left;
+  text-shadow: 0 2px 2px #0b162b99;
+  min-width: 0;
+}
+.practice-gate .rival .captain-id {text-align: right;}
+.practice-gate .captain-id small {
+  background: var(--du-straw);
+  color: var(--du-ink);
+  font-weight: 900;
+  font-size: 11px;
+  padding: 3px 9px;
+}
+.practice-gate .captain-id h2 {
+  color: white;
+  font-size: clamp(22px,2.6vw,37px);
+  font-weight: 950;
+  line-height: 1.13;
+  letter-spacing: -.065em;
+  margin: 10px 0 4px;
+  overflow-wrap: anywhere;
+}
+.practice-gate .captain-id p {color: #fff; font: 700 12px/1.4 var(--du-mono); margin: 5px 0 12px;}
+.practice-gate .pp-change, .practice-picker button[data-close] {
+  min-height: 44px;
+  margin: 0;
+  padding: 7px 13px;
+  background: var(--du-paper);
+  color: var(--du-ink);
+  border: 2px solid var(--du-ink);
+  border-radius: 2px;
+  box-shadow: 2px 2px 0 var(--du-ink);
+  font: 800 13px/1.3 system-ui,sans-serif;
+}
+.practice-gate .arena-vs {
+  z-index: 2;
+  border: 3px solid var(--du-ink);
+  border-radius: 1px;
+  transform: translate(-50%,-50%) rotate(-8deg) skewX(-8deg);
+  padding: 4px 9px;
+  background: var(--du-straw);
+  color: var(--du-ink);
+  box-shadow: 3px 4px 0 var(--du-ink);
+  text-shadow: 1px 2px 0 #fff;
+  font: italic 1000 clamp(23px,3.2vw,45px)/1 Georgia,serif;
+  letter-spacing: -.09em;
+}
+.practice-gate .pp-difficulty {align-items: center; gap: 16px; padding-top: 18px; color: var(--du-ink);}
+.practice-gate .pp-difficulty::before {content: ''; flex: 1; height: 1px; background: #b8c1ce;}
+.practice-gate .pp-difficulty label {font-size: 13px;}
+.practice-gate .pp-difficulty select, .practice-picker .pp-tools :is(input,select) {
+  min-height: 44px;
+  padding: 6px 10px;
+  background: white;
+  color: var(--du-ink);
+  border: 1.5px solid var(--du-ink);
+  border-radius: 2px;
+  font: 650 15px/1.4 system-ui,sans-serif;
+}
+.practice-gate .practice-pair {gap: 12px; margin: 12px 0 0;}
+.practice-gate .mode-start {
+  --mark: #b33138;
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  gap: 7px;
+  min-height: 157px;
+  padding: clamp(16px,2vw,25px);
+  border: 2px solid var(--du-ink);
+  border-radius: 2px;
+  box-shadow: 2px 3px 0 var(--du-ink);
+  color: var(--du-ink);
+  background: white;
+}
+.practice-gate .mode-start.coached {--mark: var(--du-straw); background: #10385f; color: white;}
+.practice-gate .mode-start::after {
+  content: '';
+  position: absolute;
+  z-index: -1;
+  inset: 0 0 0 52%;
+  pointer-events: none;
+  background: radial-gradient(currentColor .9px,transparent 1px) 0 0 / 5px 5px;
+  opacity: .14;
+  mask-image: linear-gradient(115deg,transparent 28%,#000);
+}
+.practice-gate .mode-start small {display: flex; align-items: center; gap: 7px; color: #633039; font: 800 11px/1.4 var(--du-mono); letter-spacing: .04em;}
+.practice-gate .mode-start small::before {content: ''; width: 15px; height: 5px; background: var(--mark); transform: skewX(-20deg);}
+.practice-gate .mode-start.coached small {color: var(--du-straw);}
+.practice-gate .mode-start b {font-size: clamp(21px,2.2vw,30px); line-height: 1.2; font-weight: 900;}
+.practice-gate .mode-start span {color: #3b4b5b; font-size: 14px; line-height: 1.5;}
+.practice-gate .mode-start.coached span {color: #e2edf9;}
+.practice-gate .mode-start strong {padding-top: 5px; color: #842331;}
+.practice-gate .mode-start.coached strong {color: var(--du-straw);}
+.practice-gate .focused-drill, .practice-picker footer a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 44px;
+  margin-top: 8px;
+  color: #184575;
+  font-size: 14px;
+  font-weight: 750;
+  text-underline-offset: 4px;
+}
+.practice-gate #setup-error:not(:empty) {color: #8e1e2c; border-inline-start: 4px solid currentColor; padding-left: 10px;}
+
+/* The modal is a sibling of the gate, not a descendant. Only open dialogs lay out. */
+dialog.practice-picker {
+  width: min(900px,calc(100vw - 30px));
+  max-height: 92dvh;
+  margin: auto;
+  padding: 0;
+  border: 3px solid var(--du-ink);
+  border-radius: 3px;
+  background: var(--du-paper);
+  color: var(--du-ink);
+  box-shadow: 5px 6px 0 var(--du-ink);
+  overscroll-behavior: contain;
+}
+.practice-picker[open] {display: flex; flex-direction: column;}
+.practice-picker::backdrop {background: #061325cf;}
+.practice-picker > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex: none;
+  padding: 15px clamp(14px,2.5vw,26px);
+  background: #10385f;
+  color: white;
+  border-bottom: 3px solid var(--du-ink);
+}
+.practice-picker header small {color: var(--du-straw);}
+.practice-picker header h2 {color: white; margin: 4px 0 0; font-size: clamp(24px,3vw,34px); letter-spacing: -.06em; line-height: 1.16;}
+.practice-picker .pp-tools {display: grid; grid-template-columns: minmax(8rem,.7fr) minmax(0,1.5fr); gap: 12px; padding: 13px clamp(12px,2.2vw,22px) 0;}
+.practice-picker .pp-tools label {display: grid; gap: 3px; font-size: 12px; font-weight: 800; min-width: 0;}
+.practice-picker .pp-tools :is(input,select) {width: 100%; max-width: none; min-width: 0;}
+.practice-picker .pp-note {margin: 10px clamp(12px,2.2vw,22px) 6px; color: #3e526b; font-size: 13px;}
+.practice-picker .pp-grid {
+  min-height: 0;
+  max-height: 52dvh;
+  grid-template-columns: repeat(auto-fill,minmax(124px,1fr));
+  gap: 9px;
+  padding: 5px clamp(12px,2.2vw,22px) 12px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-color: #455b76 #e2e8ef;
+}
+.practice-picker .pp-tile {
+  display: grid;
+  align-content: start;
+  gap: 4px;
+  min-width: 0;
+  padding: 6px;
+  border: 1.5px solid #93a2b5;
+  border-radius: 3px;
+  background: white;
+  color: var(--du-ink);
+}
+.practice-picker .pp-tile img {width: 100%; height: auto; aspect-ratio: 63/88; object-fit: contain;}
+.practice-picker .pp-tile small {font-weight: 800; color: #36577d;}
+.practice-picker .pp-tile strong {font-size: 13px; color: var(--du-ink);}
+.practice-picker .pp-tile[aria-pressed=true] {border-color: var(--du-ink); outline: 2px solid var(--du-ink); outline-offset: -2px; background: var(--du-straw);}
+.practice-picker .pp-tile[aria-pressed=true] small {color: var(--du-ink);}
+.practice-picker footer {flex: none; margin: 0; padding: 0 clamp(12px,2.2vw,22px); border-top: 2px solid var(--du-ink); background: white;}
+.practice-picker footer a {margin: 0;}
+.practice-gate.harbor :is(button,a,select):focus-visible, .practice-picker :is(button,input,select,a):focus-visible {
+  outline: 3px solid #176bbb;
+  outline-offset: 2px;
+  box-shadow: 0 0 0 2px white;
+}
+@media (hover:hover) {
+  .practice-gate .pp-change:hover, .practice-picker button[data-close]:hover {background: var(--du-straw);}
+  .practice-gate .mode-start:hover {box-shadow: 4px 5px 0 var(--du-ink); border-color: var(--du-ink);}
+  .practice-gate .mode-start:hover strong {text-decoration: underline; text-underline-offset: 4px;}
+  .practice-picker .pp-tile:hover {border-color: var(--du-ink); box-shadow: 2px 2px 0 var(--du-ink);}
+}
+@media (max-width:760px) {
+  .practice-gate.harbor {padding: clamp(10px,2.4vw,18px); box-shadow: 3px 4px 0 var(--du-ink);}
+  .practice-gate .captain, .practice-gate .captain.rival {flex-direction: column; justify-content: flex-start; padding: 17px 9px 12px; gap: 9px; min-height: 0;}
+  .practice-gate .captain-art {width: clamp(82px,22vw,145px); max-width: 75%;}
+  .practice-gate .captain-id, .practice-gate .rival .captain-id {text-align: center; align-self: stretch; margin: 0;}
+  .practice-gate .captain-id h2 {font-size: clamp(17px,3.5vw,23px); margin: 6px 0 3px;}
+  .practice-gate .captain-id p {margin: 4px 0 7px; font-size: 11px;}
+  .practice-gate .arena-vs {top: clamp(62px,18vw,130px); padding: 3px 6px;}
+  .practice-gate .practice-versus::after {inset-inline: calc(50% - 10px);}
+  .practice-gate .practice-versus .captain::after {background: linear-gradient(0deg,var(--shade) 10%,transparent 87%),radial-gradient(#0b162c55 .7px,transparent 1px) 0 0 / 4px 4px;}
+}
+@media (max-width:620px) {
+  .practice-gate .practice-pair {grid-template-columns: minmax(0,1fr); gap: 10px;}
+  .practice-gate .mode-start {min-height: 0; gap: 5px; padding: 14px;}
+  .practice-gate .mode-start strong {padding-top: 3px;}
+  .practice-gate .pp-change {padding-inline: 8px;}
+}
+@media (max-width:520px) {
+  dialog.practice-picker {width: calc(100vw - 18px); max-height: 94dvh;}
+  .practice-picker .pp-tools {gap: 7px; grid-template-columns: minmax(0,.8fr) minmax(0,1.2fr);}
+  .practice-picker .pp-tools :is(input,select) {font-size: 16px; padding-inline: 5px;}
+  .practice-picker .pp-grid {grid-template-columns: repeat(3,minmax(0,1fr)); gap: 6px;}
+  .practice-picker .pp-tile {padding: 4px;}
+}
+@media (max-height:470px) {
+  .practice-picker[open] {display: block; overflow-y: auto;}
+  .practice-picker .pp-grid {max-height: none; overflow: visible;}
+}
+@media (prefers-reduced-motion:reduce) {
+  .practice-gate .captain-art {animation: none; transition: none;}
+}

@@ -1,6 +1,8 @@
 // Personal decks never mutate the shipped preset catalogue. Only registered, valid decks enter play.
-import { validateDeck } from '../engine/rules.js?v=202612011307';
+import { validateDeck } from '../engine/rules.js?v=202612011514';
 
+import {renderWorkshopGallery} from './workshop-gallery.js?v=202612011514';
+import {renderWorkshopCoach} from './workshop-coach.js?v=202612011514';
 const KEY = 'optcg.deck-workshop.v1';
 const TYPES = { character: '캐릭터', event: '이벤트', stage: '스테이지' };
 const COLORS = { red: '적', green: '녹', blue: '청', purple: '자', black: '흑', yellow: '황' };
@@ -67,13 +69,21 @@ export function changeWorkshopCount(db, d, no, delta) {
   else return false;
   return true;
 }
+// Simulate on fresh rows; a rejected exchange leaves the original draft untouched.
+export function swapWorkshopCards(db,d,outNo,inNo,n=1) {
+  if (!Number.isInteger(n)||n<1||n>4||outNo===inNo) return false;
+  const trial={...d,cards:d.cards.map(x=>({...x}))};
+  for(let i=0;i<n;i++)if(!changeWorkshopCount(db,trial,outNo,-1))return false;
+  for(let i=0;i<n;i++)if(!changeWorkshopCount(db,trial,inNo,1))return false;
+  d.cards=trial.cards; return true;
+}
 export function makeWorkshopDraft(db, { leader, preset } = {}) {
   const L = db.cards.get(preset?.leader || leader);
   if (!preset && !legalLeader(db,L)) throw Error('사용할 수 없는 리더야.');
   const id = 'personal:' + (globalThis.crypto?.randomUUID?.() || `${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`);
   const rows = new Map();
   for (const x of preset?.cards || []) { const no = base(db.cards.get(x.no)) || x.no; rows.set(no,(rows.get(no) || 0)+x.count); }
-  return { id, name: (preset ? `${preset.name} 사본` : `${L.name} 덱`).slice(0,64), leader: base(L) || preset.leader, cards:[...rows].map(([no,count]) => ({no,count})), category:'personal', registered:false };
+  return { id, name: (preset ? `${preset.name} 사본` : `${L.name} 덱`).slice(0,64), leader: base(L) || preset.leader, cards:[...rows].map(([no,count]) => ({no,count})), category:'personal', registered:false,intent:'balanced',...(preset?{sourceId:preset.id,original:{name:preset.name,leader:preset.leader,cards:[...rows].map(([no,count])=>({no,count}))}}:{}) };
 }
 function storageRef(storage) { return storage || globalThis.localStorage; }
 function correctRow(d) {
@@ -92,6 +102,10 @@ export function saveWorkshopDraft(db,d,register=false,storage) {
   const makeActive = register === true && (!active || active.id === d.id);
   if (makeActive) rows.forEach(x => { x.active = false; });
   const next = {id:d.id,name:d.name,leader:d.leader,cards:d.cards.map(({no,count})=>({no,count})),category:'personal',registered:register===true,active:makeActive};
+  if(d.original && typeof d.original.name==='string' && Array.isArray(d.original.cards) && d.original.cards.every(x=>typeof x?.no==='string' && Number.isSafeInteger(x.count)&&x.count>0)){
+    next.sourceId=d.sourceId;next.original={name:d.original.name,leader:d.original.leader,cards:d.original.cards.map(({no,count})=>({no,count}))};
+  }
+  next.intent=['attack','defend'].includes(d.intent)?d.intent:'balanced';
   storageRef(storage).setItem(KEY,JSON.stringify([next,...rows]));
   return next;
 }
@@ -129,23 +143,21 @@ function thumb(c) {
 }
 export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) {
   const root = el('section',null,'deck-workshop'); main.replaceChildren(root);
-  const head = el('header',null,'dw-head'); head.append(el('small','DECK WORKSHOP'),el('h1','내 덱 작업실'),el('p','리더를 정하고 카드 50장을 모아 나만의 덱으로 연습해 봐.'));
+  const head = el('header',null,'dw-head'); head.append(el('small','DECK WORKSHOP'),el('h1','내 덱 작업실'),el('p','마음에 드는 덱을 고르고, 카드 몇 장을 내 방식으로 바꿔 봐.'));
   const status = el('p',null,'dw-status'); status.setAttribute('role','status');
   const library = el('div',null,'dw-library'), editor = el('div',null,'dw-editor');
-  const entry = el('details',null,'dw-entry'), choices = el('div',null,'dw-choices'); entry.append(el('summary','새 덱 만들기'),choices);
-  root.append(head,status,entry,library,editor);
-  let rows, draft, query = '', type = '', limit = 16, unsaved = false;
+  const entry = el('details',null,'dw-entry'), choices = el('div',null,'dw-choices'); entry.append(el('summary','템플릿 고르기 · 새 덱 만들기'),choices);
+  root.append(head,status,library,entry,editor);
+  let rows, draft, query = '', type = '', limit = 16, unsaved = false, outgoing='',quantity=1, undo=null, role='', donor='',focusNo='';
   try { rows = readWorkshopDecks(storage); } catch { status.textContent = note; entry.hidden = true; return; }
   const leaders = cardList(db).filter(c=>legalLeader(db,c));
-  const leaderPick = el('select'), presetPick = el('select');
-  for (const c of leaders) leaderPick.append(option(c.no,`${c.name} · ${colorText(c)} (${c.no})`));
-  for (const d of db.decks || []) presetPick.append(option(d.id,`${d.name} · ${d.leader} (${d.id})`));
-  function startRow(title, select, text, fn) {
-    const row = el('div'); const b = btn(text,fn); b.disabled = !select.options.length;
-    row.append(labelFor(title,select),b); choices.append(row);
-  }
-  startRow('빈 덱으로 시작할 리더',leaderPick,'리더로 새로 만들기',()=>start({leader:leaderPick.value}));
-  startRow('복사할 기본 덱',presetPick,'이 덱 복사하기',()=>start({preset:db.decks.find(d=>d.id===presetPick.value)}));
+  const leaderPick = el('select'), blank=el('div',null,'dw-blank');blank.hidden=true;
+  for (const c of leaders) leaderPick.append(option(c.no,c.name+' · '+colorText(c)+' ('+c.no+')'));
+  blank.append(labelFor('빈 덱으로 시작할 리더',leaderPick),btn('리더로 새로 만들기',()=>start({leader:leaderPick.value})));
+  let gallery;
+  function populate(){if(gallery)return;gallery=renderWorkshopGallery(db,{onCopy:p=>start({preset:p}),onPractice:p=>play(p.id),onBlank:()=>{blank.hidden=false;blank.scrollIntoView?.({block:'center'});leaderPick.focus?.();}});choices.append(gallery,blank);}
+  function play(id){if(onPlay)onPlay(id);else globalThis.location.hash='#/play/'+encodeURIComponent(id);}
+  entry.ontoggle=()=>{if(entry.open)populate();};
   function persist(register=false) {
     try {
       draft = saveWorkshopDraft(db,draft,register,storage); rows = readWorkshopDecks(storage); unsaved = false;
@@ -158,14 +170,14 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
     draft = makeWorkshopDraft(db,source); persist(); openEditor(draft);
   }
   function openEditor(row) {
-    draft = structuredClone(row); query=''; type=''; limit=16; entry.open=false;
+    draft = structuredClone(row); query=''; type=''; limit=16; outgoing='';quantity=1;undo=null;role='';donor='';focusNo='';entry.open=false;
     renderLibrary(); renderEditor();
   }
   function renderLibrary() {
     library.replaceChildren(); const box = el('details'); box.open = !draft;
     box.append(el('summary',`내 덱 보관함 (${rows.length})`));
     const list = el('div',null,'dw-shelf');
-    if (!rows.length) list.append(el('p','아직 만든 덱이 없어. 위에서 리더나 기본 덱을 골라 줘.'));
+    if (!rows.length) {library.hidden=true;return;}library.hidden=false;
     for (const d of rows) {
       const row = el('div',null,'dw-shelf-row'), avail = d.registered && inspectPersonalDeck(db,d).valid;
       const info = el('div'); info.append(el('strong',d.name || '이름 없는 덱'),el('small',`${db.cards.get(d.leader)?.name || d.leader} · ${total(d)}장 · ${avail ? (d.active ? '대표 덱' : '대전 가능') : '초안'}`));
@@ -179,21 +191,30 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
   }
   function renderEditor() {
     editor.replaceChildren(); if (!draft) return;
-    const title = el('h2','덱 편집'), ident = el('div',null,'dw-ident'), lbox = el('div',null,'dw-leader');
+    const title = el('h2','내 덱 이어서 편집'), ident = el('div',null,'dw-ident'), lbox = el('div',null,'dw-leader');
     const L = db.cards.get(draft.leader), lname=el('div'); lname.append(el('small',`리더 · ${colorText(L)}`),el('strong',L?.name || draft.leader),el('small',draft.leader)); lbox.append(thumb(L),lname);
     const name = el('input'); name.type='text'; name.maxLength=64; name.value=draft.name;
     const swap = el('select'); if (!legalLeader(db,L)) swap.append(option(draft.leader,'사용 불가 · 리더를 바꿔 줘'));
     for (const c of leaders) swap.append(option(c.no,`${c.name} · ${colorText(c)} (${c.no})`)); swap.value=draft.leader;
-    swap.onchange=()=>{ draft.leader=swap.value; persist(); renderLibrary(); renderEditor(); };
+    swap.onchange=()=>{ draft.leader=swap.value; outgoing='';undo=null;persist(); renderLibrary(); renderEditor(); };
     ident.append(lbox,labelFor('덱 이름',name),labelFor('리더 변경',swap));
     const check = el('div',null,'dw-review'), actions = el('div',null,'dw-actions');
+    const coachBox=el('div'), exchange=el('section',null,'dw-exchange');
     const columns = el('div',null,'dw-columns'), catalogue = el('section'), picked = el('section');
-    catalogue.append(el('h3','카드 찾기'),el('p','이 리더와 조합할 수 있는 카드만 보여 줘.'));
+    catalogue.append(el('h3','카드 찾기'),el('p','리더 색과 금지 규칙에 맞는 카드만 보여 줘. 다른 템플릿을 고르면 그 덱에서 가져올 수 있는 카드만 남아.'));
     const search = el('input'); search.type='search'; search.placeholder='카드명, 번호, 특징, 효과'; search.value=query;
     const filter = el('select'); filter.append(option('','모든 종류')); for (const [v,s] of Object.entries(TYPES)) filter.append(option(v,s)); filter.value=type;
     const tools=el('div',null,'dw-tools'); tools.append(labelFor('검색',search),labelFor('종류',filter));
     const results = el('div',null,'dw-results'); catalogue.append(tools,results);
-    columns.append(catalogue,picked); editor.append(title,ident,check,actions,columns);
+    columns.append(picked,catalogue); editor.append(title,ident,actions,coachBox,exchange,columns,check);
+    function coach(){coachBox.replaceChildren(renderWorkshopCoach(db,draft,{original:draft.original,intent:draft.intent,focusNo,onIntent:v=>{draft.intent=v;persist(draft.registered);coach();}}));}
+    function transaction(out,no,n){const prev=draft.cards.map(x=>({...x})); if(!swapWorkshopCards(db,draft,out,no,n))return; undo=prev;focusNo=no;outgoing='';quantity=1;query='';role='';donor='';persist();renderLibrary();renderEditor();coachBox.scrollIntoView?.({block:'nearest'});status.textContent=unsaved?'교체했지만 저장하지 못했어. 초안 저장을 재시도해 줘.':db.cards.get(out).name+' → '+db.cards.get(no).name+' '+n+'장 교체했어.';editor.scrollIntoView?.({block:'start'});}
+    function exchangeInfo(){exchange.replaceChildren();exchange.hidden=!outgoing&&!undo;
+      if(outgoing){const c=db.cards.get(outgoing), qty=el('select');for(let i=1;i<=Math.min(4,draft.cards.find(x=>x.no===outgoing)?.count||1);i++)qty.append(option(i,i+'장'));qty.value=quantity;qty.onchange=()=>{quantity=Number(qty.value);pool();};exchange.append(el('h3','어떤 카드로 바꿀까?'),el('strong','뺄 카드: '+(c?.name||outgoing)),labelFor('교체 매수',qty),btn('교체 취소',()=>{outgoing='';quantity=1;renderEditor();}));}
+      if(undo)exchange.append(btn('마지막 교체 되돌리기',()=>{draft.cards=undo;undo=null;outgoing='';focusNo='';persist();renderLibrary();renderEditor();}));}
+    const roles=el('select');for(const [k,v] of [['','모든 역할'],['early','초반 전개 · 코스트 1~2 캐릭터'],['guard','패 방어 · 카운터 +2000'],['late','후반 전개 · 코스트 7 이상 캐릭터']])roles.append(option(k,v));roles.value=role;
+    const sources=el('select');sources.append(option('','전체 카드'));for(const p of db.decks||[])sources.append(option(p.id,p.name+' · '+p.id));sources.value=donor;tools.append(labelFor('역할로 찾기',roles),labelFor('다른 템플릿에서 가져오기',sources));
+    roles.onchange=()=>{role=roles.value;limit=16;pool();};sources.onchange=()=>{donor=sources.value;limit=16;pool();};
     name.oninput=()=>{ draft.name=name.value; persist(); renderLibrary(); review(); };
     search.oninput=()=>{query=search.value;limit=16;pool();}; filter.onchange=()=>{type=filter.value;limit=16;pool();};
     function review() {
@@ -205,6 +226,7 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
       const registered=valid && draft.registered && !unsaved;
       const save=btn(registered?'대전 등록 완료':'대전용 덱으로 저장',()=>{persist(true);renderLibrary();review();},'dw-primary'); save.disabled=!valid || registered;
       actions.replaceChildren(save);
+      if(valid&&!registered)actions.append(btn('저장하고 AI 연습',()=>{if(persist(true))play(draft.id);},'dw-primary'));
       if (unsaved) actions.append(btn('초안 저장 재시도',()=>{persist();renderLibrary();review();}));
       if (registered) {
         const active=btn(draft.active?'현재 대표 덱':'대표 덱으로 선택',()=>{
@@ -215,7 +237,7 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
     }
     function change(no,delta,key) {
       if (!changeWorkshopCount(db,draft,no,delta)) return;
-      persist(); renderLibrary(); review(); deckRows(); pool();
+      undo=null;outgoing='';persist(); renderLibrary(); review(); deckRows(); pool();coach();exchangeInfo();
       [...editor.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===key && !n.disabled)?.focus({preventScroll:true});
     }
     function cardRow(c,no,count,inPool,canAdd) {
@@ -225,10 +247,16 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
       const counter=el('div',null,'dw-counter'); const key=`${inPool?'pool':'deck'}:${no}`;
       if (!inPool) { const minus=btn('−',()=>change(no,-1,key+'-'),null,`${s} 한 장 빼기`); minus.dataset.focus=key+'-';counter.append(minus); }
       counter.append(el('b',`${count}장`));
+      if(inPool && outgoing){const apply=btn(quantity+'장으로 교체',()=>transaction(outgoing,no,quantity),'dw-primary',s+' '+quantity+'장으로 교체');counter.replaceChildren(apply);row.append(counter);return row;}
+      if(!inPool){const pick=btn('교체',()=>{outgoing=no;quantity=1;query='';search.value='';role='';roles.value='';type='';filter.value='';limit=16;columns.replaceChildren(catalogue,picked);exchangeInfo();pool();exchange.scrollIntoView?.({block:'start'});search.focus({preventScroll:true});},null,s+' 교체');counter.append(pick);}
       const plus=btn('+',()=>change(no,1,key+'+'),null,`${s} 한 장 추가`); plus.disabled=!canAdd; plus.dataset.focus=key+'+'; counter.append(plus); row.append(counter); return row;
     }
     function pool() {
-      const matches=findWorkshopCards(db,draft,{query,type}), counts=countsOf(db,draft), full=total(draft)>=50;
+      let trial=draft;if(outgoing){trial={...draft,cards:draft.cards.map(x=>({...x}))};for(let i=0;i<quantity;i++)changeWorkshopCount(db,trial,outgoing,-1);}
+      const donorSet=donor?new Set((db.decks.find(p=>p.id===donor)?.cards||[]).map(x=>base(db.cards.get(x.no))||x.no)):null;
+      const preCounts=countsOf(db,trial);let matches=findWorkshopCards(db,trial,{query,type}).filter(c=>(!donorSet||donorSet.has(base(c)))&&(!role||(role==='guard'?c.counter===2000:c.type==='character'&&(role==='early'?c.cost<=2:c.cost>=7)))&&(!outgoing||(c.no!==outgoing&&(preCounts.get(base(c))||0)+quantity<=4)));
+      if(outgoing){const existing=countsOf(db,draft);matches.sort((a,b)=>Number(existing.has(base(b)))-Number(existing.has(base(a))));}
+      const counts=countsOf(db,draft), full=total(draft)>=50;
       const info=el('small',`검색 결과 ${matches.length}종 · ${Math.min(limit,matches.length)}종 표시`); results.replaceChildren(info);
       if (!matches.length) results.append(el('p','조건에 맞는 카드가 없어. 검색어나 종류를 바꿔 봐.'));
       for (const c of matches.slice(0,limit)) { const n=counts.get(base(c)) || 0; results.append(cardRow(c,c.no,n,true,!full && n<4)); }
@@ -237,14 +265,15 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
     function deckRows() {
       const allowed=new Set(findWorkshopCards(db,draft).map(c=>base(c))), counts=countsOf(db,draft), size=total(draft);
       picked.replaceChildren(el('h3',`담은 카드 · ${size}장`));
+      if(size===50)picked.append(el('p','50장이 모두 찼어. 바꾸고 싶은 카드의 ‘교체’를 눌러 봐.'));
       if (!size) picked.append(el('p','아직 담은 카드가 없어. 카드 찾기에서 +를 눌러 줘.'));
       for (const x of draft.cards) { const c=db.cards.get(x.no); picked.append(cardRow(c,x.no,x.count,false,size<50 && allowed.has(base(c)) && counts.get(base(c))<4)); }
     }
-    review(); deckRows(); pool();
+    if(outgoing){columns.replaceChildren(catalogue,picked);}exchangeInfo();coach();review(); deckRows(); pool();
   }
   if (cloneId) {
     const src = (db.decks || []).find(d=>d.id===cloneId);
     if (src) { start({preset:src}); if (!unsaved && globalThis.location?.hash.startsWith('#/workshop/')) globalThis.history?.replaceState(null,'','#/workshop'); }
     else {status.textContent='복사할 기본 덱을 찾지 못했어.';renderLibrary();entry.open=true;}
-  } else if (rows.length) openEditor(rows[0]); else { entry.open=true; renderLibrary(); }
+  } else if (rows.length) openEditor(rows[0]); else { entry.open=true; populate();renderLibrary(); }
 }

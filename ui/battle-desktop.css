@@ -1,0 +1,61 @@
+/* Desktop table: aligned play rows, with an independent card-reading station. */
+@media (min-width:761px) and (height > 520px), (width > 1000px) {
+  main:has(.play-wrap[data-battle-desktop]) {padding-inline:clamp(4px, .7vw, 18px)}
+  .play-wrap[data-battle-viewport][data-battle-desktop] {
+    display:grid;grid-template-columns:minmax(0,1fr) clamp(164px,21vw,360px);gap:clamp(5px,.7vw,14px);align-items:stretch;
+    & > .board {min-width:0;gap:4px;padding:4px;border-radius:14px;background:#0c2133;}
+    & > .board .side:is(.me,.opp) {grid-template-columns:auto minmax(0,1fr) auto;gap:4px 8px;padding:5px clamp(5px,.8vw,18px);border-radius:10px;}
+    & > .board .side[data-mat] {box-shadow:inset 0 0 0 100vmax #08162242,inset 0 0 0 1px #b9d8e166;}
+    & > .board .phase, & > .board .phase b, & > .board .mat-phase {color:#e7f2f9;}
+    & > .board .mat-turn {color:#ffdb82;}
+    & > .board .ctrl button:not(.choice-card) {background:#e3edf2;color:#183446;border-color:#85a7ba;}
+    & > .board .ctrl button:is(.pri,[data-a=end]) {background:#ffd475;color:#27313a;border-color:#e8ae4b;}
+    & > .board .pile.trash b {background:#142d3f;color:#fff;}
+    & > .board .side.opp {grid-template-areas:'rail hand don' 'field field field';}
+    & > .board .side.me {grid-template-areas:'field field field' 'rail don don' 'hand hand hand';}
+    & > .board .frow {grid-template-columns:auto auto auto minmax(0,1fr) auto;gap:4px;align-items:start;}
+    & > .board .frow > :is(.life,.zone:not(.field-characters)) {align-self:center;}
+    & > .board .field-characters {grid-area:auto;justify-content:space-evenly;align-items:start;}
+    & > .board .side .mat-rail {align-self:center;}
+    & > .board .side .mat-rail strong {color:#fff;background:#10283de8;border:1px solid #b8d5df70;padding:3px 8px;font:750 12px/1.15 system-ui;}
+    & > .board .side .don {justify-self:end;gap:clamp(3px,.7vw,12px);width:max-content;max-width:100%;}
+    & > .board .side.opp .hand {justify-self:center;min-width:0;max-width:100%;gap:3px;}
+    & > .board .side.opp .hand .card {width:clamp(12px,calc(var(--card-w)*.31),30px);}
+    & > .board .side.me .hand {--desk-hand:clamp(55px,calc(var(--card-w)*1.55),210px);display:flex;flex-flow:row nowrap;align-items:flex-start;gap:clamp(4px,.48vw,10px);padding:6px 8px 5px;isolation:isolate;}
+    & > .board .side.me .hand .bl-hand-piece {flex:0 1 var(--desk-hand);min-width:calc(var(--desk-hand)*.56);width:var(--desk-hand);align-items:flex-start;position:relative;}
+    & > .board .side.me .hand .bl-hand-piece:last-child {flex-shrink:0;}
+    & > .board .side.me .hand .bl-hand-piece:is(:hover,:focus-within) {z-index:2;}
+    & > .board .side.me .hand .card {width:var(--desk-hand);height:calc(var(--desk-hand)*1.397);max-width:none;}
+    & > .board .side.me .hand .bl-caption {align-self:center;}
+    & > .board .card .pw {font-size:clamp(10px,.92vw,14px);padding:2px 5px;}
+    & > .board .mid {padding:4px 10px;border-radius:10px;}
+    & > .panel {box-sizing:border-box;position:relative;contain:size;display:flex;align-content:flex-end;justify-content:flex-start;align-items:center;flex-flow:row wrap;gap:5px;padding:clamp(8px,1vw,16px);min-width:0;border:1px solid #50738977;border-radius:14px;background:linear-gradient(158deg,#203e54,#0e2637 57%,#122c3e);box-shadow:inset 0 1px #fff1;}
+    & > .panel::before {content:none;}
+    & > .panel>.assist:empty {display:none;}
+    & > .panel>details {flex:0 0 auto;margin:0;}
+    & > .panel>.bv-reader[open]>.effect-reader,& > .panel>.bv-rules[open]>section {inset:auto 3px 68px 3px;width:auto;max-height:65dvh;box-sizing:border-box;}
+  }
+  .desk-inspector {position:absolute;inset:clamp(10px,1.3vw,24px) clamp(10px,1.2vw,22px) 88px;display:flex;flex-direction:column;align-items:stretch;min-height:0;color:#e9f4fb;font-family:system-ui,sans-serif;}
+  .desk-inspector header {background:none;padding:0 0 12px;margin:0;border:0;}
+  .desk-eyebrow,.desk-caption small {display:block;font:750 10px/1.25 system-ui,sans-serif;letter-spacing:.13em;color:#8ed7dd;}
+  .desk-inspector h2 {color:#f0f6ff;font:750 clamp(17px,1.5vw,24px)/1.2 system-ui,sans-serif;letter-spacing:-.055em;margin:5px 0 0;}
+  .desk-art {display:grid;place-items:center;flex:1 1 auto;min-height:0;position:relative;isolation:isolate;background:radial-gradient(ellipse at center,#6aa0b338,transparent 70%),repeating-linear-gradient(135deg,#bbd6df06 0 1px,transparent 1px 16px);border-block:1px solid #87b5c73e;}
+  .desk-art img {position:absolute;inset:5% 2.5%;width:95%;height:90%;object-fit:contain;filter:drop-shadow(0 5px 7px #05111bb3);}
+  .desk-caption {display:grid;gap:4px;margin-top:12px;}
+  .desk-caption small {letter-spacing:.045em;}.desk-caption strong {color:#f4f8fb;font-size:clamp(14px,1.25vw,21px);line-height:1.25;overflow-wrap:anywhere;}
+  .desk-tip {margin:10px 0 0;color:#b4cbd6;font-size:12px;line-height:1.35;}
+  body:has(.play-wrap[data-battle-desktop]) > .zoom {display:none!important;}
+}
+@media (min-width:761px) and (max-width:1120px) and (height > 520px) {
+  .play-wrap[data-battle-viewport][data-battle-desktop] > .board .side.opp {grid-template-areas:'rail hand hand' 'don don don' 'field field field';}
+  .play-wrap[data-battle-viewport][data-battle-desktop] > .board .side.opp .don {justify-self:center;}
+  .desk-inspector {bottom:110px;}
+}
+
+@media (min-width:761px) and (max-width:1000px) and (height > 520px) and (max-height:595px) {
+  .play-wrap[data-battle-viewport][data-battle-desktop] > .board {gap:2px;padding:2px;
+    & .side:is(.me,.opp) {padding-block:2px;row-gap:1px;}
+    & .side.me .hand {padding-block:3px;}
+    & .mid {padding-block:2px;}
+  }
+}

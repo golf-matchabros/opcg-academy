@@ -1,3 +1,4 @@
+import {readTableKit} from './table-cosmetics.js?v=202612011514';
 // Same-origin only: two browsers opening the same LAN server share this queue.
 const unavailable='게임 서버에 연결할 수 없어. 서버를 실행하고 두 기기에서 같은 서버 주소로 접속해.';
 const key='academy.rank.guest.v1';
@@ -29,7 +30,7 @@ export function renderRankedLobby(root,{personalDecks=[],casualDecks=[],activeDe
   function begin(){if(stage==='offline')return load();if(!['idle','end'].includes(stage))return;clearBoard();close();phase('connecting','서버와 연결 중…');let id,sock;
     try{id=guest();localStorage.setItem('academy.rank.name',name.value);sock=ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host);}catch{phase('idle','브라우저 저장 공간과 서버 주소를 확인해.');return;}
     const selected=options[Number(deck.value)],matchMode=mode.value,matchLabel=matchMode==='casual'?'친선':'랭크';
-    sock.onopen=()=>{if(ws===sock)send({t:'rankQueue',guest:id,name:name.value,mode:matchMode,deck:{leader:selected.leader,cards:selected.cards}});};
+    sock.onopen=()=>{if(ws===sock)send({t:'rankQueue',guest:id,name:name.value,mode:matchMode,kit:readTableKit(),deck:{leader:selected.leader,cards:selected.cards}});};
     sock.onmessage=e=>{queue=queue.then(async()=>{if(ws!==sock||gone)return;const m=JSON.parse(e.data);
       switch(m.t){
         case 'rankQueued':try{localStorage.setItem('academy.rank.tag',m.tag);}catch{}phase('queued',matchLabel+' 상대를 기다리는 중 · 다른 플레이어가 들어오면 바로 시작해.');break;

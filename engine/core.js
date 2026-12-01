@@ -1,16 +1,16 @@
-import {patchSearchCards,playSearchedCard} from './search-card-fixes.js?v=202612011307';
-import {peerEvents} from './peer-view.js?v=202612011307';
-import {patchStaticKeywords} from './static-keyword-fixes.js?v=202612011307';
-import {patchBattleSwap, swapBattleBase, mayReplaceLawExit, lawExitTargets} from './law-exceptions.js?v=202612011307';
-import {correctLawCharacterEffects} from './law-characters.js?v=202612011307';
-import {patchActivation,turnAllows} from './activation-corrections.js?v=202612011307';
+import {patchSearchCards,playSearchedCard} from './search-card-fixes.js?v=202612011514';
+import {peerEvents} from './peer-view.js?v=202612011514';
+import {patchStaticKeywords} from './static-keyword-fixes.js?v=202612011514';
+import {patchBattleSwap, swapBattleBase, mayReplaceLawExit, lawExitTargets} from './law-exceptions.js?v=202612011514';
+import {correctLawCharacterEffects} from './law-characters.js?v=202612011514';
+import {patchActivation,turnAllows} from './activation-corrections.js?v=202612011514';
 // 원피스 카드게임 엔진 (브라우저/Node 공용, 의존성 없음)
 // G(상태)는 JSON 직렬화 가능. 카드/효과 DB는 G 밖에서 db 로 전달.
 // apply(G, db, playerIndex, action) -> G 를 직접 변경. G.events 에 연출용 이벤트 누적.
 
-import * as oracle from './oracle-fixes.js?v=202612011307';
+import * as oracle from './oracle-fixes.js?v=202612011514';
 
-import { normalizeLawLeader, canPayLawBottom, resolveLawLeader } from './law-leaders.js?v=202612011307';
+import { normalizeLawLeader, canPayLawBottom, resolveLawLeader } from './law-leaders.js?v=202612011514';
 export const MAX_CHARS = 5;
 
 // ---------- 유틸 ----------

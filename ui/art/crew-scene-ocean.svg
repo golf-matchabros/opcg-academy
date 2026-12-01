@@ -1,0 +1,22 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1600" height="1000" viewBox="0 0 1600 1000" preserveAspectRatio="xMidYMid slice">
+  <defs>
+    <linearGradient id="sky" x2=".26" y2="1" gradientUnits="objectBoundingBox"><stop stop-color="#0869c3"/><stop offset=".48" stop-color="#23b6ee"/><stop offset="1" stop-color="#c8f7f4"/></linearGradient>
+    <linearGradient id="sea" x2="0" y2="1"><stop stop-color="#118cc6"/><stop offset=".12" stop-color="#37d9dc"/><stop offset=".56" stop-color="#059bc3"/><stop offset="1" stop-color="#075797"/></linearGradient>
+    <radialGradient id="sun"><stop stop-color="#fffef0"/><stop offset=".34" stop-color="#fffacf"/><stop offset=".38" stop-color="#fff5ad" stop-opacity=".7"/><stop offset="1" stop-color="#fff8af" stop-opacity="0"/></radialGradient>
+    <g id="cloud"><path fill="#b5e6f7" d="M0 77q18-26 43-22 10-34 48-31 21-37 56-18 20 7 27 31 30-17 57 6 25-3 39 12 29-2 51 20-170 14-321 2Z"/><path fill="#fff" d="M3 73q14-22 44-22 11-32 49-29 17-32 54-12 18 10 22 32 27-20 55 4 29-1 41 14 23 0 36 9l-100-1q-32 9-70 5l-36-3z"/></g>
+    <g id="bird" fill="none" stroke="#1a6d97" stroke-width="3" stroke-linecap="round"><path d="M0 1q11-4 20 8Q29-4 42-3"/></g>
+    <path id="w" d="M0 5q40-9 87-3 37 5 67-1-37 11-72 5Q39 1 0 5Z"/>
+    <g id="glint" fill="#fffcec"><path d="M0-8 2-2 8 0 2 2 0 9-2 2-8 0-2-2Z"/></g>
+  </defs>
+  <path fill="url(#sky)" d="M0 0h1600v630H0z"/>
+  <g fill="#fff9d8" opacity=".16"><path d="m260 142-180-142H0v76zM260 142 190 0h-66zM260 142 323 0h52zM260 142 635 0h159zM260 142l878 147 76 62zM260 142l520 513H645zM260 142l78 500H226zM260 142 0 501v-119z"/></g>
+  <circle fill="url(#sun)" cx="260" cy="142" r="165"/><circle cx="260" cy="142" r="41" fill="#fff8c9"/>
+  <use href="#cloud" x="-72" y="174"/><use href="#cloud" transform="translate(443 52) scale(.56)"/><use href="#cloud" transform="translate(1115 141) scale(1.6)"/><use href="#cloud" transform="translate(536 365) scale(.72)"/><use href="#cloud" transform="translate(-37 495) scale(.63)"/><use href="#cloud" transform="translate(1290 469) scale(.77)"/>
+  <use href="#bird" transform="translate(412 176) rotate(-10)"/><use href="#bird" transform="translate(466 150) scale(.62)"/><use href="#bird" transform="translate(1279 331) rotate(-8) scale(.8)"/>
+  <path fill="#70bdc9" d="m0 593 69-8 56-19 24-2 41-31 35 8 35 26 25 4 29 16 71 8 153 9 623-5 89-19 74-6 70-29 27 3 36 21 47 13 97 9v24H0z"/>
+  <path fill="url(#sea)" d="M0 605q259-6 445-2 317 7 605 0t550 1v396H0z"/>
+  <g fill="none" stroke-linecap="round"><path stroke="#ebfffb" stroke-width="3" d="m0 608 132-2m37 2h74m13-1 135 2m24 0 155-1m549-2 154-2m37 1h146m21 2 94 1"/><path stroke="#8bf3e8" stroke-width="4" d="m14 652 131-3m51 3 80-1m61-16 121-1m592 27 103 1m72-15 132-2m65 30 174 5"/></g>
+  <g fill="#c3fff5" opacity=".74"><use href="#w" transform="translate(-19 690) scale(1.83 .8)"/><use href="#w" transform="translate(325 676) scale(1 .7)"/><use href="#w" transform="translate(681 723) scale(2.4)"/><use href="#w" transform="translate(1252 706) scale(1.4)"/><use href="#w" transform="translate(101 763) scale(2 .9)"/><use href="#w" transform="translate(1366 779) scale(2 1.2)"/><use href="#w" transform="translate(-46 855) scale(2.8 2)"/><use href="#w" transform="translate(582 878) scale(2)"/><use href="#w" transform="translate(1175 919) scale(2.1 1.9)"/></g>
+  <g opacity=".9"><use href="#glint" x="130" y="686"/><use href="#glint" transform="translate(177 676) scale(.55)"/><use href="#glint" x="1470" y="767"/><use href="#glint" x="225" y="821"/><use href="#glint" transform="translate(1219 689) scale(.65)"/></g>
+  <path fill="none" stroke="#72e7e4" opacity=".7" stroke-width="5" d="M-25 942q102-41 202-22 68 13 134-2m-127 31q76 9 142-10m849 35q119-46 228-27 119 20 225-16"/>
+</svg>

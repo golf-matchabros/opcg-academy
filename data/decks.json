@@ -7134,5 +7134,94 @@
    "ST28-004",
    "OP09-035"
   ]
+ },
+ {
+  "id": "tour-chinoizecup-140-canepis",
+  "name": "(자) 에넬 · ChinoizeCup #140 온라인 우승 (71명)",
+  "category": "tournament",
+  "leader": "OP15-058",
+  "cards": [
+   {
+    "no": "OP12-071",
+    "count": 4
+   },
+   {
+    "no": "OP15-118",
+    "count": 4
+   },
+   {
+    "no": "OP09-072",
+    "count": 2
+   },
+   {
+    "no": "OP15-061",
+    "count": 4
+   },
+   {
+    "no": "OP15-066",
+    "count": 4
+   },
+   {
+    "no": "OP10-067",
+    "count": 2
+   },
+   {
+    "no": "OP15-067",
+    "count": 4
+   },
+   {
+    "no": "ST10-010",
+    "count": 3
+   },
+   {
+    "no": "OP13-076",
+    "count": 1
+   },
+   {
+    "no": "OP15-075",
+    "count": 4
+   },
+   {
+    "no": "OP05-077",
+    "count": 2
+   },
+   {
+    "no": "OP09-077",
+    "count": 1
+   },
+   {
+    "no": "OP15-076",
+    "count": 4
+   },
+   {
+    "no": "OP15-077",
+    "count": 4
+   },
+   {
+    "no": "OP15-078",
+    "count": 4
+   },
+   {
+    "no": "OP15-074",
+    "count": 3
+   }
+  ],
+  "total": 50,
+  "source": "Limitless 대회 순위표 · ChinoizeCupStats 공개 덱 리스트",
+  "url": "https://play.limitlesstcg.com/tournament/6afdc263b2fccaf0272d5827/standings",
+  "deckUrl": "https://chinoizecupstats.com/decklists/6afdc263b2fccaf0272d5827/canepis",
+  "date": "2026-11-24",
+  "event": "ChinoizeCup #140 (온라인 · OP18)",
+  "placing": "우승 (71명, 6승 0패)",
+  "player": "Canepis",
+  "krLegal": true,
+  "missingInKR": [],
+  "concept": "리더 에넬은 두웅!! 6장만 사용해요. 두 번째 내 턴부터 리더 효과로 두웅!!을 늘리고 캐릭터 한 장에 레스트 상태의 두웅!!을 최대 4장 붙일 수 있어요. 이 덱은 캐릭터 27장과 이벤트 23장을 사용해요.",
+  "keyCards": [
+   "OP15-061",
+   "OP15-067",
+   "OP15-118"
+  ],
+  "mulligan": ""
  }
 ]

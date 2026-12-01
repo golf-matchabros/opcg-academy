@@ -1,0 +1,41 @@
+/* Keep the legal/effect words in the card's accessible description. On the
+   board, use an edge treatment instead of printing a label under every card. */
+.board .bl-caption :is(.bl-legal,.bl-effect) {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;padding:0;border:0;margin:0;white-space:nowrap;pointer-events:none;}
+.board .side .card.can:not(:is(.opt,.picked,.tutor-focus,.rec,.hl,:focus-visible)) {outline:1.5px dashed #adc9cc;outline-offset:1px;}
+.board .side .card.can.bl-activatable:not(:is(.opt,.picked,.tutor-focus,.rec,.hl,:focus-visible)) {outline:3px double #adc9cc;outline-offset:0;}
+.board .side .card.tutor-focus {outline:3px solid #ffd276;outline-offset:1px;}
+.board :is(.card,.tutor-why):focus-visible,.tutor-detail button:focus-visible {outline:3px solid Highlight;outline-offset:2px;}
+.play-wrap .board > .mid > .table-tutor,.play-wrap[data-battle-viewport] > .board > .mid > .table-tutor {
+  display:flex;align-items:center;justify-content:space-between;gap:8px;min-width:0;height:auto;max-height:none;overflow:visible;padding:5px 8px;
+  background:#f7f5e9;color:#173c3c;border:1px solid #98aca7;border-inline-start:3px solid #367669;border-radius:6px;
+}
+.play-wrap .board > .mid > .table-tutor[hidden] {display:none;}
+.play-wrap .board > .mid .tutor-copy {min-width:0;display:flex;flex-wrap:wrap;align-items:baseline;gap:1px 7px;}
+.play-wrap .board > .mid .tutor-copy .tutor-kind,.play-wrap .board > .mid .tutor-copy .tutor-metric {display:block;margin:0;color:#435c59;font:650 12px/1.25 system-ui;}
+.play-wrap .board > .mid .tutor-copy .tutor-title {display:block;margin:0;color:#143b3b;font:750 15px/1.32 system-ui;word-break:keep-all;overflow-wrap:anywhere;}
+.play-wrap .board > .mid .tutor-copy .tutor-metric:empty {display:none;}
+.play-wrap .board > .mid button.tutor-why {flex:none;min-height:36px;min-width:42px;padding:3px 7px;color:#174c48;background:#fffdf6;border:1px solid #7e9d95;border-radius:6px;font:750 14px/1.25 system-ui;box-shadow:none;}
+.play-wrap .board > .mid button.tutor-why[hidden] {display:none;}
+/* The compulsory prompt is the primary surface. Never clip the instructions
+   or confirm button; a long list of card choices can still scroll by itself. */
+.play-wrap[data-battle-viewport] > .board > .mid:has(.table-tutor[hidden]) .ctrl:has(.prompt):not(:has(.choice-row)) {max-height:none;overflow:visible;}
+.play-wrap[data-battle-viewport] > .board > .mid .prompt:has(.tutor-why) {flex-wrap:wrap;}
+.tutor-detail {box-sizing:border-box;width:min(450px,calc(100vw - 24px));max-height:calc(100dvh - 28px);overflow:auto;margin:auto;padding:18px;background:#fffcf2;color:#203938;border:1px solid #76978c;border-radius:12px;box-shadow:0 10px 55px #091d2699;font:400 16px/1.6 system-ui;}
+.tutor-detail::backdrop {background:#091c2ac9;}
+.tutor-detail header {position:static;display:flex;align-items:center;justify-content:space-between;gap:12px;margin:0 0 12px;padding:0;background:none;border:0;color:#38625b;}
+.tutor-detail header small {font:750 14px/1.3 system-ui;}
+.tutor-detail button {min-height:44px;padding:5px 12px;background:#204946;color:white;border-radius:6px;border:0;font:700 15px/1.3 system-ui;}
+.tutor-body {display:flex;align-items:flex-start;gap:12px;word-break:keep-all;overflow-wrap:anywhere;}
+.tutor-body img {width:min(21vw,82px);height:auto;border-radius:4px;}
+.tutor-body h2 {margin:0;font:750 19px/1.3 system-ui;color:#163c39;}
+.tutor-body p {margin:8px 0 0;font:400 16px/1.55 system-ui;white-space:pre-line;}
+.tutor-body .tutor-calculation {padding-top:8px;border-top:1px solid #becbc3;color:#395950;font-weight:650;}
+@media (max-width:760px),(max-height:520px) and (max-width:1000px) {
+  .play-wrap[data-battle-viewport] > .board > .mid > .table-tutor {gap:5px;padding:3px 5px;}
+  .play-wrap[data-battle-viewport] > .board .tutor-copy {column-gap:5px;}
+  .play-wrap[data-battle-viewport] > .board > .mid .tutor-copy .tutor-title {font-size:14px;}
+  .play-wrap[data-battle-viewport] > .board > .mid .tutor-copy .tutor-kind {position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden;}
+  .play-wrap[data-battle-viewport] > .board > .mid:has(.table-tutor[hidden]) .ctrl {grid-column:1/-1;}
+}
+/* Ending the turn is available, but shouldn't look like a second recommendation. */
+.play-wrap[data-battle-viewport] > .board > .mid:has(.table-tutor) .ctrl button[data-a=end]:not(.tutor-focus) {color:#dbe7eb;background:#263d4c;border-color:#728a95;}
