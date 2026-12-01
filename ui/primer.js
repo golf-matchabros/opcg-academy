@@ -1,5 +1,5 @@
 // 레슨 0 · 규칙 기초: 보드에 들어가기 전에 게임의 뼈대를 그림과 퀴즈로 익힌다.
-import { markPrimer } from './progress.js?v=202612020100';
+import { markPrimer } from './progress.js?v=202612020200';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const IMGV = 'official-sample-1';

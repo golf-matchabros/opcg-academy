@@ -1,4 +1,4 @@
-import {readTableKit} from './table-cosmetics.js?v=202612020100';
+import {readTableKit} from './table-cosmetics.js?v=202612020200';
 // Same-origin only: two browsers opening the same LAN server share this queue.
 const unavailable='게임 서버에 연결할 수 없어. 서버를 실행하고 두 기기에서 같은 서버 주소로 접속해.';
 const key='academy.rank.guest.v1';

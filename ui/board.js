@@ -1,14 +1,15 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202612020100';
-import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612020100';
-import { easySentence, glossify } from './easy.js?v=202612020100';
-import { evalPlay, roleOf } from './coach.js?v=202612020100';
-import { EffectReader, collectEffects } from './effect-reader.js?v=202612020100';
-import { donArea, attachedDon } from './don.js?v=202612020100';
-import { mountTableKit } from './table-cosmetics.js?v=202612020100';
-import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612020100';
-import { cardMentor, mentorHtml } from './card-mentor.js?v=202612020100';
-import { buildCardSheet } from './card-sheet.js?v=202612020100';
+import * as E from '../engine/core.js?v=202612020200';
+import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612020200';
+import { easySentence, glossify } from './easy.js?v=202612020200';
+import { evalPlay, roleOf } from './coach.js?v=202612020200';
+import { EffectReader, collectEffects } from './effect-reader.js?v=202612020200';
+import { donArea, attachedDon } from './don.js?v=202612020200';
+import { mountTableKit } from './table-cosmetics.js?v=202612020200';
+import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612020200';
+import { cardMentor, mentorHtml } from './card-mentor.js?v=202612020200';
+import { buildCardSheet } from './card-sheet.js?v=202612020200';
+import { BattleFx } from './battle-fx.js?v=202612020200';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
 const KW_TIP = { blocker: '블로커: 상대가 어택하면 이 캐릭터를 눕혀서 대신 막을 수 있어요', rush: '속공: 나온 턴에 바로 어택할 수 있어요', rushCharacter: '속공(캐릭터): 나온 턴에 상대 캐릭터만 어택할 수 있어요', doubleAttack: '더블 어택: 리더를 맞히면 라이프 2장', banish: '배니시: 맞은 라이프가 트래시로 (트리거 불가)', unblockable: '블록 불가: 블로커로 막을 수 없어요' };
@@ -32,7 +33,8 @@ export class Board {
   // opts: { me, mode:'practice'|'ai'|'demo'|'lesson'|'online'|'hotseat', send(action) -> Promise, onCardInfo(no), speed, panel:Element }
   constructor(root, db, opts) {
     this.boardId = ++boardSequence; this.root = root; this.db = db; this.o = Object.assign({ me: 0, speed: 1, slow: false }, opts);
-    this.G = null; this.sel = null; this.picks = []; this.rects = {}; this.busy = false; this.sending = false; this.revision = 0; this.destroyed = false;
+    this.G = null; this.sel = null; this.picks = []; this.rects = {}; this.geo = {}; this.busy = false; this.sending = false; this.revision = 0; this.destroyed = false;
+    this.fx = new BattleFx(this, imgSrc);
     // The selected match is the source of truth, never a previous match's helper setting.
     const practice = this.o.mode === 'practice';
     this.o.coach = practice && this.o.tableTutor === true;
@@ -85,7 +87,7 @@ export class Board {
     document.addEventListener('click', this._docClick = (e) => { if (this.menu && !this.menu.contains(e.target)) { const t = e.target.closest?.('[data-uid]'); this._retap = t && t.dataset.uid === this.menuUid && this.el.contains(t) ? { uid: this.menuUid, run: this.menuPrimary, rev: this.revision } : null; this.closeMenu(); } }, true);
   }
   hideZoom() { if (this.zoomEl) this.zoomEl.style.display = 'none'; }
-  destroy() { this.destroyed = true; this.tutorDialog?.close(); this.inspectDialog?.close(); this.reader.close(); this.readerLayout.removeEventListener('change',this.placeReader); document.removeEventListener('click', this._docClick, true); this.closeMenu(); if (this.zoomEl) { this.zoomEl.remove(); this.zoomEl = null; } }
+  destroy() { this.destroyed = true; this.fx?.clear(); this.tutorDialog?.close(); this.inspectDialog?.close(); this.reader.close(); this.readerLayout.removeEventListener('change',this.placeReader); document.removeEventListener('click', this._docClick, true); this.closeMenu(); if (this.zoomEl) { this.zoomEl.remove(); this.zoomEl = null; } }
   get me() { return this.o.me; }
   get tutoring() { return this.o.mode === 'practice' && this.o.tableTutor === true && !this.observing; }
   get plainPractice() { return this.o.mode === 'practice' && !this.o.tableTutor; }
@@ -95,8 +97,8 @@ export class Board {
 
   // ---------- 렌더 ----------
   captureRects() {
-    this.rects = {};
-    this.el.querySelectorAll('[data-uid]').forEach(n => { this.rects[n.dataset.uid] = n.getBoundingClientRect(); });
+    this.rects = {}; this.geo = {};
+    this.el.querySelectorAll('[data-uid]').forEach(n => { const r = n.getBoundingClientRect(); this.rects[n.dataset.uid] = r; if (n.offsetWidth) this.geo[n.dataset.uid] = { x: r.left + r.width / 2, y: r.top + r.height / 2, w: n.offsetWidth, h: n.offsetHeight, rot: n.classList.contains('rested') ? 90 : 0 }; });
     this.pileRects = {};
     this.el.querySelectorAll('[data-pile]').forEach(n => { this.pileRects[n.dataset.pile] = n.getBoundingClientRect(); });
   }
@@ -472,7 +474,7 @@ export class Board {
   // ---------- 상태 갱신 + 연출 ----------
   async update(G, events = []) {
     if (this.destroyed) return;
-    const revision = ++this.revision; this.hideZoom();
+    const revision = ++this.revision; this.hideZoom(); this.fx?.clear();
     this.captureRects();
     this.pvEl.style.display = 'none'; this._hov = null; this.G = G; this.picks = []; this.sel = null; this.closeMenu();
     this.busy = true; this.render();
@@ -486,36 +488,64 @@ export class Board {
     const records = collectEffects(events, this, this.reader.records);
     if (!records.size && this.reader.records.length && (wasAwaiting !== this.reader.records[0].awaiting || events.some(e => e.by))) this.reader.paint();
     const sp = this.o.speed;
-    // 1) 이동 (FLIP 고스트)
-    const moves = globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches ? [] : events.filter(e => e.t === 'move' || e.t === 'draw');
-    const ghosts = [];
-    for (const e of moves) {
-      const from = this.rects[e.uid] || this.pileRects[(e.t === 'draw' ? 'deck' : (e.from === 'deck' ? 'deck' : e.from === 'life' ? 'life' : e.from === 'trash' ? 'trash' : 'hand')) + (e.p ?? e.owner)];
-      const dest = e.t === 'draw' ? 'hand' : e.to;
-      const toEl = this.el.querySelector(`[data-uid="${e.uid}"]`) || this.el.querySelector(`[data-pile="${dest}${e.owner ?? e.p}"]`);
-      if (!from || !toEl) continue;
-      const to = toEl.getBoundingClientRect();
-      const seat = e.owner ?? e.p;
-      const concealed = dest === 'deck' || (dest === 'hand' && seat !== this.me) ||
-        (dest === 'life' && !this.G.players[seat]?.life.some(l => l.faceUp && !l.hidden && l.uid === e.uid));
-      const c = concealed ? null : this.cardOf(e.uid);
-      const g = document.createElement('div'); g.className = 'flyer';
-      if (!c && this.seatKits?.[seat]) g.dataset.sleeve = this.seatKits[seat].sleeve;
-      Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
-      g.innerHTML = c ? `<img src="${imgSrc(c)}">` : '<div class="card back" style="width:100%;height:100%"></div>';
-      document.body.appendChild(g); ghosts.push([g, to]);
-      if (toEl.dataset.uid) toEl.style.visibility = 'hidden';
-    }
-    if (ghosts.length) {
+    // 1) 이동 (FLIP 고스트). 어택·효과 같은 큰 연출 뒤에 일어난 이동은 그 순서에 맞춰 날린다.
+    const reduce = !!globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
+    const BIG = ['attack', 'block', 'clash', 'event', 'ability', 'trigger', 'counter', 'damage'];
+    const firstBig = events.findIndex(e => BIG.includes(e.t));
+    const cutUids = new Set(events.filter(e => e.t === 'event' || e.t === 'counter').map(e => e.uid));
+    const koUids = new Set(events.filter(e => e.t === 'ko').map(e => e.uid));
+    const isMove = e => (e.t === 'move' || e.t === 'draw') && !cutUids.has(e.uid);
+    const lateMoves = new Set(reduce ? [] : events.filter((e, i) => isMove(e) && ((firstBig >= 0 && i > firstBig) || koUids.has(e.uid))));
+    const flyMoves = async (list, dur) => {
+      const ghosts = [];
+      for (const e of list) {
+        const ph = this.fx.phantoms.get(e.uid);
+        const from = (ph && ph.getBoundingClientRect()) || this.rects[e.uid] || this.pileRects[(e.t === 'draw' ? 'deck' : (e.from === 'deck' ? 'deck' : e.from === 'life' ? 'life' : e.from === 'trash' ? 'trash' : 'hand')) + (e.p ?? e.owner)];
+        this.fx.dropPhantom(e.uid);
+        const dest = e.t === 'draw' ? 'hand' : e.to;
+        const toEl = this.el.querySelector(`[data-uid="${e.uid}"]`) || this.el.querySelector(`[data-pile="${dest}${e.owner ?? e.p}"]`);
+        if (!from || !toEl) { if (toEl?.dataset.uid) this.fx.show(toEl); continue; }
+        const to = toEl.getBoundingClientRect();
+        const seat = e.owner ?? e.p;
+        const concealed = dest === 'deck' || (dest === 'hand' && seat !== this.me) ||
+          (dest === 'life' && !this.G.players[seat]?.life.some(l => l.faceUp && !l.hidden && l.uid === e.uid));
+        const c = concealed ? null : this.cardOf(e.uid);
+        const g = document.createElement('div'); g.className = 'flyer';
+        if (dur) g.style.transitionDuration = dur + 'ms';
+        if (!c && this.seatKits?.[seat]) g.dataset.sleeve = this.seatKits[seat].sleeve;
+        Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
+        g.innerHTML = c ? `<img src="${imgSrc(c)}">` : '<div class="card back" style="width:100%;height:100%"></div>';
+        document.body.appendChild(g); ghosts.push([g, to, toEl]);
+        if (toEl.dataset.uid) toEl.style.visibility = 'hidden';
+      }
+      if (!ghosts.length) return;
       await sleep(30);
       ghosts.forEach(([g, to]) => Object.assign(g.style, { left: to.left + 'px', top: to.top + 'px', width: to.width + 'px', height: to.height + 'px' }));
-      await sleep(480 * sp);
-      ghosts.forEach(([g]) => g.remove());
-      this.el.querySelectorAll('[data-uid]').forEach(n => n.style.visibility = '');
+      await sleep((dur || 480) * sp);
+      ghosts.forEach(([g, , toEl]) => { g.remove(); if (toEl.dataset.uid) { toEl.style.visibility = ''; delete toEl.dataset.fxHide; } });
+    };
+    if (!reduce) {
+      // 나중에 움직일 카드: 필드에서 떠나는 카드는 제자리에 잔상을 두고, 도착할 자리는 비워 둔다.
+      for (const e of lateMoves) {
+        if (['chars', 'stage', 'leader'].includes(e.from) || koUids.has(e.uid)) this.fx.phantom(e.uid);
+        const n = this.el.querySelector(`[data-uid="${e.uid}"]`); if (n) { n.dataset.fxHide = '1'; n.style.visibility = 'hidden'; }
+      }
+      await flyMoves(events.filter(e => isMove(e) && !lateMoves.has(e)));
     }
     // 2) 순차 연출
     const PT = { power: e => (e.amount ?? 0) >= 0 ? `파워 +${e.amount}` : `파워 ${e.amount}`, ko: () => 'KO!', rest: () => '레스트', active: () => '액티브', grant: e => ({ blocker: '블로커', rush: '속공', doubleAttack: '더블 어택', banish: '배니시', cannotAttack: '어택 불가', cannotBlock: '블록 불가', unblockable: '블록 불가' }[e.keyword] || '효과 부여'), cost: e => `코스트 ${e.amount > 0 ? '+' : ''}${e.amount}`, negate: () => '효과 무효', attach: () => '두웅!! 부여' };
-    for (const e of events) {
+    for (let i = 0; i < events.length; i++) {
+      const e = events[i];
+      if (stopped()) return;
+      if (lateMoves.has(e)) {
+        if (koUids.has(e.uid)) continue; // KO 연출에서 깨져 사라진다
+        const run = [e]; while (i + 1 < events.length && lateMoves.has(events[i + 1]) && !koUids.has(events[i + 1].uid)) run.push(events[++i]);
+        await flyMoves(run, 380); continue;
+      }
+      // 카드 컷인·발동 연출은 효과 글보다 먼저 보여 준다.
+      if (e.t === 'event') await this.fx.cutIn(e.uid, this.G.battle && this.G.battle.attacker && e.p !== this.G.cards?.[this.G.battle.attacker]?.owner ? 'counter' : 'event', this.geo[e.uid] || this.pileRectGeo(e.p));
+      else if (e.t === 'trigger') await this.fx.cutIn(e.uid, 'trigger', this.pileRectGeo(e.p, 'life'));
+      else if (e.t === 'ability' && !['trigger', 'counter', 'main'].includes(e.timing)) await this.fx.ability(e.uid, e.timing);
       if (stopped()) return;
       const rec = records.get(e);
       if (rec) {
@@ -533,14 +563,16 @@ export class Board {
         const tgt = e.uid; if (tgt && tgt !== e.by) await this.pointer(e.by, tgt, label, e.t === 'power' && e.amount > 0 ? '#3ddc97' : e.t === 'attach' || e.t === 'grant' ? '#ffb020' : '#ff7ad1', this.rects[tgt]);
       }
       if (e.t === 'log') { this.addLog(['수동 처리 완료', '수동 처리 확인'].includes(e.text) ? '미지원 단계 확인 (미적용)' : e.text, e.p); continue; }
-      if (e.t === 'attack') { await this.arrow(e.attacker, e.target, '#ff5d6c'); continue; }
-      if (e.t === 'block') { await this.arrow(e.uid, e.attacker, '#3fb6ff', '블록!'); continue; }
+      if (e.t === 'attack') { if (reduce) await this.arrow(e.attacker, e.target, '#ff5d6c'); else await this.fx.declare(e.attacker, e.target); continue; }
+      if (e.t === 'block') { if (reduce) await this.arrow(e.uid, e.attacker, '#3fb6ff', '블록!'); else await this.fx.block(e.uid, e.attacker); continue; }
+      if (e.t === 'counter' && !reduce) { await this.fx.counter(e); this.stepHL('power'); continue; }
+      if (e.t === 'enter' && !reduce) { await this.fx.enter(e.uid); continue; }
       if (e.t === 'power' || e.t === 'counter') { this.floatAt(e.target || e.uid, (e.amount ?? 0) >= 0 ? `+${e.amount ?? ''}` : `${e.amount}`, (e.amount ?? 0) >= 0 ? 'var(--good)' : 'var(--bad)', e.set != null ? `원래 파워 ${e.set}` : null); this.stepHL('power'); await sleep(650 * sp); continue; }
       if (e.t === 'attach') { this.floatAt(e.uid, `붙은 두웅!! ${e.don}장`, 'var(--acc)'); await sleep(300 * sp); continue; }
-      if (e.t === 'clash') { this.floatAt(e.target, `${e.ap} vs ${e.tp}`, e.win ? 'var(--bad)' : 'var(--good)'); await sleep(800 * sp); continue; }
-      if (e.t === 'damage') { const n = this.el.querySelector(`[data-pile="life${e.p}"]`); if (n) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } this.floatPile(`life${e.p}`, '대미지!', 'var(--bad)'); await sleep(600 * sp); continue; }
-      if (e.t === 'ko') { this.floatPile(`trash${e.owner}`, 'KO', 'var(--bad)'); await sleep(350 * sp); continue; }
-      if (e.t === 'trigger') { this.floatPile(`life${e.p}`, '트리거!', 'var(--acc)'); await sleep(500 * sp); continue; }
+      if (e.t === 'clash') { if (reduce) { this.floatAt(e.target, `${e.ap} vs ${e.tp}`, e.win ? 'var(--bad)' : 'var(--good)'); await sleep(800 * sp); } else await this.fx.strike(e); continue; }
+      if (e.t === 'damage') { if (!reduce) await this.fx.damage(e.p, this.G.players[e.p]?.leader); const n = this.el.querySelector(`[data-pile="life${e.p}"]`); if (n) { n.classList.remove('flash'); void n.offsetWidth; n.classList.add('flash'); } this.floatPile(`life${e.p}`, '대미지!', 'var(--bad)'); await sleep(600 * sp); continue; }
+      if (e.t === 'ko') { if (reduce) { this.floatPile(`trash${e.owner}`, 'KO', 'var(--bad)'); await sleep(350 * sp); } else await this.fx.ko(e.uid, e.owner); continue; }
+      if (e.t === 'trigger') { if (reduce) { this.floatPile(`life${e.p}`, '트리거!', 'var(--acc)'); await sleep(500 * sp); } continue; }
       if (e.t === 'rest') { this.floatAt(e.uid, '레스트', 'var(--mut)'); await sleep(300 * sp); continue; }
       if (e.t === 'active') { this.floatAt(e.uid, '액티브', 'var(--good)'); await sleep(300 * sp); continue; }
       if (e.t === 'grant') { this.floatAt(e.uid, ({ blocker: '블로커', rush: '속공', doubleAttack: '더블 어택', banish: '배니시', cannotAttack: '어택 불가', cannotBlock: '블록 불가', unblockable: '블록 불가 공격' })[e.keyword] || e.keyword, 'var(--acc)'); await sleep(450 * sp); continue; }
@@ -552,6 +584,7 @@ export class Board {
       if (e.t === 'gameover') { continue; }
     }
   }
+  pileRectGeo(p, kind = 'hand') { const r = this.pileRects?.[kind + p]; return r?.width ? { x: r.left + r.width / 2, y: r.top + r.height / 2, w: r.width, h: r.height, rot: 0 } : null; }
   // A printed edge lifts briefly at the affected card/pile; never wait for it or change card transforms.
   markMatEvent(e) {
     if (!this.el.parentElement || globalThis.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
