@@ -1,6 +1,6 @@
 // Local practice opponent. No rollout of the real game, private decklist, RNG,
 // event history or opponent hand. All policy/engine queries use this allowlist.
-import * as E from './core.js?v=202612012100';
+import * as E from './core.js?v=202612012200';
 
 function observation(g, p) {
   const cards = Object.create(null), q = g.pending;

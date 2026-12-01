@@ -1,6 +1,6 @@
-import { effectsOf } from '../engine/core.js?v=202612012100';
-import { explainAbility, explainKeyword } from '../engine/explain.js?v=202612012100';
-import { easySentence } from './easy.js?v=202612012100';
+import { effectsOf } from '../engine/core.js?v=202612012200';
+import { explainAbility, explainKeyword } from '../engine/explain.js?v=202612012200';
+import { easySentence } from './easy.js?v=202612012200';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short = (s, n = 100) => s.length > n ? s.slice(0, n - 1) + '…' : s;
