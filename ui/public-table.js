@@ -1,4 +1,4 @@
-import {readTableKit} from './table-cosmetics.js?v=202612011514';
+import {readTableKit} from './table-cosmetics.js?v=202612011800';
 // Public rooms use the same local identity as the ranked/casual queue.
 function guestId() {
   const key = 'academy.rank.guest.v1';
