@@ -1,14 +1,14 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202612011900';
-import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612011900';
-import { easySentence, glossify } from './easy.js?v=202612011900';
-import { evalPlay, roleOf } from './coach.js?v=202612011900';
-import { EffectReader, collectEffects } from './effect-reader.js?v=202612011900';
-import { donArea, attachedDon } from './don.js?v=202612011900';
-import { mountTableKit } from './table-cosmetics.js?v=202612011900';
-import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612011900';
-import { cardMentor, mentorHtml } from './card-mentor.js?v=202612011900';
-import { buildCardSheet } from './card-sheet.js?v=202612011900';
+import * as E from '../engine/core.js?v=202612012100';
+import { explainAbility, actionText, explainCard } from '../engine/explain.js?v=202612012100';
+import { easySentence, glossify } from './easy.js?v=202612012100';
+import { evalPlay, roleOf } from './coach.js?v=202612012100';
+import { EffectReader, collectEffects } from './effect-reader.js?v=202612012100';
+import { donArea, attachedDon } from './don.js?v=202612012100';
+import { mountTableKit } from './table-cosmetics.js?v=202612012100';
+import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612012100';
+import { cardMentor, mentorHtml } from './card-mentor.js?v=202612012100';
+import { buildCardSheet } from './card-sheet.js?v=202612012100';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
 const KW_TIP = { blocker: '블로커: 상대가 어택하면 이 캐릭터를 눕혀서 대신 막을 수 있어요', rush: '속공: 나온 턴에 바로 어택할 수 있어요', rushCharacter: '속공(캐릭터): 나온 턴에 상대 캐릭터만 어택할 수 있어요', doubleAttack: '더블 어택: 리더를 맞히면 라이프 2장', banish: '배니시: 맞은 라이프가 트래시로 (트리거 불가)', unblockable: '블록 불가: 블로커로 막을 수 없어요' };
@@ -151,14 +151,14 @@ export class Board {
     };
     const pileHtml = (P, p) => {
       const top = P.trash[P.trash.length - 1]; const tc = top && G.cards[top] && !G.cards[top].hidden ? this.C(G.cards[top].no) : null;
-      return `<div class="zone"><div><div class="pile" data-pile="deck${p}"${P.deck.length ? '' : ' data-empty'}><b>${P.deck.length}</b>덱</div></div><div><div class="pile trash" data-pile="trash${p}" data-trash="${p}" role="button" tabindex="0" aria-label="${esc(P.name)} 트래시 ${P.trash.length}장 보기">${tc ? `<img src="${imgSrc(tc)}">` : ''}<b>${P.trash.length}</b></div><div class="zlabel">트래시</div></div></div>`;
+      return `<div class="zone"><div><div class="pile deck-pile" data-pile="deck${p}" aria-label="${esc(P.name)} 덱 ${P.deck.length}장"${P.deck.length ? '' : ' data-empty'}><b class="pile-n">${P.deck.length}</b></div><div class="zlabel">덱</div></div><div><div class="pile trash" data-pile="trash${p}" data-trash="${p}" role="button" tabindex="0" aria-label="${esc(P.name)} 트래시 ${P.trash.length}장 보기">${tc ? `<img src="${imgSrc(tc)}">` : ''}<b>${P.trash.length}</b></div><div class="zlabel">트래시</div></div></div>`;
     };
     const fieldRow = (p) => {
       const P = G.players[p];
       return `<div class="frow">${lifeHtml(P, p)}<div>${fieldSlot(P.leader)}<div class="zlabel">리더</div></div>
         <div class="stage-zone">${P.stage ? fieldSlot(P.stage) + '<div class="zlabel">스테이지</div>' : '<div class="slot"><div class="pile">스테이지</div></div>'}</div>
-        <div class="zone field-characters">${P.chars.map(fieldSlot).join('') || '<span class="mut" style="font-size:12px">캐릭터 없음</span>'}</div>
-        ${pileHtml(P, p)}</div>${donArea(P, p, p === me)}`;
+        <div class="zone field-characters">${P.chars.map(fieldSlot).join('') || '<span class="mut empty-lane">캐릭터 없음</span>'}</div>
+        ${pileHtml(P, p)}</div>${donArea(P, p, p === me, [P.leader, P.stage, ...P.chars].reduce((n, u) => n + (u && G.cards[u] ? (G.cards[u].don || 0) : 0), 0))}`;
     };
     const P = G.players[me], O = G.players[op];
     const kitAttrs = p => !this.seatKits ? '' : `data-seat="${p}" data-mat="${this.seatKits[p].mat}" data-sleeve="${this.seatKits[p].sleeve}"`;
@@ -447,7 +447,7 @@ export class Board {
       const L = this.legal;
       const moves = [L.play.length && `낼 수 있는 카드 ${L.play.length}장`, L.attack.length && `어택 가능 ${L.attack.length}장`, L.activate.length && `사용 가능한 효과 ${L.activate.length}개`, L.attachDon && '남은 두웅!! 붙이기'].filter(Boolean);
       if (this.sel) box.innerHTML = `<strong>${this.sel.mode === 'replace' ? '트래시로 보낼 내 캐릭터를 고르세요.' : '어택할 상대 대상을 고르세요.'}</strong><button data-a="cancel">선택 취소</button>`;
-      else if (this.o.mode === 'practice') box.innerHTML = (this.plainPractice ? '<button type="button" class="hint-btn" data-a="hint" title="AI 코치가 지금 둔다면? (힌트 사용 횟수가 기록돼요)">💡 힌트</button>' : '') + '<button type="button" data-a="end">턴 종료</button>';
+      else if (this.o.mode === 'practice') box.innerHTML = (this.plainPractice ? '<span class="ctrl-hint">카드를 누르면 효과와 할 수 있는 행동이 나와요.</span><button type="button" class="hint-btn" data-a="hint" title="AI 코치가 지금 둔다면? (힌트 사용 횟수가 기록돼요)">💡 힌트</button>' : '') + '<button type="button" data-a="end">턴 종료</button>';
       else box.innerHTML = `<div class="move-hint">${this.o.assist ? '<small class="mentor-hint">내 카드를 누르면 지금 쓸 수 있는지, 왜 안 되는지 볼 수 있어요.</small>' : ''}${moves.length ? '<b>강조된 카드를 눌러 행동을 골라요.</b><div>' + moves.join(' · ') + '</div>' : '<b>지금 할 수 있는 행동이 없어요.</b><div>턴을 종료하면 상대 차례가 돼요.</div>'}</div><button class="pri" data-a="end">턴 종료</button>`;
     } else box.innerHTML = G.winner === null ? '<span class="mut">상대 차례…</span>' : '';
     if (this.tutoring) box.querySelectorAll('button.pri').forEach(b => b.classList.remove('pri'));

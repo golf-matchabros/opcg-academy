@@ -1,0 +1,105 @@
+/* 디자인 다듬기: 글꼴 통일, 숫자 고정폭, 두웅!! 계기판, 덱 장수, 흔들림·겹침 정리. 마지막에 불러온다. */
+:root{--font:"Pretendard Variable",Pretendard,"Apple SD Gothic Neo","Noto Sans KR","Malgun Gothic",system-ui,sans-serif}
+html body,html body :where(*:not(svg):not(svg *):not(code):not(pre)){font-family:var(--font)!important}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.005em}
+/* 숫자가 바뀌어도 글자 폭이 그대로라 주변이 밀리지 않게 */
+.board,.board *,.mo-stage *,.cs-sheet *,.desk-inspector *,.rm-stats,.journey-bar,.pr-count,.mo-count{font-variant-numeric:tabular-nums}
+.board :is(.pw,.num,.pile b,.dm-num,.phase,.mat-turn){font-feature-settings:"tnum" 1}
+
+/* ---------- 두웅!! 계기판 ---------- */
+.board .side .don.dm{display:flex!important;flex-flow:row nowrap!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;padding:4px 10px 4px 6px!important;min-height:0!important;border-radius:10px;border:1px solid #c9a24a99!important;background:linear-gradient(100deg,#2b2415f2,#14212bf0 70%)!important;color:#fff;width:max-content;max-width:100%;box-sizing:border-box;line-height:1.1}
+.board .don.dm .dm-main{display:flex;align-items:center;gap:6px;flex:none}
+.board .don.dm .dm-ico{display:block;width:18px;height:25px;flex:none;--don-paper:#fff3c4;--don-edge:#8a5a00;--don-ink:#c8231b;--don-flash:#ffd54a}
+.board .don.dm .dm-ico svg{display:block;width:100%;height:100%}
+.board .don.dm .dm-num{font-size:24px;font-weight:900;color:#ffd54a;min-width:1.15em;text-align:center;line-height:1}
+.board .don.dm .dm-lab{display:flex;flex-direction:column;font-size:11.5px;font-weight:800;color:#fff;white-space:nowrap}
+.board .don.dm .dm-lab small{font-size:10.5px;font-weight:600;color:#e9d9a8}
+.board .don.dm .dm-pips{display:grid;grid-template-columns:repeat(10,7px);grid-auto-rows:12px;gap:2px;flex:none}
+.board .don.dm .dm-pips i{display:block;border-radius:2px;box-sizing:border-box}
+.board .don.dm .dm-pips .dm-a{background:linear-gradient(#ffe36e,#e0a21c);box-shadow:0 0 4px #ffd54a99}
+.board .don.dm .dm-pips .dm-t{background:#ff8a3c;outline:1px solid #ffd2a8}
+.board .don.dm .dm-pips .dm-r{background:#7a6331;opacity:.9;transform:scale(.8) rotate(90deg)}
+.board .don.dm .dm-pips .dm-d{border:1px dashed #ffffff55}
+.board .don.dm .dm-sub{display:flex;gap:8px;font-size:11.5px;font-weight:700;color:#d7e3ef;white-space:nowrap}
+.board .don.dm .dm-sub b{color:#fff;font-weight:900}
+.board .don.dm .dm-s-t b{color:#ffb27a}
+.board .side.opp .don.dm{opacity:.95}
+@media (max-width:760px){
+  .board .side .don.dm{gap:6px!important;padding:3px 7px 3px 4px!important;justify-self:center}
+  .board .don.dm .dm-num{font-size:20px}.board .don.dm .dm-ico{width:14px;height:20px}
+  .board .don.dm .dm-lab small{display:none}.board .don.dm .dm-lab{font-size:10.5px}
+  .board .don.dm .dm-pips{grid-template-columns:repeat(10,5px);grid-auto-rows:9px;gap:1.5px}
+  .board .don.dm .dm-sub{font-size:10.5px;gap:5px}
+}
+
+/* ---------- 덱 장수: 그림 위 글자 겹침 대신 배지 + 아래 이름표 ---------- */
+.board .pile.deck-pile{position:relative}
+.board .pile.deck-pile .pile-n{position:absolute;left:50%;bottom:7%;transform:translateX(-50%);min-width:2.2em;padding:2px 7px;border-radius:999px;background:#0b1a2ce6;color:#fff!important;border:1.5px solid #ffffffcc;font-size:13px!important;font-weight:900;line-height:1.2;text-align:center;box-shadow:0 2px 6px #0008}
+.board .pile.deck-pile[data-empty] .pile-n{background:#b5261f}
+
+/* ---------- 빈 캐릭터 줄 ---------- */
+.board .field-characters>.empty-lane{position:static!important;margin:auto!important;align-self:center!important;justify-self:center!important;font-size:12px!important;font-weight:700;color:#ffffffa8!important;background:#0b1a2c66;padding:3px 10px;border-radius:999px;border:1px dashed #ffffff40;pointer-events:none}
+
+/* ---------- 턴 표시줄: 효과음 글자는 띄워서, 줄이 밀리지 않게 ---------- */
+.board .turn-status{position:relative}
+.board .comic-sfx{position:absolute!important;left:100%;top:-6px;margin-left:4px;z-index:3;white-space:nowrap}
+.board .turn-status .phase{white-space:nowrap}
+.board .mid .table-tutor .tutor-title,.board .mid .table-tutor .tutor-metric{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:100%}
+.board .mid .table-tutor .tutor-copy{min-width:0;overflow:hidden}
+
+/* ---------- 파워 숫자와 이름표 간격 ---------- */
+.board .frow .zlabel{margin-top:6px}
+.board .card .pw{white-space:nowrap}
+
+/* ---------- 떠오르는 효과 글자: 가운데 정렬 ---------- */
+.float{text-align:center;white-space:nowrap;font-weight:900!important;text-shadow:0 2px 0 #000a,0 0 8px #000c}
+
+/* ---------- 버튼 글자 가운데 정렬 ---------- */
+.board .ctrl button,.board .mid button,.play-wrap .panel summary,.cs-sheet .cs-close,.mo-nav button,.hs-start,.pr-nav button{display:inline-flex;align-items:center;justify-content:center;text-align:center}
+.cs-sheet .cs-act{display:block;text-align:left}
+
+/* ---------- 휴대폰: '내 필드' 이름표가 두웅!! 줄과 겹치지 않게 ---------- */
+@media (max-width:760px){
+  .play-wrap[data-battle-viewport] .board .side .mat-rail{position:static!important}
+  .play-wrap[data-battle-viewport] .board .side.me .mat-rail strong{font-size:10.5px!important}
+}
+
+/* ---------- 진행 중 흔들림 방지: 가운데 바 높이와 턴 표시 폭을 고정해 카드 크기가 매번 다시 계산돼도 같게 ---------- */
+.play-wrap[data-battle-viewport] .board .mid{min-height:60px;box-sizing:border-box}
+.play-wrap[data-battle-viewport] .board .mid .turn-status{flex:0 0 auto;width:200px;min-width:200px;overflow:visible}
+.play-wrap[data-battle-viewport] .board .mid .turn-status .phase{overflow:hidden;text-overflow:ellipsis}
+.play-wrap[data-battle-viewport] .board .mid .table-tutor{min-height:44px;box-sizing:border-box}
+@media (max-width:760px), (max-height:520px) and (max-width:1000px){
+  .play-wrap[data-battle-viewport] .board .mid{min-height:52px;align-content:center}
+  .play-wrap[data-battle-viewport] .board .mid .turn-status{width:auto;min-width:0}
+  .play-wrap[data-battle-viewport] .board .mid .table-tutor{min-height:0}
+}
+@media (orientation:landscape) and (max-height:520px){
+  .play-wrap[data-battle-viewport] .board .mid{min-height:0}
+}
+.play-wrap[data-battle-viewport] .board .bl-caption{min-height:17px!important;max-height:17px;box-sizing:border-box;font-size:11px!important;line-height:15px!important;overflow:visible}@media (max-width:760px){.play-wrap[data-battle-viewport] .board .bl-caption{min-height:15px!important;max-height:15px;font-size:10px!important;line-height:14px!important}}
+
+/* 카드 아래 표시(행동 가능·추천·대상)는 카드 윗부분에 작은 칩으로 겹쳐 놓아 줄 높이가 상태마다 바뀌지 않게 */
+.play-wrap[data-battle-viewport] .board :is(.field-piece,.bl-hand-piece){position:relative}
+.play-wrap[data-battle-viewport] .board .bl-caption{position:absolute!important;left:50%;top:3px;transform:translateX(-50%);z-index:4;min-height:0!important;max-height:none!important;margin:0!important;pointer-events:none;white-space:nowrap}
+.play-wrap[data-battle-viewport] .board .bl-caption .bl-mark{box-shadow:0 1px 4px #000a}
+
+/* 휴대폰: 방어·트리거 같은 선택 안내가 떠도 아래 바 높이가 크게 변하지 않게 (카드 후보를 고르는 경우만 예외) */
+@media (max-width:760px){
+  .play-wrap[data-battle-viewport] .board .mid:has(.prompt):not(:has(.choice-row)) .turn-status{display:none!important}
+  .play-wrap[data-battle-viewport] .board .mid:has(.prompt):not(:has(.choice-row)) .ctrl{grid-column:1/-1;max-height:none!important}
+  .play-wrap[data-battle-viewport] .board .mid .ctrl .prompt:not(:has(.choice-row)){display:flex!important;flex-wrap:nowrap!important;align-items:center;gap:6px;padding:3px 6px}
+  .play-wrap[data-battle-viewport] .board .mid .ctrl .prompt:not(:has(.choice-row)) .bl-prompt{display:none}
+  .play-wrap[data-battle-viewport] .board .mid .ctrl .prompt:not(:has(.choice-row)) .t{flex:1 1 auto;min-width:0;font-size:11px!important;line-height:1.3!important;display:-webkit-box!important;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
+  .play-wrap[data-battle-viewport] .board .mid .ctrl .prompt:not(:has(.choice-row)) :is(button,.mut){flex:none}
+  .play-wrap[data-battle-viewport] .board .mid .ctrl .prompt:not(:has(.choice-row)) .mut{display:none}
+}
+
+/* 눕힌(레스트) 카드의 파워 숫자는 똑바로 읽히게 */
+.board .card.rested>:is(.pw,.kw){rotate:-90deg}
+/* 손패 표시 칩은 카드 아래쪽에 (위쪽은 카운터 수치 배지 자리) */
+.play-wrap[data-battle-viewport] .board .bl-hand-piece .bl-caption{top:auto;bottom:5px}
+.board .card.rested>.pw{bottom:auto!important;top:50%!important;left:50%!important;translate:-50% -50%;transform:none!important}
+.board .ctrl .ctrl-hint{flex:1 1 auto;min-width:0;font-size:12.5px;color:#c9d4ea;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;padding:0 6px}
+@media (max-width:760px){.board .ctrl .ctrl-hint{display:none}}
+.board .field-piece.with-don{background:linear-gradient(#2b241555,#2b241599)!important;box-shadow:inset 0 0 0 1px #c9a24a88!important;border-radius:8px}.board .don-attached>span{background:#2b2415e6!important;color:#ffe9a8!important;border:1px solid #c9a24a!important;border-radius:999px;padding:1px 7px!important}

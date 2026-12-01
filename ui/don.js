@@ -11,13 +11,18 @@ const cards = (state, count) => `<span class="don-mini" data-don-state="${state}
 function lane(state, label, count) {
   return `<div class="don-lane" data-don-lane="${state}"><span class="don-caption">${label} <b>${count}장</b></span><div class="don-faces" aria-hidden="true">${cards(state, count) || '<span class="don-empty">없음</span>'}</div></div>`;
 }
-export function donArea(P, player, isMe) {
+// 두웅!! 계기판: 쓸 수 있는 장수를 크게, 전체(보통 10장)의 상태를 칸으로 한눈에 보여 준다.
+export function donArea(P, player, isMe, attached = 0) {
   const who = isMe ? '내' : '상대';
-  return `<section class="don" data-pile="don${player}" aria-label="${who} 두웅!! 영역">
-    <div class="don-head"><strong>${who} 두웅!!</strong><span class="don-stock" data-don-deck="${P.donDeck}">남은 덱 <b>${P.donDeck}장</b></span></div>
-    ${lane('active', '액티브', P.donActive)}${lane('rested', '레스트', P.donRested)}
+  const a = P.donActive, r = P.donRested, d = P.donDeck, t = attached;
+  const pips = [['a', a], ['t', t], ['r', r], ['d', d]].map(([k, n]) => `<i class="dm-${k}"></i>`.repeat(Math.max(0, n))).join('');
+  return `<section class="don dm" data-pile="don${player}" aria-label="${who} 두웅!!: 쓸 수 있는 ${a}장, 사용한 ${r}장, 붙인 ${t}장, 남은 덱 ${d}장">
+    <div class="dm-main" title="지금 쓸 수 있는(세워진) 두웅!!"><span class="dm-ico" aria-hidden="true">${face}</span><b class="dm-num">${a}</b><span class="dm-lab">${who} 두웅!!<small>쓸 수 있음</small></span></div>
+    <div class="dm-pips" aria-hidden="true">${pips}</div>
+    <div class="dm-sub"><span class="dm-s-r" title="이번 턴에 눕힌 두웅!!">사용함 <b>${r}</b></span>${t ? `<span class="dm-s-t" title="리더·캐릭터에 붙은 두웅!!">붙임 <b>${t}</b></span>` : ''}<span class="dm-s-d" title="아직 나오지 않은 두웅!! 덱">덱 <b>${d}</b></span></div>
   </section>`;
 }
+export { lane as donLane };
 export function attachedDon(uid, count, escapedName) {
   if (!count) return '';
   return `<div class="don-attached" data-don-host="${uid}" role="img" aria-label="${escapedName}에 붙은 두웅!! ${count}장"><span aria-hidden="true">붙은 두웅!! <b>${count}장</b></span><div class="don-faces">${cards('attached', count)}</div></div>`;

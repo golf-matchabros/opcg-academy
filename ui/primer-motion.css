@@ -83,3 +83,4 @@ svg.mo-arrow.show{opacity:1}
 }
 .mo-stage{max-height:none;width:min(100%,calc((100dvh - 285px)*1.6));min-width:min(100%,520px)}@media (max-width:700px){.mo-stage{width:min(100%,calc((100dvh - 330px)*.8));min-width:min(100%,300px)}}
 .mo-nav [hidden]{display:none!important}
+.mo-doncount{white-space:nowrap;padding:.3cqw .9cqw;border-radius:99px;background:#2b2415e6;border:.15cqw solid #c9a24a;color:#f3e6c0;font-weight:700;font-size:max(10px,1.2cqw);font-variant-numeric:tabular-nums}.mo-doncount b{color:#ffd54a;font-weight:900;font-size:1.15em}

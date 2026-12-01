@@ -1,8 +1,8 @@
 // Personal decks never mutate the shipped preset catalogue. Only registered, valid decks enter play.
-import { validateDeck } from '../engine/rules.js?v=202612011900';
+import { validateDeck } from '../engine/rules.js?v=202612012100';
 
-import {renderWorkshopGallery} from './workshop-gallery.js?v=202612011900';
-import {renderWorkshopCoach} from './workshop-coach.js?v=202612011900';
+import {renderWorkshopGallery} from './workshop-gallery.js?v=202612012100';
+import {renderWorkshopCoach} from './workshop-coach.js?v=202612012100';
 const KEY = 'optcg.deck-workshop.v1';
 const TYPES = { character: '캐릭터', event: '이벤트', stage: '스테이지' };
 const COLORS = { red: '적', green: '녹', blue: '청', purple: '자', black: '흑', yellow: '황' };
