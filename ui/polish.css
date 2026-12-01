@@ -144,3 +144,23 @@ body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter
   .play-wrap[data-battle-viewport][data-battle-desktop]{grid-template-columns:minmax(0,1fr) clamp(260px,20vw,420px)!important}
 }
 @media (min-width:761px) and (height > 520px), (width > 1000px){.desk-info .dk-trigger>em.dk-kw{background:#10233b;color:#ffd54a;font-size:.88em;margin-right:2px;padding:0 6px}}
+
+/* 카운터 수치 배지(+1000)는 카드 안쪽 위에, 대상 칩은 카드 안쪽 아래에 (손패 영역 밖으로 잘리지 않게) */
+.board .card>.cb{top:6px!important;bottom:auto!important;left:50%!important;transform:translateX(-50%)!important;z-index:5;white-space:nowrap;box-shadow:0 2px 6px #0008}
+.play-wrap[data-battle-viewport] .board .bl-hand-piece .bl-caption{bottom:12px!important}
+
+/* 페이지 아래 밝은 띠가 보이지 않게 */
+html{background:#0b1220}
+/* 선택 안내 바: 가로를 채우고 보조 문구도 또렷하게 */
+.play-wrap[data-battle-viewport] .board .mid .ctrl:has(.prompt){flex:1 1 auto;min-width:0}
+.play-wrap[data-battle-viewport] .board .mid .ctrl .prompt{flex:1 1 auto;width:100%;max-width:none;box-sizing:border-box}
+.play-wrap[data-battle-viewport] .board .mid .ctrl .prompt .mut{color:#4b5a6a!important;opacity:1!important;font-weight:600}
+.play-wrap[data-battle-viewport] .board .mid .comic-battle{color:#ff9b7a}
+html:has(.play-wrap .board),html:has(.motion-primer),html:has(.lesson-playmat){background:#0b1a2a!important}
+body[data-section]:has(.play-wrap .board){min-height:100dvh}
+
+/* 표시 칩(대상·선택됨·추천·레슨): 한 줄로 작게, 필드 카드는 파워 숫자 바로 위, 손패는 카드 아래쪽 안 */
+.play-wrap[data-battle-viewport] .board .bl-caption{flex-flow:row nowrap!important;gap:2px!important;max-width:none!important}
+.play-wrap[data-battle-viewport] .board .bl-caption .bl-mark{margin:0!important;font-size:10.5px!important;line-height:1.2!important;padding:1px 5px!important;border-radius:999px!important;box-shadow:0 1px 4px #000a}
+.play-wrap[data-battle-viewport] .board .field-piece .bl-caption{top:auto!important;bottom:calc(var(--bv-card,90px)*.2)!important}
+.board .field-piece:has(.card.rested) .bl-caption{bottom:auto!important;top:50%!important;transform:translate(-50%,-160%)!important}

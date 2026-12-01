@@ -1,5 +1,5 @@
-import * as E from '../engine/core.js?v=202612020000';
-import { Board } from './board.js?v=202612020000';
+import * as E from '../engine/core.js?v=202612020100';
+import { Board } from './board.js?v=202612020100';
 
 export const SKILLS = [
   {id:'cost', title:'코스트 지불하기', short:'남길 두웅!!을 계산하고 캐릭터를 내요.', badge:'코스트 계산'},

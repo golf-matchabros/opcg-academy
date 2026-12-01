@@ -1,27 +1,27 @@
-import {wireKitPicker} from './kit-picker.js?v=202612020000';
-import {openPracticePicker} from './practice-picker.js?v=202612020000';
-import {mountDirectory} from './room-directory.js?v=202612020000';
-import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612020000';
-import {readTableKit, resolvePublicKit} from './table-cosmetics.js?v=202612020000';
-import {peerEvents} from '../engine/peer-view.js?v=202612020000';
+import {wireKitPicker} from './kit-picker.js?v=202612020100';
+import {openPracticePicker} from './practice-picker.js?v=202612020100';
+import {mountDirectory} from './room-directory.js?v=202612020100';
+import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612020100';
+import {readTableKit, resolvePublicKit} from './table-cosmetics.js?v=202612020100';
+import {peerEvents} from '../engine/peer-view.js?v=202612020100';
 // 앱: 라우터 + 카드 사전 + 덱 + 연습 대전 + 효과 시연 + 튜토리얼 + 온라인 대전
-import * as E from '../engine/core.js?v=202612020000';
-import { practiceStep } from '../engine/practice-ai.js?v=202612020000';
-import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612020000';
-import { drawOpening } from './opening.js?v=202612020000';
-import { explainCard } from '../engine/explain.js?v=202612020000';
-import { validateDeck } from '../engine/rules.js?v=202612020000';
-import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612020000';
-import { wireOnlyEnd } from './only-end.js?v=202612020000';
-import { startSparring } from './sparring.js?v=202612020000';
-import { orderLesson } from './order-lesson.js?v=202612020000';
-import { lessonVoice } from './lesson-voice.js?v=202612020000';
-import { cardCaution } from './rule-cautions.js?v=202612020000';
-import { easySentence, glossify, tipsFor } from './easy.js?v=202612020000';
-import { mountPrimer } from './primer.js?v=202612020000';
-import { mountMotionPrimer } from './primer-motion.js?v=202612020000';
-import { mountHotseat } from './hotseat.js?v=202612020000';
-import { journeySteps, recordGame, readProgress } from './progress.js?v=202612020000';
+import * as E from '../engine/core.js?v=202612020100';
+import { practiceStep } from '../engine/practice-ai.js?v=202612020100';
+import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612020100';
+import { drawOpening } from './opening.js?v=202612020100';
+import { explainCard } from '../engine/explain.js?v=202612020100';
+import { validateDeck } from '../engine/rules.js?v=202612020100';
+import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612020100';
+import { wireOnlyEnd } from './only-end.js?v=202612020100';
+import { startSparring } from './sparring.js?v=202612020100';
+import { orderLesson } from './order-lesson.js?v=202612020100';
+import { lessonVoice } from './lesson-voice.js?v=202612020100';
+import { cardCaution } from './rule-cautions.js?v=202612020100';
+import { easySentence, glossify, tipsFor } from './easy.js?v=202612020100';
+import { mountPrimer } from './primer.js?v=202612020100';
+import { mountMotionPrimer } from './primer-motion.js?v=202612020100';
+import { mountHotseat } from './hotseat.js?v=202612020100';
+import { journeySteps, recordGame, readProgress } from './progress.js?v=202612020100';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -37,7 +37,7 @@ let current = null; // 현재 화면 정리 함수
 async function boot() {
   wireKitPicker();
   const [cards, effects, decks, glossary, reg, lessons] = await Promise.all([
-    getJSON('data/cards.json?v=202612020000', []), getJSON('data/effects.json?v=202612020000', {}), getJSON('data/decks.json?v=202612020000', []), getJSON('data/glossary.json?v=202612020000', {}), getJSON('data/regulation.json?v=202612020000', {}), getJSON('data/lessons.json?v=202612020000', []),
+    getJSON('data/cards.json?v=202612020100', []), getJSON('data/effects.json?v=202612020100', {}), getJSON('data/decks.json?v=202612020100', []), getJSON('data/glossary.json?v=202612020100', {}), getJSON('data/regulation.json?v=202612020100', {}), getJSON('data/lessons.json?v=202612020100', []),
   ]);
   const ord = c => { const m = c.no.match(/^([A-Z]+)(\d+)-(\d+)/); if (!m) return [9, 0, 0]; const t = { OP: 0, EB: 1, ST: 2, PRB: 3, P: 4 }[m[1]] ?? 5; return [t, -(+m[2]), +m[3]]; };
   cards.sort((a, b) => { const x = ord(a), y = ord(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.no.localeCompare(b.no); });
@@ -82,7 +82,7 @@ function pagePractice(main,arg){
   pagePlay(main,'',preset[0],true);
 }
 function matchOptions(){return {casualDecks:[...db.decks.filter(d=>deckLegal(d)&&!validateDeck(db,db.reg,d))].sort((a,b)=>(b.id==='starter-st21')-(a.id==='starter-st21')),personalDecks:listPlayablePersonalDecks(db),activeDeckId:getActivePersonalDeckId(db),openOpening:(mount,msg,send)=>drawOpening(mount,{...msg.view,leaders:leaderLabels(msg.leaders)},msg.you,send),createBoard:(mount,msg,send)=>new Board(mount,db,{me:msg.you,kits:msg.kits,mode:'online',coach:false,assist:false,onCardInfo:no=>showCard(no,{rawOnly:true}),send})};}
-function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612020000').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
+function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612020100').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
 
 // ---------------- 카드 사전 ----------------
 const cardState = { q: '', color: '', type: '', cost: '', set: '', page: 0, auto: '', base: '1' };
@@ -548,10 +548,10 @@ const PEER_PREFIX = 'oddlys-opcg-rps1-';
 const ICE = { iceServers: [{ urls: 'stun:stun.l.google.com:19302' }, { urls: 'stun:stun1.l.google.com:19302' }, { urls: 'stun:stun.cloudflare.com:3478' }] };
 function loadPeer() {
   if (window.Peer) return Promise.resolve();
-  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ui/peerjs.min.js?v=202612020000'; s.onload = res; s.onerror = () => rej(new Error('PeerJS 로드 실패')); document.head.appendChild(s); });
+  return new Promise((res, rej) => { const s = document.createElement('script'); s.src = 'ui/peerjs.min.js?v=202612020100'; s.onload = res; s.onerror = () => rej(new Error('PeerJS 로드 실패')); document.head.appendChild(s); });
 }
 function pageWorkshop(main,arg){setNav('decks');current=mountDeckWorkshop(main,db,{cloneId:arg,showCard,onPlay:id=>{location.hash='#/play/'+encodeURIComponent(id);}});}
-function rankedView(root,start){let closed=false,view;root.textContent='대전 서버 화면 준비 중…';current={cleanup(){closed=true;view?.destroy();}};import('./ranked.js?v=202612020000').then(mod=>{if(!closed)view=start(mod);}).catch(()=>{if(!closed)root.textContent='실전 화면을 불러오지 못했어. 새로고침해 줘.';});}
+function rankedView(root,start){let closed=false,view;root.textContent='대전 서버 화면 준비 중…';current={cleanup(){closed=true;view?.destroy();}};import('./ranked.js?v=202612020100').then(mod=>{if(!closed)view=start(mod);}).catch(()=>{if(!closed)root.textContent='실전 화면을 불러오지 못했어. 새로고침해 줘.';});}
 function pageRanking(main){setNav('ranking');main.innerHTML='<div id="rank-view"></div>';const root=main.firstElementChild;rankedView(root,mod=>mod.renderLeaderboard(root));}
 function pageArena(main){
   setNav('online');main.innerHTML='<div id="rank-lobby"></div>';

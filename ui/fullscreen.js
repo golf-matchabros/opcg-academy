@@ -51,6 +51,14 @@ function mount() {
   }
   const f = doc.createElement('button'); f.type = 'button'; f.className = 'fs-float'; f.dataset.fsToggle = '';
   f.onclick = toggleFullscreen; doc.body.append(f);
+  // 게임 화면 아래 도구 줄(효과 기록·화면 설정·대전 로그)에도 전체화면 버튼을 둔다. 휴대폰에서는 머리 메뉴가 좁아서 더 찾기 쉽다.
+  const addHud = () => {
+    const panel = doc.querySelector('.play-wrap > .panel');
+    if (!panel || panel.querySelector('[data-fs-toggle]')) return;
+    const h = doc.createElement('button'); h.type = 'button'; h.className = 'fs-hud'; h.dataset.fsToggle = ''; h.onclick = toggleFullscreen;
+    panel.append(h); sync();
+  };
+  new MutationObserver(addHud).observe(doc.body, { childList: true, subtree: true });
   doc.addEventListener('fullscreenchange', sync); doc.addEventListener('webkitfullscreenchange', sync);
   doc.addEventListener('keydown', e => {
     if (e.target.closest?.('input,textarea,select,[contenteditable]') || e.ctrlKey || e.metaKey || e.altKey) return;
