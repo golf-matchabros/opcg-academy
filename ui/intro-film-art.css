@@ -1,0 +1,36 @@
+/* A printed chart table. Art is fixed to the coordinate space of .ifa-plot,
+   never the viewport, so highlight geometry survives narrow embeds. */
+.ifa{width:100%;min-width:0;isolation:isolate;font-family:system-ui,-apple-system,sans-serif;color:#f8f5dc;line-height:1.2;pointer-events:none;user-select:none}
+.ifa *,.ifa *::before,.ifa *::after{box-sizing:border-box}
+.ifa-mat{position:relative;isolation:isolate;overflow:hidden;background-color:#174949;background-image:radial-gradient(ellipse at 42% 23%,#39847d66,transparent 65%),repeating-radial-gradient(ellipse at 0% 112%,transparent 0 35px,#7fb7a51f 36px 37px,transparent 38px 53px),linear-gradient(138deg,#184f50,#163d42 68%,#102e39);border:1px solid #76b1a852;border-radius:inherit}
+.ifa-mat::before,.ifa-mat::after{content:"";position:absolute;pointer-events:none;z-index:-1}.ifa-mat::before{inset:0;opacity:.38;background:radial-gradient(#a8cab977 .7px,transparent .8px) 0 0/8px 8px}.ifa-mat::after{inset:3%;border:1px solid #a8d3bc32;border-radius:5px}
+.ifa-plot{position:relative;width:100%;max-width:630px;aspect-ratio:1.8;margin:0 auto;container-type:inline-size;isolation:isolate}
+.ifa-at{position:absolute;translate:-50% -50%;margin:0}
+.ifa-card,.ifa-slot{aspect-ratio:600/833;border-radius:5.2% / 4%;transform:rotate(var(--tilt,0deg))}
+.ifa-card{filter:drop-shadow(0 1.5cqw 1.1cqw #04191b70)}
+.ifa-card img{display:block;width:100%;max-width:none;height:100%;margin:0;padding:0;object-fit:fill;border:0;border-radius:inherit;box-shadow:none}
+.ifa-slot{border:1px dashed #bddfd078;background:#153f424d}
+.ifa-stack{box-shadow:2px 2px 0 #efe4c7,3px 3px 0 #1a4547,4px 4px 0 #b1aa94,5px 5px 0 #15373c}
+.ifa-back{position:relative;display:grid;place-items:center;height:100%;border-radius:inherit;border:2px solid #efdcb0;background:repeating-linear-gradient(45deg,#18455b 0px 4px,#204e61 5px 6px);box-shadow:inset 0 0 0 2px #103344,inset 0 0 0 3px #c8ae76}
+.ifa-back i{display:grid;place-items:center;width:67%;aspect-ratio:1;border:1px solid #d0b581;border-radius:50%;font:normal 700 clamp(13px,5cqw,32px)/1 Georgia,serif;color:#f4dda9}
+.ifa-label,.ifa-bonus{z-index:4;white-space:nowrap;font-size:clamp(11px,2.85cqw,17px);line-height:1.25;font-weight:750;letter-spacing:-.025em;padding:.32em .64em;border-radius:999px;color:#f9f6e6;background:#123236;border:1px solid #75968a;box-shadow:0 2px 3px #0520223d}
+.ifa-label.ifa-gold,.ifa-bonus{background:#ffdf95;color:#293327;border-color:#fff2c8}.ifa-bonus{font-family:ui-monospace,monospace;font-weight:850;transform:rotate(-5deg)}
+.ifa-type{border-radius:.35em;padding:.28em .45em}.ifa-arrow{color:#ffe0a1;font:700 clamp(24px,6.4cqw,40px)/1 system-ui;text-shadow:0 1px #183b3d}
+.ifa-readout,.ifa-zero{z-index:2;display:flex;flex-flow:column nowrap;align-items:flex-start;justify-content:center;line-height:1.08;text-align:left;white-space:nowrap}
+.ifa-readout{padding:4.2% 2.5%;color:#1e3b39;background:linear-gradient(112deg,#fff5d4,#e6dfbf);border-radius:1.2cqw .45cqw .45cqw 1.2cqw;box-shadow:0 .8cqw 1.4cqw #0a242b59,inset 0 -2px 0 #b6aa84;border-left:3px solid #f9b94f}
+.ifa-readout span,.ifa-zero small{font-weight:800;font-size:clamp(11px,2.7cqw,16px);letter-spacing:-.025em}.ifa-readout strong,.ifa-zero strong{font-family:ui-rounded,"Arial Rounded MT Bold",system-ui,sans-serif;letter-spacing:-.065em;font-size:clamp(29px,9.2cqw,60px);font-weight:900;line-height:1.14;font-variant-numeric:tabular-nums}.ifa-readout small{font-size:clamp(13px,3.4cqw,20px);font-weight:800;letter-spacing:.015em;color:#3e594c}
+.ifa-zero{align-items:center}.ifa-zero small{color:#d1e8d6}.ifa-zero strong{color:#ffe2a4;font-size:clamp(48px,16cqw,100px)}.ifa-zero strong span{font-size:.3em;letter-spacing:0;margin-left:.15em}
+.ifa-ring{position:absolute;display:block;border-radius:23%;outline:2px solid #ffdc68;box-shadow:0 0 0 4px #263d39,inset 0 0 0 1px #fff;z-index:2}.ifa-lead{position:absolute;inset:0;width:100%;height:100%;overflow:visible;z-index:-1}.ifa-lead path{stroke:#ffdf91;stroke-width:2px;fill:none;stroke-linejoin:round;stroke-linecap:round}.ifa-scan{filter:none}.ifa-rest-outline{--tilt:90deg;opacity:.69}
+.ifa-phases{position:absolute;inset:16% 3%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:.8%;align-items:center;text-align:center}
+.ifa-phase{position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:.4em;padding:.7em 0;border-radius:.6em;background:#163b3b;border:1px solid #8cb0a7;color:#f8f5df;font-size:clamp(11px,2.8cqw,17px);font-weight:700}
+.ifa-phase i{display:grid;place-items:center;width:1.55em;aspect-ratio:1;border:1px solid #9ac7b6;border-radius:50%;font:800 clamp(19px,5cqw,31px)/1 system-ui;color:#e9d3a1}.ifa-phase b{font:700 .85em/1 ui-monospace,monospace;color:#b8daCA}.ifa-phase span{white-space:nowrap;letter-spacing:-.05em}
+/* The held pose is also the no-motion pose. Short actions play once rather than
+   undoing a payment, discarding the same card repeatedly, or flashing a target. */
+.ifa-move{transform:rotate(var(--tr));animation:ifa-action 1.45s cubic-bezier(.27,.04,.21,1) var(--delay,0s) both}
+@keyframes ifa-action{0%,14%{transform:translate(var(--fx),var(--fy)) rotate(var(--fr))}100%{transform:rotate(var(--tr))}}
+.ifa-hero{--tilt:-7deg;animation:ifa-deal 1.45s ease-out both}@keyframes ifa-deal{from{transform:translate(-8%,7%) rotate(-13deg)}to{transform:rotate(-7deg)}}
+.ifa-ring{animation:ifa-focus 2.3s ease-in-out both}@keyframes ifa-focus{0%{transform:scale(1.18);outline-width:3px}65%,100%{transform:scale(1);outline-width:2px}}
+.ifa-readout{animation:ifa-read .9s ease-out both}@keyframes ifa-read{from{transform:translateX(5%)}to{transform:none}}
+.ifa-phase{animation:ifa-step 1.05s ease-in-out calc(var(--i) * .75s) both}@keyframes ifa-step{0%,100%{background:#163b3b;transform:none}45%,65%{background:#385b4f;transform:translateY(-5%);border-color:#f4d494}}
+[data-paused="true"] .ifa *,[data-paused="true"] .ifa *::before,[data-paused="true"] .ifa *::after{animation-play-state:paused!important}
+@media(prefers-reduced-motion:reduce){.ifa *,.ifa *::before,.ifa *::after{animation:none!important;transition:none!important}}

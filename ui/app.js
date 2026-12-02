@@ -1,3 +1,4 @@
+import {mountIntroFilm} from './intro-film.js';
 import {mountFirstHand} from './first-hand.js';
 import {turnDonTray} from './turn-don-tray.js?v=202612021346';
 import {wireKitPicker} from './kit-picker.js?v=202612020300';
@@ -23,7 +24,7 @@ import { easySentence, glossify, tipsFor } from './easy.js?v=202612020300';
 import { mountPrimer } from './primer.js?v=202612020300';
 import { mountMotionPrimer } from './primer-motion.js?v=202612020300';
 import { mountHotseat } from './hotseat.js?v=202612020300';
-import { journeySteps, recordGame, readProgress } from './progress.js?v=202612021659';
+import { journeySteps, recordGame, readProgress } from './progress.js?v=202612021733';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -64,14 +65,14 @@ function route() {
   const arg = decodeURIComponent(rest.join('/'));
   const main = $('main');main.onclick=null;
   window.scrollTo(0, 0);
-  ({ 'first-hand': main=>{setNav('learn');current={cleanup:mountFirstHand(main,db)};}, sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: (main,arg)=>{setNav('primer');current=arg==='quiz'?mountPrimer(main,db):mountMotionPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
+  ({ 'intro': main=>{setNav('learn');current=mountIntroFilm(main);}, 'first-hand': main=>{setNav('learn');current={cleanup:mountFirstHand(main,db)};}, sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: (main,arg)=>{setNav('primer');current=arg==='quiz'?mountPrimer(main,db):mountMotionPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
 }
 
 // ---------------- 홈 ----------------
 let selectedRoom=null;
 function pageHome(main){
   setNav('home');let done={};try{done=JSON.parse(localStorage.getItem('lessonsDone')||'{}')||{};}catch{}const next=db.lessons.find(l=>!done[l.id]);
-  current=mountDirectory(main,{lessonLink:next?'#/lesson/'+encodeURIComponent(next.id):'#/learn',lessonText:next?(db.lessons.some(l=>done[l.id])?'레슨 이어 하기':'첫 레슨 시작'):'전체 레슨 복습',onRoom:r=>{selectedRoom=r;}});
+  current=mountDirectory(main,{lessonLink:!db.lessons.some(l=>done[l.id])?'#/intro':next?'#/lesson/'+encodeURIComponent(next.id):'#/learn',lessonText:next?(db.lessons.some(l=>done[l.id])?'레슨 이어 하기':'처음 보는 규칙 가이드'):'전체 레슨 복습',onRoom:r=>{selectedRoom=r;}});
   // 배우기 로드맵의 다음 단계를 로비 맨 위에 보여 준다.
   const J=journeySteps(db), lobby=main.querySelector('.port-lobby');
   if(lobby){const s=J.next;const bar=document.createElement('section');bar.className='journey-bar';
@@ -463,7 +464,7 @@ function pageLesson(main, id) {
   const L = db.lessons.find(x => x.id === id); if (!L) { main.innerHTML = '레슨 없음'; return; }
   const k = db.lessons.indexOf(L);
   const primerDone = readProgress().primer;
-  main.innerHTML = `<div class="lesson-top"><a href="#/learn" class="mut">← 배우기</a><h1>레슨 ${k + 1}. ${esc(L.title)}</h1><span class="lesson-of">${k + 1} / ${db.lessons.length}</span></div>${k === 0 && !primerDone ? '<aside class="lesson-primer-tip"><b>처음이라면?</b> <a href="#/first-hand">상디를 직접 내 보며 두웅!! 배우기</a>부터 해 봐.</aside>' : ''}<div id="bd"></div>`;
+  main.innerHTML = `<div class="lesson-top"><a href="#/learn" class="mut">← 배우기</a><h1>레슨 ${k + 1}. ${esc(L.title)}</h1><span class="lesson-of">${k + 1} / ${db.lessons.length}</span></div>${k === 0 && !primerDone ? '<aside class="lesson-primer-tip"><b>처음이라면?</b> <a href="#/intro">모션으로 카드 읽는 법부터 보기</a>를 추천해.</aside>' : ''}<div id="bd"></div>`;
   let si = -1, board, match, coach, G, advancing = false, closed = false, advanceTimer;
   const say = (step) => {
     coach && coach.remove();

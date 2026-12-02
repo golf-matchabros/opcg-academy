@@ -22,9 +22,9 @@ export function journeySteps(db) {
   const basicWins = count(g, x => x.kind === 'ai' && !x.coach && x.level === 'basic' && x.win);
   const tacticalWins = count(g, x => x.kind === 'ai' && !x.coach && x.level === 'tactical' && x.win);
   const peopleGames = count(g, x => x.kind === 'hotseat' || x.kind === 'online');
-  const firstDone = !!read('academy-first-hand-done',0) || p.primer;
+  const firstDone = !!read('academy-rule-film-seen',0) || p.primer;
   const steps = [
-    { id: 'first-hand', no: 1, title: '상디를 내고 첫 공격 막아 보기', sub: '두웅!!을 써서 카드를 내고, 상대 공격을 막을지 직접 골라 봐.', done: firstDone, href: '#/first-hand', cta: firstDone ? '다시 해보기' : '내 첫 카드 내기', time: '두 장면' },
+    { id:'intro', no:1, title:'처음 보는 원피스 카드게임', sub:'카드에 적힌 숫자, 두웅!! 쓰는 법, 공격과 방어를 모션으로 천천히 봐.', done:firstDone, href:'#/intro', cta:firstDone?'다시 보기':'모션으로 규칙 보기',time:'자동 재생' },
     { id: 'lessons', no: 2, title: '보드에서 한 수씩 따라 하기', sub: `코치가 시키는 대로 직접 카드를 내고 싸워 봐 · ${lessonCount}/${boardLessons.length} 완료`, done: boardLessons.length > 0 && lessonCount === boardLessons.length, href: nextLesson ? '#/lesson/' + encodeURIComponent(nextLesson.id) : '#/learn/lessons', cta: nextLesson ? (lessonCount ? '이어 하기' : '레슨 1 시작') : '복습하기', time: '레슨당 2~4분', progress: boardLessons.length ? lessonCount / boardLessons.length : 0 },
     { id: 'coach', no: 3, title: '코치와 함께 AI랑 한 판', sub: '추천 수와 이유를 보면서 처음부터 끝까지 한 게임', done: coachGames > 0, href: '#/practice/coach', cta: coachGames ? '한 판 더' : '코치와 대전', time: '10~15분' },
     { id: 'solo', no: 4, title: '혼자 입문 AI 이기기', sub: '추천 표시 없이 내 판단으로. 막히면 💡 힌트 버튼', done: basicWins > 0, href: '#/practice/basic', cta: basicWins ? `한 판 더 (${basicWins}승)` : '도전하기', time: '10~15분' },

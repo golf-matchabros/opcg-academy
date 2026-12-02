@@ -1,0 +1,13 @@
+import {introScenes} from './intro-film-scenes.js';
+import {introArt} from './intro-film-art.js';
+export function mountIntroFilm(main){
+ const root=document.createElement('section');root.className='intro-film';root.setAttribute('aria-label','처음 보는 원피스 카드게임');main.replaceChildren(root);
+ const reduce=matchMedia('(prefers-reduced-motion: reduce)');let i=0,playing=!reduce.matches,remaining=0,timer,stamp=0,visible=true;const last=introScenes.length-1;
+ root.innerHTML=`<header class="if-head"><div><small>ODDLYS · RULE FILM</small><h1>처음 보는 원피스 카드게임</h1></div><label>장면 선택 <select aria-label="보고 싶은 장면"></select></label></header><div class="if-screen"></div><article class="if-caption"><small></small><h2></h2><p></p><details><summary>조금 더 알아보기</summary><div></div></details></article><footer class="if-controls"><button data-key="prev">이전</button><button data-key="toggle"></button><button data-key="next">다음</button><a href="#/first-hand">첫 카드 직접 내기 →</a></footer>`;
+ const q=s=>root.querySelector(s),select=q('select'),screen=q('.if-screen'),detail=q('details');introScenes.forEach((s,j)=>select.add(new Option(`${j+1}. ${s.title}`,j)));
+ function stopClock(){clearTimeout(timer);if(stamp){remaining=Math.max(0,remaining-(performance.now()-stamp));stamp=0}}
+ function clock(){stopClock();root.dataset.paused=String(!playing||!visible);q('[data-key=toggle]').textContent=i===last?'처음부터 다시 보기':playing?'일시정지':'자동 재생';if(playing&&visible&&i<last){stamp=performance.now();timer=setTimeout(()=>{stamp=0;go(i+1)},remaining)}}
+ function go(next){stopClock();i=Math.max(0,Math.min(last,next));const s=introScenes[i];remaining=s.ms;select.value=i;root.dataset.scene=s.kind;screen.innerHTML=introArt(s.kind);q('article small').textContent=`${s.chapter} · ${i+1} / ${last+1}`;q('h2').textContent=s.title;q('article p').textContent=s.caption;detail.open=false;detail.hidden=!s.notes;q('details div').textContent=s.notes||'';q('[data-key=prev]').disabled=!i;q('[data-key=next]').disabled=i===last;if(i===last){playing=false;try{localStorage.setItem('academy-rule-film-seen','1')}catch{}}clock()}
+ function act(k){if(k==='prev'||k==='next'){go(i+(k==='next'?1:-1));return}if(i===last){playing=true;go(0)}else{playing=!playing;clock()}}
+ root.onclick=e=>{const b=e.target.closest('button[data-key]');if(b)act(b.dataset.key)};select.onchange=()=>{playing=false;go(+select.value)};detail.ontoggle=()=>{if(detail.open&&playing){playing=false;clock()}};const vis=()=>{visible=!document.hidden;clock()};document.addEventListener('visibilitychange',vis);go(0);return {cleanup(){stopClock();document.removeEventListener('visibilitychange',vis);root.remove()}};
+}
