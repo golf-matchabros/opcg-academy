@@ -1,4 +1,4 @@
-import {turnDonTray} from './turn-don-tray.js?v=202612021340';
+import {turnDonTray} from './turn-don-tray.js?v=202612021346';
 import {wireKitPicker} from './kit-picker.js?v=202612020300';
 import {openPracticePicker} from './practice-picker.js?v=202612020300';
 import {mountDirectory} from './room-directory.js?v=202612020300';
@@ -12,7 +12,7 @@ import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.
 import { drawOpening } from './opening.js?v=202612020300';
 import { explainCard } from '../engine/explain.js?v=202612020300';
 import { validateDeck } from '../engine/rules.js?v=202612020300';
-import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612021340';
+import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612021346';
 import { wireOnlyEnd } from './only-end.js?v=202612020300';
 import { startSparring } from './sparring.js?v=202612020300';
 import { orderLesson } from './order-lesson.js?v=202612020300';
