@@ -160,7 +160,7 @@ export class Board {
       return `<div class="frow">${lifeHtml(P, p)}<div>${fieldSlot(P.leader)}<div class="zlabel">리더</div></div>
         <div class="stage-zone">${P.stage ? fieldSlot(P.stage) + '<div class="zlabel">스테이지</div>' : '<div class="slot"><div class="pile">스테이지</div></div>'}</div>
         <div class="zone field-characters">${P.chars.map(fieldSlot).join('') || '<span class="mut empty-lane">캐릭터 없음</span>'}</div>
-        ${pileHtml(P, p)}</div>${donArea(P, p, p === me, [P.leader, P.stage, ...P.chars].reduce((n, u) => n + (u && G.cards[u] ? (G.cards[u].don || 0) : 0), 0))}`;
+        ${pileHtml(P, p)}</div>${((p === me || this.o.mode === 'practice') && this.o.turnDonTray || donArea)(P, p, p === me, [P.leader, P.stage, ...P.chars].reduce((n, u) => n + (u && G.cards[u] ? (G.cards[u].don || 0) : 0), 0))}`;
     };
     const P = G.players[me], O = G.players[op];
     const kitAttrs = p => !this.seatKits ? '' : `data-seat="${p}" data-mat="${this.seatKits[p].mat}" data-sleeve="${this.seatKits[p].sleeve}"`;

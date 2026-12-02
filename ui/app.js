@@ -1,3 +1,4 @@
+import {turnDonTray} from './turn-don-tray.js?v=202612021340';
 import {wireKitPicker} from './kit-picker.js?v=202612020300';
 import {openPracticePicker} from './practice-picker.js?v=202612020300';
 import {mountDirectory} from './room-directory.js?v=202612020300';
@@ -11,7 +12,7 @@ import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.
 import { drawOpening } from './opening.js?v=202612020300';
 import { explainCard } from '../engine/explain.js?v=202612020300';
 import { validateDeck } from '../engine/rules.js?v=202612020300';
-import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612020300';
+import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612021340';
 import { wireOnlyEnd } from './only-end.js?v=202612020300';
 import { startSparring } from './sparring.js?v=202612020300';
 import { orderLesson } from './order-lesson.js?v=202612020300';
@@ -385,7 +386,7 @@ function pagePlay(main, arg, previousMode = 'coach', fromRoadmap = false) {
       E.finishPracticeOpening(G,db,first,setup.winner);
       $('#order-note').textContent += tactical ? ' · 실전 AI' : ' · 입문 AI';
       const J=journeySteps(db);
-      board = new Board(root,db,{me:0,mode:'practice',autoEndWhenEmpty:true,tableTutor:guided,coach:guided,assist:guided,opponentStep:tactical?practiceStep:E.aiStep,onCardInfo:no=>showCard(no,{rawOnly:!guided}),onRestart:again,
+      board = new Board(root,db,{me:0,turnDonTray,mode:'practice',autoEndWhenEmpty:true,tableTutor:guided,coach:guided,assist:guided,opponentStep:tactical?practiceStep:E.aiStep,onCardInfo:no=>showCard(no,{rawOnly:!guided}),onRestart:again,
         onGameOver:(g,me,x)=>recordGame({kind:'ai',coach:guided,level:tactical?'tactical':'basic',win:g.winner===me,hints:x?.hints||0}),
         nextStep:{href:'#/learn',label:J.next?'로드맵 다음 단계':'배우기 로드맵'}});
       match = new LocalMatch(board,db,G,{}); wireOnlyEnd(board,match,db); match.start();
@@ -517,7 +518,7 @@ function pageLesson(main, id) {
       match && match.stop(); board && board.destroy();
       if (st.game) { const d0 = getDeck(st.game.myDeck || defaultDeckId(0)), d1 = getDeck(st.game.aiDeck || defaultDeckId(1)); G = E.createGame({ decks: [d0, d1], names: ['나', 'AI'], first: st.game.first ?? 0, ai: [false, true], sandbox: false }, db); }
       else G = E.createScenario({ ai: [false, true], ...st.scenario, sandbox: false }, db);
-      board = new Board($('#bd'), db, { me: 0, mode:'lesson', coach:false, assist:false, onCardInfo: showCard, onRestart: () => { si--; next(); } });
+      board = new Board($('#bd'), db, { me: 0, turnDonTray:L.id==='l2-turn'?turnDonTray:null, mode:'lesson', coach:false, assist:false, onCardInfo: showCard, onRestart: () => { si--; next(); } });
       // Stable sibling of the redrawn field: prediction controls and expanded text survive re-renders.
       const mat=document.createElement('section');mat.className='lesson-playmat';mat.setAttribute('aria-label','튜토리얼 플레이매트');
       const dock=document.createElement('div');dock.className='speech-dock';board.el.before(mat);mat.append(dock,board.el);
