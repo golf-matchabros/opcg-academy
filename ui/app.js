@@ -1,3 +1,4 @@
+import {mountFirstHand} from './first-hand.js';
 import {turnDonTray} from './turn-don-tray.js?v=202612021346';
 import {wireKitPicker} from './kit-picker.js?v=202612020300';
 import {openPracticePicker} from './practice-picker.js?v=202612020300';
@@ -22,7 +23,7 @@ import { easySentence, glossify, tipsFor } from './easy.js?v=202612020300';
 import { mountPrimer } from './primer.js?v=202612020300';
 import { mountMotionPrimer } from './primer-motion.js?v=202612020300';
 import { mountHotseat } from './hotseat.js?v=202612020300';
-import { journeySteps, recordGame, readProgress } from './progress.js?v=202612020300';
+import { journeySteps, recordGame, readProgress } from './progress.js?v=202612021659';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -63,7 +64,7 @@ function route() {
   const arg = decodeURIComponent(rest.join('/'));
   const main = $('main');main.onclick=null;
   window.scrollTo(0, 0);
-  ({ sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: (main,arg)=>{setNav('primer');current=arg==='quiz'?mountPrimer(main,db):mountMotionPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
+  ({ 'first-hand': main=>{setNav('learn');current={cleanup:mountFirstHand(main,db)};}, sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: (main,arg)=>{setNav('primer');current=arg==='quiz'?mountPrimer(main,db):mountMotionPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
 }
 
 // ---------------- 홈 ----------------
@@ -445,7 +446,7 @@ function pageLearn(main, arg) {
   setNav('learn');
   const done = JSON.parse(localStorage.getItem('lessonsDone') || '{}');
   const J = journeySteps(db), P = readProgress();
-  const lessonTiles = `<a class="tile lesson-zero" href="#/primer"><div class="no">레슨 0 ${P.primer ? '· 완료' : ''}</div><h3>규칙 기초 · 클릭하며 보는 애니메이션</h3><div class="mut">카드가 직접 움직이며 게임 목표, 턴 순서, 두웅!!, 어택과 방어를 보여 줘. 확인 퀴즈는 선택</div></a>` + db.lessons.map((l, k) => `<a class="tile" href="#/lesson/${encodeURIComponent(l.id)}"><div class="no">레슨 ${k + 1} ${done[l.id] ? '· 완료' : ''}</div><h3>${esc(l.title)}</h3><div class="mut">${esc(l.summary || '')}</div></a>`).join('');
+  const lessonTiles = `<a class="tile lesson-zero" href="#/primer"><div class="no">42장 규칙 가이드 ${P.primer ? '· 완료' : ''}</div><h3>규칙 기초 · 클릭하며 보는 애니메이션</h3><div class="mut">카드가 직접 움직이며 게임 목표, 턴 순서, 두웅!!, 어택과 방어를 보여 줘. 확인 퀴즈는 선택</div></a>` + db.lessons.map((l, k) => `<a class="tile" href="#/lesson/${encodeURIComponent(l.id)}"><div class="no">레슨 ${k + 1} ${done[l.id] ? '· 완료' : ''}</div><h3>${esc(l.title)}</h3><div class="mut">${esc(l.summary || '')}</div></a>`).join('');
   main.innerHTML = `<section class="roadmap"><header class="rm-head"><small>ODDLYS · 카드 교실</small><h1>처음부터 고수까지, 6단계 로드맵</h1><p>순서대로 따라가면 돼. 이미 아는 단계는 건너뛰어도 괜찮아.</p>
       <div class="rm-stats"><span>레슨 <b>${J.lessonCount}/${db.lessons.length}</b></span><span>코치와 대전 <b>${J.stats.coachGames}</b>판</span><span>입문 AI <b>${J.stats.basicWins}</b>승</span><span>실전 AI <b>${J.stats.tacticalWins}</b>승</span><span>사람과 <b>${J.stats.peopleGames}</b>판</span></div></header>
     <ol class="rm-steps">${J.steps.map(s => `<li class="rm-step ${s.done ? 'done' : ''} ${s.current ? 'now' : ''}"><div class="rm-no">${s.done ? '✓' : s.no}</div><div class="rm-body"><h2>${esc(s.title)}</h2><p>${esc(s.sub)}</p>${s.progress != null ? `<div class="rm-bar"><i style="width:${Math.round(s.progress * 100)}%"></i></div>` : ''}<small>${esc(s.time)}</small>${s.id === 'people' ? '<div class="rm-sub"><a href="#/hotseat">같은 기기 2인</a><a href="#/room">친구 초대 코드</a><a href="#/online">빠른 매칭·랭크</a></div>' : ''}${s.id === 'solo' || s.id === 'tactical' ? '<div class="rm-sub"><a href="#/sparring">비용·공격·방어 집중 훈련</a><a href="#/presets">추천 덱 살펴보기</a></div>' : ''}</div><a class="rm-go" href="${s.href}">${esc(s.cta)} →</a></li>`).join('')}</ol>
@@ -462,7 +463,7 @@ function pageLesson(main, id) {
   const L = db.lessons.find(x => x.id === id); if (!L) { main.innerHTML = '레슨 없음'; return; }
   const k = db.lessons.indexOf(L);
   const primerDone = readProgress().primer;
-  main.innerHTML = `<div class="lesson-top"><a href="#/learn" class="mut">← 배우기</a><h1>레슨 ${k + 1}. ${esc(L.title)}</h1><span class="lesson-of">${k + 1} / ${db.lessons.length}</span></div>${k === 0 && !primerDone ? '<aside class="lesson-primer-tip"><b>규칙을 하나도 모른다면?</b> 보드에 들어가기 전에 <a href="#/primer">레슨 0 · 규칙 기초 5분</a>을 먼저 보면 훨씬 쉬워.</aside>' : ''}<div id="bd"></div>`;
+  main.innerHTML = `<div class="lesson-top"><a href="#/learn" class="mut">← 배우기</a><h1>레슨 ${k + 1}. ${esc(L.title)}</h1><span class="lesson-of">${k + 1} / ${db.lessons.length}</span></div>${k === 0 && !primerDone ? '<aside class="lesson-primer-tip"><b>처음이라면?</b> <a href="#/first-hand">상디를 직접 내 보며 두웅!! 배우기</a>부터 해 봐.</aside>' : ''}<div id="bd"></div>`;
   let si = -1, board, match, coach, G, advancing = false, closed = false, advanceTimer;
   const say = (step) => {
     coach && coach.remove();
