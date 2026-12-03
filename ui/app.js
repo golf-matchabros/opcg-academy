@@ -1,4 +1,4 @@
-import {mountIntroFilm} from './intro-film.js';
+import {mountIntroFilm} from './intro-film.js?v=202612031416';
 import {mountFirstHand} from './first-hand.js';
 import {turnDonTray} from './turn-don-tray.js?v=202612021346';
 import {wireKitPicker} from './kit-picker.js?v=202612020300';
