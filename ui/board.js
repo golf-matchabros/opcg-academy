@@ -1,5 +1,5 @@
 // 대전 보드 UI: 상태 렌더 + 클릭 조작 + 효과 연출(이동/파워/어택 화살표/효과 해설 배너)
-import * as E from '../engine/core.js?v=202612020300';
+import * as E from '../engine/core.js?v=202612121600';
 import { explainAbility, actionText, explainCard, filterText } from '../engine/explain.js?v=202612020300';
 import { easySentence, glossify } from './easy.js?v=202612020300';
 import { evalPlay, roleOf } from './coach.js?v=202612020300';
@@ -8,7 +8,7 @@ import { donArea, attachedDon } from './don.js?v=202612020300';
 import { mountTableKit } from './table-cosmetics.js?v=202612020300';
 import { tableTutor, visibleTutorCard } from './table-tutor.js?v=202612020300';
 import { cardMentor, mentorHtml } from './card-mentor.js?v=202612020300';
-import { buildCardSheet } from './card-sheet.js?v=202612020300';
+import { buildCardSheet } from './card-sheet.js?v=202612110800';
 import { BattleFx, timingTag, tagHtml } from './battle-fx.js?v=202612020300';
 
 const KW_LABEL = { blocker: '블로커', rush: '속공', rushCharacter: '속공(캐)', doubleAttack: '더블', banish: '배니시', unblockable: '블록불가' };
@@ -20,6 +20,7 @@ const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '
 const firstPersonalTurn = (G, p) => (G.players[p].turnsTaken ?? (G.turn <= 2 ? 1 : 2)) === 1;
 const IMGV = 'official-sample-1';
 export function imgSrc(c) { return c ? `${c.thumb || c.img}?v=${IMGV}` : ''; }
+const imgHi = c => c ? `img/m/${c.no}.webp?v=${IMGV}` : '';
 export function imgBig(c) { return c ? `img/m/${c.no}.webp?v=${IMGV}` : ''; }
 export function imgFallback(el, c) { el.onerror = () => { el.onerror = null; if (c && c.src) el.src = c.src; }; }
 
@@ -34,7 +35,7 @@ export class Board {
   constructor(root, db, opts) {
     this.boardId = ++boardSequence; this.root = root; this.db = db; this.o = Object.assign({ me: 0, speed: 1, slow: false }, opts);
     this.G = null; this.sel = null; this.picks = []; this.rects = {}; this.geo = {}; this.busy = false; this.sending = false; this.revision = 0; this.destroyed = false;
-    this.fx = new BattleFx(this, imgSrc);
+    this.fx = new BattleFx(this, imgHi);
     // The selected match is the source of truth, never a previous match's helper setting.
     const practice = this.o.mode === 'practice';
     this.o.coach = practice && this.o.tableTutor === true;
@@ -42,15 +43,15 @@ export class Board {
     const reader = '<section class="effect-reader" aria-label="효과 읽기"></section>';
     const archive = practice && !this.o.coach;
     const settings = '<details class="board-settings"><summary>화면 설정</summary><div class="board-setting-controls">';
-    root.innerHTML = `<div class="play-wrap${practice ? ' practice-flow' : ''}"><div class="board"></div><aside class="panel">${archive ? '<details class="effect-archive"><summary>효과 기록</summary>'+reader+'</details>' : reader}<div class="assist"></div><div class="preview" style="display:none"></div>${settings}<div class="sizebar">카드 크기 <button data-sz="s">작게</button><button data-sz="m">보통</button><button data-sz="l">크게</button></div><div class="sizebar">확대 보기 <button class="zm">${localStorage.getItem('zoom') === '0' ? '꺼짐' : '켜짐'}</button></div><button class="ghost sp">연출 속도: 보통</button></div></details><details class="match-log"><summary>대전 로그</summary><div class="log"></div><button type="button" class="ghost lg">로그 지우기</button></details></aside></div>`;
+    root.innerHTML = `<div class="play-wrap${practice ? ' practice-flow' : ''}"><div class="board"></div><aside class="panel">${archive ? '<details class="effect-archive"><summary>효과 기록</summary>'+reader+'</details>' : reader}<div class="assist"></div><div class="preview" style="display:none"></div>${settings}<div class="sizebar">카드 크기 <button data-sz="s">작게</button><button data-sz="m">보통</button></div><div class="sizebar">확대 보기 <button class="zm">${localStorage.getItem('zoom') === '0' ? '꺼짐' : '켜짐'}</button></div><button class="ghost sp">연출 속도: 보통</button></div></details><details class="match-log"><summary>대전 로그</summary><div class="log"></div><button type="button" class="ghost lg">로그 지우기</button></details></aside></div>`;
     this.el = root.querySelector('.board');
     this.seatKits = mountTableKit(this.el, {me: this.me, mode: this.o.mode, kits: this.o.kits, preview: this.o.mode === 'demo'});
     this.asEl = root.querySelector('.assist'); this.pvEl = root.querySelector('.preview');
     this.el.addEventListener('mouseover', e => { const n = e.target.closest('[data-uid]'); if (n && n.dataset.uid !== this._hov) { this._hov = n.dataset.uid; this.preview(n.dataset.uid); } });
     this.el.addEventListener('mouseleave', () => { this._hov = null; this.pvEl.style.display = 'none'; this.hideZoom(); });
     // 카드 크기
-    const applySz = (v) => { document.body.classList.remove('sz-s', 'sz-l'); if (v !== 'm') document.body.classList.add('sz-' + v); localStorage.setItem('cardsize', v); root.querySelectorAll('[data-sz]').forEach(b => b.classList.toggle('on', b.dataset.sz === v)); };
-    applySz(localStorage.getItem('cardsize') || 'l');
+    const applySz = (v) => { if (v !== 's') v = 'm'; document.body.classList.remove('sz-s', 'sz-l'); if (v !== 'm') document.body.classList.add('sz-' + v); localStorage.setItem('cardsize', v); root.querySelectorAll('[data-sz]').forEach(b => b.classList.toggle('on', b.dataset.sz === v)); };
+    applySz(localStorage.getItem('cardsize') || 'm');
     root.querySelectorAll('[data-sz]').forEach(b => b.onclick = () => { applySz(b.dataset.sz); this.render(); });
     root.querySelector('.zm').onclick = (e) => { const on = localStorage.getItem('zoom') === '0'; localStorage.setItem('zoom', on ? '1' : '0'); e.target.textContent = on ? '켜짐' : '꺼짐'; if (!on) this.hideZoom(); };
     // 확대 보기: 카드에 마우스를 올리면 크게
@@ -60,7 +61,7 @@ export class Board {
       if (!c) { this.hideZoom(); return; }
       if (!this.zoomEl) { this.zoomEl = document.createElement('div'); this.zoomEl.className = 'zoom'; this.zoomEl.innerHTML = '<img>'; document.body.appendChild(this.zoomEl); }
       const im = this.zoomEl.querySelector('img');
-      if (this.zoomEl.dataset.no !== c.no) { this.zoomEl.dataset.no = c.no; im.src = imgSrc(c); const big = new Image(); big.onload = () => { if (this.zoomEl && this.zoomEl.dataset.no === c.no) im.src = big.src; }; big.src = imgBig(c); }
+      if (this.zoomEl.dataset.no !== c.no) { this.zoomEl.dataset.no = c.no; im.src = imgHi(c); const big = new Image(); big.onload = () => { if (this.zoomEl && this.zoomEl.dataset.no === c.no) im.src = big.src; }; big.src = imgBig(c); }
       this.zoomEl.style.display = '';
       const w = this.zoomEl.offsetWidth || 320, h = this.zoomEl.offsetHeight || 450;
       const br = this.el.getBoundingClientRect(), nr = n.getBoundingClientRect();
@@ -143,9 +144,9 @@ export class Board {
       }
       const explainDefense = this.o.assist && i.owner === me && ((pend?.type === 'counter' && i.zone === 'hand') || (pend?.type === 'block' && i.zone === 'chars'));
       const locked = this.busy || this.sending || (pend && !optSet.has(uid) && !explainDefense) || (this.sel && !optSet.has(uid) && !atkTargets.has(uid));
-      return `<button type="button" ${locked && !(onField && i.owner===op) ? 'disabled' : ''} class="${cls}" id="${stem(uid)}" aria-describedby="${stem(uid)}-caption" ${pend && ['target','search'].includes(pend.type) && optSet.has(uid) ? `aria-pressed="${this.picks.includes(uid)}"` : ''} data-uid="${uid}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><img alt="" src="${imgSrc(c)}" data-src2="${c.src}" loading="lazy">${badges}${this.coachTags(uid)}${extra}</button>`;
+      return `<button type="button" ${locked && !(onField && i.owner===op) ? 'disabled' : ''} class="${cls}" id="${stem(uid)}" aria-describedby="${stem(uid)}-caption" ${pend && ['target','search'].includes(pend.type) && optSet.has(uid) ? `aria-pressed="${this.picks.includes(uid)}"` : ''} data-uid="${uid}" aria-label="${esc(c.name)}" title="${esc(c.name)}"><img alt="" src="${imgHi(c)}" data-src2="${c.src}" loading="lazy">${badges}${this.coachTags(uid)}${extra}</button>`;
     };
-    const lifeHtml = (P, p) => `<div class="life" data-pile="life${p}" ${this.plainPractice ? '' : 'data-tip="라이프: 리더가 맞으면 1장씩 손패로 가요. 0장일 때 한 번 더 맞으면 패배!"'}><div class="stack">${P.life.map((l, k) => { const c = l.faceUp && !l.hidden && this.cardOf(l.uid); return c ? `<div class="lc face-up" style="top:${k * 8}px" data-life="${p}" title="공개 라이프: ${esc(c.name)}"><img alt="${esc(c.name)}" src="${esc(imgSrc(c))}"></div>` : `<div class="lc back" data-facedown style="top:${k * 8}px" data-life="${p}" title="비공개 라이프"></div>`; }).join('')}</div><div class="num">${P.life.length}</div><div class="zlabel">라이프</div></div>`;
+    const lifeHtml = (P, p) => `<div class="life" data-pile="life${p}" ${this.plainPractice ? '' : 'data-tip="라이프: 리더가 맞으면 1장씩 손패로 가요. 0장일 때 한 번 더 맞으면 패배!"'}><div class="stack">${P.life.map((l, k) => { const c = l.faceUp && !l.hidden && this.cardOf(l.uid); return c ? `<div class="lc face-up" style="top:${k * 8}px" data-life="${p}" title="공개 라이프: ${esc(c.name)}"><img alt="${esc(c.name)}" src="${esc(imgHi(c))}"></div>` : `<div class="lc back" data-facedown style="top:${k * 8}px" data-life="${p}" title="비공개 라이프"></div>`; }).join('')}</div><div class="num">${P.life.length}</div><div class="zlabel" data-z="life">라이프</div></div>`;
     const fieldSlot = uid => {
       const card = G.cards[uid];
       const attached = card && !card.hidden && card.don > 0 ? attachedDon(uid, card.don, esc(this.C(card.no).name)) : '';
@@ -153,24 +154,24 @@ export class Board {
     };
     const pileHtml = (P, p) => {
       const top = P.trash[P.trash.length - 1]; const tc = top && G.cards[top] && !G.cards[top].hidden ? this.C(G.cards[top].no) : null;
-      return `<div class="zone"><div><div class="pile deck-pile" data-pile="deck${p}" aria-label="${esc(P.name)} 덱 ${P.deck.length}장"${P.deck.length ? '' : ' data-empty'}><b class="pile-n">${P.deck.length}</b></div><div class="zlabel">덱</div></div><div><div class="pile trash" data-pile="trash${p}" data-trash="${p}" role="button" tabindex="0" aria-label="${esc(P.name)} 트래시 ${P.trash.length}장 보기">${tc ? `<img src="${imgSrc(tc)}">` : ''}<b>${P.trash.length}</b></div><div class="zlabel">트래시</div></div></div>`;
+      return `<div class="zone"><div><div class="pile deck-pile" data-pile="deck${p}" aria-label="${esc(P.name)} 덱 ${P.deck.length}장"${P.deck.length ? '' : ' data-empty'}><b class="pile-n">${P.deck.length}</b></div><div class="zlabel" data-z="deck">덱</div></div><div><div class="pile trash" data-pile="trash${p}" data-trash="${p}" role="button" tabindex="0" aria-label="${esc(P.name)} 트래시 ${P.trash.length}장 보기">${tc ? `<img src="${imgHi(tc)}">` : ''}<b>${P.trash.length}</b></div><div class="zlabel" data-z="trash">트래시</div></div></div>`;
     };
     const fieldRow = (p) => {
       const P = G.players[p];
-      return `<div class="frow">${lifeHtml(P, p)}<div>${fieldSlot(P.leader)}<div class="zlabel">리더</div></div>
-        <div class="stage-zone">${P.stage ? fieldSlot(P.stage) + '<div class="zlabel">스테이지</div>' : '<div class="slot"><div class="pile">스테이지</div></div>'}</div>
-        <div class="zone field-characters">${P.chars.map(fieldSlot).join('') || '<span class="mut empty-lane">캐릭터 없음</span>'}</div>
+      return `<div class="frow">${lifeHtml(P, p)}<div>${fieldSlot(P.leader)}<div class="zlabel" data-z="leader">리더</div></div>
+        <div class="stage-zone">${P.stage ? fieldSlot(P.stage) + '<div class="zlabel" data-z="stage">스테이지</div>' : '<div class="slot"><div class="pile stage-empty">스테이지</div></div>'}</div>
+        <div class="zone field-characters">${P.chars.map(fieldSlot).join('') || '<span class="mut empty-lane">캐릭터 자리</span>'}</div>
         ${pileHtml(P, p)}</div>${((p === me || this.o.mode === 'practice') && this.o.turnDonTray || donArea)(P, p, p === me, [P.leader, P.stage, ...P.chars].reduce((n, u) => n + (u && G.cards[u] ? (G.cards[u].don || 0) : 0), 0), this.el.querySelector(`.felt-don[data-pile="don${p}"]`))}`;
     };
     const P = G.players[me], O = G.players[op];
     const kitAttrs = p => !this.seatKits ? '' : `data-seat="${p}" data-mat="${this.seatKits[p].mat}" data-sleeve="${this.seatKits[p].sleeve}"`;
     const localNote = this.el.dataset?.kitSource === 'local-fallback' ? ' · 이 화면 전용 꾸미기' : '';
-    const rail = (p) => `<div class="mat-rail"><strong>${p === me ? '내 필드' : '상대 필드' + localNote}</strong><span aria-hidden="true">${p === me ? 'PLAYER' : 'OPPONENT'}</span><i aria-hidden="true"></i></div>`;
+    const rail = (p) => `<div class="mat-rail"><strong>${p === me ? '' : '상대' + localNote}</strong><span aria-hidden="true">${p === me ? 'PLAYER' : 'OPPONENT'}</span><i aria-hidden="true"></i></div>`;
     const leader = this.cardOf(G.players[G.active].leader);
     // Decorative cut-in only. The playable leader and zoom use the complete sample card.
-    const leaderInset = leader && G.winner === null ? `<span class="comic-portrait" aria-hidden="true"><img alt="" src="${esc(imgSrc(leader))}"></span>` : '';
+    const leaderInset = leader && G.winner === null ? `<span class="comic-portrait" aria-hidden="true"><img alt="" src="${esc(imgHi(leader))}"></span>` : '';
     const leaderCaption = leaderInset ? `<div class="comic-byline">${G.active === me ? '내 리더' : '상대 리더'} <strong>${esc(leader.name)}</strong></div>` : '';
-    const turnTxt = G.winner !== null ? '게임 종료' : `<span class="mat-turn">${G.turn}턴</span> <b>${esc(G.players[G.active].name)}</b> <span class="mat-phase">${esc(PHASE[G.phase] || G.phase)} 페이즈</span>`;
+    const turnTxt = G.winner !== null ? '게임 종료' : `<span class="mat-turn">${G.turn}턴</span> <b class="mat-who">${esc(G.players[G.active].name)}</b> <span class="mat-phase">${esc(PHASE[G.phase] || G.phase)} 페이즈</span>`;
     this.el.innerHTML = `
       <div class="side opp" ${kitAttrs(op)}>${rail(op)}${fieldRow(op)}<div class="hand" data-pile="hand${op}">${O.hand.map(() => '<div class="card back"></div>').join('')}<span class="mut opp-hand-badge" role="status" aria-label="상대 패 ${O.hand.length}장" data-n="${O.hand.length}"><small>상대 패</small><b>${O.hand.length}</b></span></div></div>
       <div class="mid"><div class="turn-status"><div class="comic-turn-heading">${leaderInset}<div>${leaderCaption}<div class="phase">${turnTxt}${G.battle ? ' · <span class="comic-battle">배틀 중</span>' : ''}</div></div></div>${this.turnRules()}</div>${this.tutoring ? '<section class="table-tutor" aria-label="테이블 코치"><div class="tutor-copy" role="status" aria-live="polite" aria-atomic="true"><small class="tutor-kind"></small><strong class="tutor-title"></strong><small class="tutor-metric"></small></div>'+whyButton+'</section>' : ''}<div class="ctrl" aria-live="polite"></div></div>
@@ -216,7 +217,7 @@ export class Board {
   tutorDetailHtml(tip) {
     const card=visibleTutorCard(this.G,this.db,this.me,tip.subject);
     const id='tutor-detail-'+this.boardId;
-    return '<header><small>테이블 코치</small><button type="button" autofocus>닫기</button></header><div class="tutor-body">'+(card ? '<img alt="" src="'+esc(imgSrc(card))+'">':'')+'<div><h2 id="'+id+'">'+esc(tip.action)+'</h2><p>'+esc(tip.why)+'</p>'+(tip.facts ? '<p class="tutor-calculation">'+esc(tip.facts)+'</p>':'')+'</div></div>';
+    return '<header><small>테이블 코치</small><button type="button" autofocus>닫기</button></header><div class="tutor-body">'+(card ? '<img alt="" src="'+esc(imgHi(card))+'">':'')+'<div><h2 id="'+id+'">'+esc(tip.action)+'</h2><p>'+esc(tip.why)+'</p>'+(tip.facts ? '<p class="tutor-calculation">'+esc(tip.facts)+'</p>':'')+'</div></div>';
   }
   openTutorReason(tip,trigger) {
     if (this.destroyed || this.tutorDialog?.open) return;
@@ -375,7 +376,7 @@ export class Board {
     const summary = ex?.abilities?.[0]?.result || ex?.keywords?.[0]?.text || (c.text ? '자세한 효과는 카드 설명에서 확인해요.' : '효과 없이 파워로 싸우는 카드예요.');
     const g = this.db.glossary || {};
     this.pvEl.style.display = '';
-    this.pvEl.innerHTML = `<div class="pvh"><img src="${imgSrc(c)}"><div><b>${esc(c.name)}</b><div class="mut" style="font-size:11px">${c.type === 'leader' ? '리더' : c.type === 'event' ? '이벤트' : c.type === 'stage' ? '스테이지' : '캐릭터'} · ${c.cost != null ? '코스트 ' + c.cost + ' · ' : ''}파워 ${c.power ?? '-'}${c.counter ? ' · 카운터 +' + c.counter : ''}</div></div></div>
+    this.pvEl.innerHTML = `<div class="pvh"><img src="${imgHi(c)}"><div><b>${esc(c.name)}</b><div class="mut" style="font-size:11px">${c.type === 'leader' ? '리더' : c.type === 'event' ? '이벤트' : c.type === 'stage' ? '스테이지' : '캐릭터'} · ${c.cost != null ? '코스트 ' + c.cost + ' · ' : ''}파워 ${c.power ?? '-'}${c.counter ? ' · 카운터 +' + c.counter : ''}</div></div></div>
       <div class="pvl">${glossify(summary.length > 95 ? summary.slice(0,94) + '…' : summary, g)}</div>
       ${this.nowBox(uid, c)}<small class="mut">카드를 누르면 효과와 할 수 있는 행동을 한 번에 볼 수 있어요.</small>`;
   }
@@ -409,7 +410,7 @@ export class Board {
       const c = this.cardOf(toUid);
       const gh = document.createElement('div'); gh.className = 'flyer';
       Object.assign(gh.style, { left: rb.left + 'px', top: rb.top + 'px', width: rb.width + 'px', height: rb.height + 'px', opacity: '.9', transition: 'opacity .6s' });
-      gh.innerHTML = (c ? `<img src="${imgSrc(c)}">` : '') + `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:${color};text-shadow:0 2px 8px #000">✕</div>`;
+      gh.innerHTML = (c ? `<img src="${imgHi(c)}">` : '') + `<div style="position:absolute;inset:0;display:flex;align-items:center;justify-content:center;font-size:40px;font-weight:900;color:${color};text-shadow:0 2px 8px #000">✕</div>`;
       document.body.appendChild(gh);
       setTimeout(() => { gh.style.opacity = '0'; }, 1500 * this.o.speed); setTimeout(() => gh.remove(), 2200 * this.o.speed);
     }
@@ -437,12 +438,13 @@ export class Board {
       else if (pend.type === 'yesno') btns = `<button class="pri" data-a="yes">예</button><button data-a="no">아니오</button>`;
       else if (pend.type === 'trigger') btns = `<button class="pri" data-a="tyes">트리거 발동</button><button data-a="tno">패에 넣기</button>`;
       else if (pend.type === 'block') btns = `<span class="mut">${this.o.assist ? '블로커를 눌러 설명을 읽고 막기를 골라요' : '「◎ 대상」 블로커를 누르면 막아요'}</span><button data-a="noblock">막지 않기</button>`;
+      else if (pend.type === 'counter' && this.autoEndCounter(pend)) btns = '<span class="mut">막았어요! 카운터를 마칩니다…</span>';
       else if (pend.type === 'counter') btns = `<span class="mut">${this.o.assist ? '손패를 눌러 확인한 뒤 카운터 사용을 골라요' : '「◎ 대상」 패 카드를 누르면 카운터로 써요'}</span><button class="pri" data-a="nocounter">카운터 끝</button>`;
       else if (pend.type === 'target' || pend.type === 'search') btns = `<span class="mut">${this.picks.length}/${pend.max}장 선택${pend.min ? ` (최소 ${pend.min})` : ' (고르지 않아도 돼요)'}</span><button class="pri" data-a="choose" ${this.picks.length < (pend.min || 0) ? 'disabled' : ''}>${this.picks.length || pend.min ? '선택 확인' : '고르지 않고 계속'}</button>`;
       else if (pend.type === 'option') btns = pend.options.map((o, k) => `<button class="pri" data-opt="${k}">${esc(pend.labels?.[k] ?? o.map(x => { try { return actionText(x); } catch { return `선택지 ${k + 1} · 카드 원문 확인`; } }).join(' → '))}</button>`).join('');
       else if (pend.type === 'manual') btns = `<strong>미지원 효과: 이 단계는 적용하지 않아요.</strong><button class="pri" data-a="mdone">안내 확인 후 계속</button>`;
       const src = ['target','search','yesno','option'].includes(pend.type) ? this.pendSource(pend) : null;
-      const head = src ? `<strong class="bl-prompt pk-eyebrow"><img alt="" src="${esc(imgSrc(src.c))}"><span><b>${esc(src.c.name)}</b>의 ${tagHtml(src.tag)} 효과</span></strong>`
+      const head = src ? `<strong class="bl-prompt pk-eyebrow"><img alt="" src="${esc(imgHi(src.c))}"><span><b>${esc(src.c.name)}</b>의 ${tagHtml(src.tag)} 효과</span></strong>`
         : `<strong class="bl-prompt">${['target','search','yesno','option','manual','trigger'].includes(pend.type) ? '효과 처리 · 내 선택' : '진행 · 내 선택'}</strong>`;
       const panel = (pend.type === 'search' || pend.type === 'target') && this.choiceIds(pend).length;
       if (panel) btns = `<span class="mut">${this.pickHidden ? '필드를 보는 중이에요.' : '가운데 창에서 카드를 골라요.'}</span>${this.pickHidden ? '<button type="button" class="pri" data-pk="show">카드 고르기로 돌아가기</button>' : ''}`;
@@ -498,7 +500,7 @@ export class Board {
     const cards = ids.map((u, k) => {
       const c = this.cardOf(u), ok = pend.options.includes(u), at = picks.indexOf(u) + 1;
       const badge = at ? `<em class="pk-badge">${order ? place(at) : '선택'}</em>` : '';
-      return `<button type="button" class="choice-card pk-card" data-uid="${esc(u)}" aria-pressed="${!!at}" ${ok ? '' : 'disabled'} aria-label="${esc(c?.name || '비공개 카드 ' + (k + 1))}${ok ? '' : ' (고를 수 없음)'}"><span class="pk-art">${c ? '<img alt="" src="' + esc(imgSrc(c)) + '">' : '<span class="card back"></span>'}</span>${badge}${ok ? '' : '<i class="pk-no">조건에 안 맞음</i>'}<span class="pk-name">${esc(c?.name || '비공개 카드')}</span></button>`;
+      return `<button type="button" class="choice-card pk-card" data-uid="${esc(u)}" aria-pressed="${!!at}" ${ok ? '' : 'disabled'} aria-label="${esc(c?.name || '비공개 카드 ' + (k + 1))}${ok ? '' : ' (고를 수 없음)'}"><span class="pk-art">${c ? '<img alt="" src="' + esc(imgHi(c)) + '">' : '<span class="card back"></span>'}</span>${badge}${ok ? '' : '<i class="pk-no">조건에 안 맞음</i>'}<span class="pk-name">${esc(c?.name || '비공개 카드')}</span></button>`;
     }).join('');
     let foot;
     if (order) foot = picks.length === 0 ? '<button type="button" data-pk="asis" class="pri">보이는 순서 그대로 넣기</button>'
@@ -507,7 +509,7 @@ export class Board {
     else foot = `<span class="pk-count">${picks.length}/${pend.max}장 선택</span><button type="button" data-a="choose" class="pri" ${picks.length < (pend.min || 0) ? 'disabled' : ''}>${picks.length ? '이 카드로 결정' : pend.min ? '카드를 골라 주세요' : '고르지 않고 넘어가기'}</button>`;
     const panel = document.createElement('section'); panel.className = 'pick-panel' + (order ? ' is-order' : ''); panel.hidden = !!this.pickHidden;
     panel.setAttribute('aria-label', this.pickTitle(pend));
-    panel.innerHTML = `<header>${src ? `<img class="pk-src" alt="" src="${esc(imgSrc(src.c))}"><div><small><b>${esc(src.c.name)}</b>의 ${tagHtml(src.tag)} 효과</small>` : '<div>'}<h3>${esc(this.pickTitle(pend))}</h3></div><button type="button" class="pk-peek" data-pk="peek">필드 보기</button></header>
+    panel.innerHTML = `<header>${src ? `<img class="pk-src" alt="" src="${esc(imgHi(src.c))}"><div><small><b>${esc(src.c.name)}</b>의 ${tagHtml(src.tag)} 효과</small>` : '<div>'}<h3>${esc(this.pickTitle(pend))}</h3></div><button type="button" class="pk-peek" data-pk="peek">필드 보기</button></header>
       <p class="pk-body">${esc(body)}</p>${tip ? `<p class="pk-tip">${esc(tip)}</p>` : ''}
       <div class="pk-cards" style="--pk-n:${n}">${cards}</div><footer>${foot}</footer>`;
     panel.addEventListener('click', e => {
@@ -565,7 +567,7 @@ export class Board {
         if (dur) g.style.transitionDuration = dur + 'ms';
         if (!c && this.seatKits?.[seat]) g.dataset.sleeve = this.seatKits[seat].sleeve;
         Object.assign(g.style, { left: from.left + 'px', top: from.top + 'px', width: from.width + 'px', height: from.height + 'px' });
-        g.innerHTML = c ? `<img src="${imgSrc(c)}">` : '<div class="card back" style="width:100%;height:100%"></div>';
+        g.innerHTML = c ? `<img src="${imgHi(c)}">` : '<div class="card back" style="width:100%;height:100%"></div>';
         document.body.appendChild(g); ghosts.push([g, to, toEl]);
         if (toEl.dataset.uid) toEl.style.visibility = 'hidden';
       }
@@ -672,6 +674,16 @@ export class Board {
     if (!text) return;
     const d = document.createElement('div'); d.className = p == null ? '' : 'p' + (p === this.me ? 0 : 1); d.textContent = text;
     this.logEl.appendChild(d); this.logEl.scrollTop = 1e9;
+  }
+  autoEndCounter(pend) {
+    try {
+      const G = this.G, db = this.db, B = G.battle;
+      if (!B || pend.p !== this.me || this.observing) return false;
+      if (!(E.power(G, db, B.attacker) < E.power(G, db, B.target))) return false;
+      if (this._autoCtr !== pend) { this._autoCtr = pend; clearTimeout(this._autoCtrT);
+        this._autoCtrT = setTimeout(() => { if (this.G?.pending === pend) this.send({ type: 'counter', uid: null }); }, 1400); }
+      return true;
+    } catch { return false; }
   }
   stepHL() { }
   floatAt(uid, text, color, sub) {
@@ -870,7 +882,7 @@ export class Board {
   showTrash(p) {
     const P = this.G.players[p];
     const bg = document.createElement('div'); bg.className = 'modal-bg';
-    bg.innerHTML = `<div class="modal"><button class="x ghost">닫기</button><h2>${esc(P.name)} 트래시 (${P.trash.length})</h2><div class="decklist">${P.trash.map(u => { const c = this.cardOf(u); return c ? `<div class="cthumb" data-no="${c.no}"><img src="${imgSrc(c)}"></div>` : ''; }).join('')}</div></div>`;
+    bg.innerHTML = `<div class="modal"><button class="x ghost">닫기</button><h2>${esc(P.name)} 트래시 (${P.trash.length})</h2><div class="decklist">${P.trash.map(u => { const c = this.cardOf(u); return c ? `<div class="cthumb" data-no="${c.no}"><img src="${imgHi(c)}"></div>` : ''; }).join('')}</div></div>`;
     bg.onclick = (e) => { if (e.target === bg || e.target.closest('.x')) bg.remove(); const t = e.target.closest('[data-no]'); if (t) { bg.remove(); this.o.onCardInfo && this.o.onCardInfo(t.dataset.no); } };
     document.body.appendChild(bg);
   }

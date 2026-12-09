@@ -12,13 +12,13 @@
 /* Healthy gutters and original, unmasked art rectangles. Do not override action outlines. */
 .board button.card{box-shadow:0 2px 3px #2f352b3d}.board button.card img,.board .pile.trash img{object-fit:contain;opacity:1}
 .board .frow .slot>.pile,.board .pile{background:#fffcf044;color:#54645d;border:1px dashed #829286;border-radius:4px;box-shadow:none}
-.board .pile[data-pile^=deck],.board .side .card.back,.flyer>.card.back{background:#173c47 url('art/twin-sounding.svg') center/100% 100% no-repeat;border:1px solid #213f41;border-radius:5px;box-shadow:0 2px 2px #303c3436}
+.board .pile[data-pile^=deck],.board .side .card.back,.flyer>.card.back{background:#173c47 url('art/main-back.webp?v=2') center/100% 100% no-repeat;border:1px solid #213f41;border-radius:5px;box-shadow:0 2px 2px #303c3436}
 .board .pile[data-pile^=deck]{flex-direction:row;align-items:flex-end;gap:3px;padding:0 3px 2px;color:#fff4cf;font-weight:700;line-height:18px;font-size:11px;box-shadow:inset 0 -20px #19383a,1px 2px #dedacb,2px 3px #7b8070,3px 4px #e1ddcf,4px 5px #6f796e}
 .board .pile[data-pile^=deck] b{font:700 18px/19px Georgia,serif;color:#fff5d6}
 .board .pile.trash b{position:absolute;right:-2px;bottom:-3px;padding:1px 5px;color:var(--te-paper);background:var(--te-navy);border:1px solid #e8dfcb;border-radius:1px;font:700 15px/1.15 Georgia,serif}
 .board .pile.trash:not(:has(img)) b{position:static;background:none;border:0;color:#566861;font-size:18px}
 .board .side .life .lc{border:1px solid #284a47;border-radius:4px;background:#173c47;box-shadow:0 1px 1px #24372d55;overflow:hidden}
-.board .life .lc:not(.face-up):not([data-face-up=true]):not(:has(img))::before{content:"";width:68%;aspect-ratio:180/252;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:url('art/twin-sounding.svg') center/100% 100% no-repeat;pointer-events:none}
+.board .life .lc:not(.face-up):not([data-face-up=true]):not(:has(img))::before{content:"";width:68%;aspect-ratio:180/252;position:absolute;left:50%;top:50%;transform:translate(-50%,-50%) rotate(90deg);background:url('art/main-back.webp?v=2') center/100% 100% no-repeat;pointer-events:none}
 .board .side .life .lc:is(.face-up,[data-face-up=true],:has(img)){background:#f7f2e5}.board .life .lc img{display:block;width:100%;height:100%;object-fit:contain}.board .life .num{font:700 24px/1 var(--te-serif);color:var(--te-navy)}
 /* A bell belongs ONLY to the unspent stock. The public active/rested/attached DON faces remain alone. */
 .board .don{color:var(--te-ink);background:#fffaf0c9;border:0;border-block:1px solid var(--te-stitch);border-radius:0;padding-block:6px}

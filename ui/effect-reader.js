@@ -1,4 +1,4 @@
-import { effectsOf } from '../engine/core.js?v=202612020300';
+import { effectsOf } from '../engine/core.js?v=202612121600';
 import { explainAbility, explainKeyword } from '../engine/explain.js?v=202612020300';
 import { cardProse, easySentence } from './easy.js?v=202612020300';
 

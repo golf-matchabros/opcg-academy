@@ -1,6 +1,6 @@
 // 같은 기기 2인 대전: 한 화면을 번갈아 보며 사람끼리 겨룬다. 서버가 필요 없다.
-import * as E from '../engine/core.js?v=202612020300';
-import { Board, LocalMatch } from './board.js?v=202612020300';
+import * as E from '../engine/core.js?v=202612121600';
+import { Board, LocalMatch } from './board.js?v=202612121400';
 import { validateDeck } from '../engine/rules.js?v=202612020300';
 import { recordGame } from './progress.js?v=202612020300';
 

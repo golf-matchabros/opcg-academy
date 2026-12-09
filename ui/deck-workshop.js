@@ -205,8 +205,8 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
     const search = el('input'); search.type='search'; search.placeholder='카드명, 번호, 특징, 효과'; search.value=query;
     const filter = el('select'); filter.append(option('','모든 종류')); for (const [v,s] of Object.entries(TYPES)) filter.append(option(v,s)); filter.value=type;
     const tools=el('div',null,'dw-tools'); tools.append(labelFor('검색',search),labelFor('종류',filter));
-    const results = el('div',null,'dw-results'); catalogue.append(tools,results);
-    columns.append(picked,catalogue); editor.append(title,ident,actions,coachBox,exchange,columns,check);
+    const results = el('div',null,'dw-results dw-grid'); catalogue.append(tools,results);
+    columns.append(picked,catalogue); const coachWrap=el('details',null,'dw-coachwrap');coachWrap.append(el('summary','덱 코치 · 강점과 약점 보기'),coachBox);editor.append(title,ident,check,actions,exchange,columns,coachWrap);
     function coach(){coachBox.replaceChildren(renderWorkshopCoach(db,draft,{original:draft.original,intent:draft.intent,focusNo,onIntent:v=>{draft.intent=v;persist(draft.registered);coach();}}));}
     function transaction(out,no,n){const prev=draft.cards.map(x=>({...x})); if(!swapWorkshopCards(db,draft,out,no,n))return; undo=prev;focusNo=no;outgoing='';quantity=1;query='';role='';donor='';persist();renderLibrary();renderEditor();coachBox.scrollIntoView?.({block:'nearest'});status.textContent=unsaved?'교체했지만 저장하지 못했어. 초안 저장을 재시도해 줘.':db.cards.get(out).name+' → '+db.cards.get(no).name+' '+n+'장 교체했어.';editor.scrollIntoView?.({block:'start'});}
     function exchangeInfo(){exchange.replaceChildren();exchange.hidden=!outgoing&&!undo;
@@ -222,7 +222,7 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
       const top=el('div',null,'dw-review-head'); top.append(el('h3','덱 구성 점검'),el('b',`${size} / 50장`));
       const progress=el('progress'); progress.max=50; progress.value=size; progress.setAttribute('aria-label','메인 덱 매수');
       const ul=el('ul'); for (const [ok,s,why] of checks) ul.append(el('li',ok ? `완료 · ${s}` : `확인 · ${s}: ${why}`,ok?'dw-ok':'dw-warn'));
-      check.replaceChildren(top,progress,ul,el('small',`${db.reg?.name || '현재 시즌'} 기준 · 돈!! 카드 10장은 메인 덱에 포함하지 않아.`));
+      const det=el('details',null,'dw-checks');det.append(el('summary','점검 목록 보기'),ul);check.replaceChildren(top,progress,det,el('small',`${db.reg?.name || '현재 시즌'} 기준 · 돈!! 카드 10장은 메인 덱에 포함하지 않아.`));
       const registered=valid && draft.registered && !unsaved;
       const save=btn(registered?'대전 등록 완료':'대전용 덱으로 저장',()=>{persist(true);renderLibrary();review();},'dw-primary'); save.disabled=!valid || registered;
       actions.replaceChildren(save);
@@ -241,15 +241,20 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
       [...editor.querySelectorAll('[data-focus]')].find(n=>n.dataset.focus===key && !n.disabled)?.focus({preventScroll:true});
     }
     function cardRow(c,no,count,inPool,canAdd) {
-      const row=el('div',null,'dw-card'), info=el('div',null,'dw-card-copy'), s=c?.name || '미수록 카드';
-      const detail=showCard && c ? btn(s,()=>showCard(no),'dw-card-name',`${s} 상세 보기`) : el('strong',s);
-      info.append(detail,el('small',`${no} · ${TYPES[c?.type] || '미확인'}${c?.cost!=null ? ` · 비용 ${c.cost}` : ''}`)); row.append(thumb(c),info);
+      const row=el('div',null,'dw-card dw-tile'+(count?' has':'')), s=c?.name || '미수록 카드';
+      const fig=el('div',null,'dw-fig'); const big=(c?.thumb||c?.img||'').replace('img/t/','img/m/');
+      if(/^img\/(?:m\/)?[A-Za-z0-9_-]+\.webp$/.test(big)){const im=el('img');im.alt='';im.loading='lazy';im.src=big;fig.append(im);} else fig.append(el('span',null,'dw-placeholder'));
+      if(count)fig.append(el('b',count+'장','dw-qty'));
+      if(showCard&&c){fig.onclick=()=>showCard(no);fig.setAttribute('role','button');fig.tabIndex=0;fig.onkeydown=e=>{if(e.key==='Enter')showCard(no);};}
+      const info=el('div',null,'dw-card-copy');
+      info.append(el('strong',s),el('small',`${TYPES[c?.type] || '미확인'}${c?.cost!=null ? ` · 비용 ${c.cost}` : ''}${c?.power?` · 파워 ${c.power}`:''}`));
+      row.append(fig,info);
       const counter=el('div',null,'dw-counter'); const key=`${inPool?'pool':'deck'}:${no}`;
       if (!inPool) { const minus=btn('−',()=>change(no,-1,key+'-'),null,`${s} 한 장 빼기`); minus.dataset.focus=key+'-';counter.append(minus); }
-      counter.append(el('b',`${count}장`));
       if(inPool && outgoing){const apply=btn(quantity+'장으로 교체',()=>transaction(outgoing,no,quantity),'dw-primary',s+' '+quantity+'장으로 교체');counter.replaceChildren(apply);row.append(counter);return row;}
-      if(!inPool){const pick=btn('교체',()=>{outgoing=no;quantity=1;query='';search.value='';role='';roles.value='';type='';filter.value='';limit=16;columns.replaceChildren(catalogue,picked);exchangeInfo();pool();exchange.scrollIntoView?.({block:'start'});search.focus({preventScroll:true});},null,s+' 교체');counter.append(pick);}
-      const plus=btn('+',()=>change(no,1,key+'+'),null,`${s} 한 장 추가`); plus.disabled=!canAdd; plus.dataset.focus=key+'+'; counter.append(plus); row.append(counter); return row;
+      const plus=btn('+',()=>change(no,1,key+'+'),null,`${s} 한 장 추가`); plus.disabled=!canAdd; plus.dataset.focus=key+'+'; counter.append(plus);
+      if(!inPool){const pick=btn('교체',()=>{outgoing=no;quantity=1;query='';search.value='';role='';roles.value='';type='';filter.value='';limit=16;columns.replaceChildren(catalogue,picked);exchangeInfo();pool();exchange.scrollIntoView?.({block:'start'});search.focus({preventScroll:true});},'dw-swap',s+' 교체');counter.append(pick);}
+      row.append(counter); return row;
     }
     function pool() {
       let trial=draft;if(outgoing){trial={...draft,cards:draft.cards.map(x=>({...x}))};for(let i=0;i<quantity;i++)changeWorkshopCount(db,trial,outgoing,-1);}
@@ -264,10 +269,11 @@ export function mountDeckWorkshop(main,db,{cloneId,onPlay,showCard,storage}={}) 
     }
     function deckRows() {
       const allowed=new Set(findWorkshopCards(db,draft).map(c=>base(c))), counts=countsOf(db,draft), size=total(draft);
-      picked.replaceChildren(el('h3',`담은 카드 · ${size}장`));
+      picked.replaceChildren(el('h3',`담은 카드 · ${size}장`)); const pg=el('div',null,'dw-grid dw-picked');
       if(size===50)picked.append(el('p','50장이 모두 찼어. 바꾸고 싶은 카드의 ‘교체’를 눌러 봐.'));
-      if (!size) picked.append(el('p','아직 담은 카드가 없어. 카드 찾기에서 +를 눌러 줘.'));
-      for (const x of draft.cards) { const c=db.cards.get(x.no); picked.append(cardRow(c,x.no,x.count,false,size<50 && allowed.has(base(c)) && counts.get(base(c))<4)); }
+      if (!size) picked.append(el('p','아직 담은 카드가 없어. 오른쪽에서 카드를 골라 + 를 눌러 줘.','dw-empty'));
+      for (const x of draft.cards) { const c=db.cards.get(x.no); pg.append(cardRow(c,x.no,x.count,false,size<50 && allowed.has(base(c)) && counts.get(base(c))<4)); }
+      if(size)picked.append(pg);
     }
     if(outgoing){columns.replaceChildren(catalogue,picked);}exchangeInfo();coach();review(); deckRows(); pool();
   }

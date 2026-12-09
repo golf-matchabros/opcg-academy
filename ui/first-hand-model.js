@@ -1,4 +1,4 @@
-import * as E from '../engine/core.js?v=202612020300';
+import * as E from '../engine/core.js?v=202612121600';
 
 const sanjiNo = 'ST01-004', leaderNo = 'ST01-001';
 const opponentNo = 'ST03-001', counterNo = 'ST01-009';

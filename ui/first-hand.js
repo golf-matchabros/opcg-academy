@@ -52,7 +52,7 @@ export function mountFirstHand(main, db) {
     root.innerHTML = `<div class="fh-topline"><span>카드 연습실 <i>/</i> 첫 패 체험</span><b>${phase === 'done' ? '완료' : `${step} / 4`}</b></div>
       <div class="fh-layout"><div class="fh-guide"><div class="fh-kicker">${battle ? '별도 연습 · 상대 턴에 방어하기' : '내 턴 · 상디 등장부터 두웅!! 부착까지'}</div><h1 tabindex="-1">${title}</h1>${!quiet || phase === 'done' ? `<p class="fh-hint">${hint}</p>` : ''}${result}<div class="fh-controls">${controls}</div></div>
       <div class="fh-mat" role="group" aria-label="${battle ? '방어 연습' : '내 턴 연습'} 플레이 매트">${mat}</div></div>
-      <div class="fh-footer">${phase === 'done' ? button('replay','힌트 없이 다시 하기','fh-link') : ''}<a href="#/primer">전체 규칙 42장면 보기</a></div>`;
+      <div class="fh-footer">${phase === 'done' ? button('replay','힌트 없이 다시 하기','fh-link') : ''}<a href="#/start">전체 규칙 처음부터 보기</a></div>`;
     if (focus) root.querySelector('h1').focus({preventScroll:true});
   }
   function click(event) {

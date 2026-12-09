@@ -1,9 +1,10 @@
 // One-tap card sheet: the big card, its text, a plain-language reading and every
 // legal action live in a single panel. A second tap on the same card runs the
 // first (primary) action, so experienced players never need a second menu.
-import * as E from '../engine/core.js?v=202612020300';
+import * as E from '../engine/core.js?v=202612121600';
 import { explainCard } from '../engine/explain.js?v=202612020300';
 import { easySentence, glossify } from './easy.js?v=202612020300';
+import { detailHtml, keywordDetail } from './easy-detail.js?v=202612121500';
 
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
 const TYPE_KO = { leader: '리더', character: '캐릭터', event: '이벤트', stage: '스테이지' };
@@ -70,8 +71,9 @@ function easyHtml(board, c) {
   try { ex = explainCard(c.no, { [c.no]: E.effectsOf(board.db, c.no) }, board.db.list || [...board.db.cards.values()]); } catch { ex = null; }
   const g = board.db.glossary || {};
   const rows = [];
-  for (const k of ex?.keywords || []) rows.push(`<li><b class="cs-kw">【${esc(String(k.name).replace(/[【】\[\]]/g, ''))}】</b> ${esc(k.text)}</li>`);
-  for (const a of ex?.abilities || []) rows.push(`<li>${glossify(easySentence(a.sentence), g)}${a.manual ? ' <small class="cs-warn">(연습판 자동 판정 미지원)</small>' : ''}</li>`);
+  for (const k of ex?.keywords || []) { const kd = keywordDetail(k.keyword); rows.push(`<li><b class="cs-kw">【${esc(String(k.name).replace(/[【】\[\]]/g, ''))}】</b> ${esc(kd ? kd[1] : k.text)}</li>`); }
+  const rawAbs = (() => { try { return E.effectsOf(board.db, c.no).abilities; } catch { return []; } })();
+  (ex?.abilities || []).forEach((a, i) => rows.push(`<li>${glossify(easySentence(a.sentence), g)}${detailHtml(rawAbs[i], c)}${a.manual ? ' <small class="cs-warn">(연습판 자동 판정 미지원)</small>' : ''}</li>`));
   return rows.length ? `<ul class="cs-easy">${rows.join('')}</ul>` : '';
 }
 
