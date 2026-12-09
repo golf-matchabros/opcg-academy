@@ -1,0 +1,11 @@
+ONE PIECE CARD GAME Official Rule Manual v1.11 (English), issued June 23, 2023.
+Official listing: https://en.onepiece-cardgame.com/rules/
+PDF: https://en.onepiece-cardgame.com/pdf/rule_manual.pdf?20230623
+Source PDF SHA-256: c520ca127c327af176bd8f265031c0ff3ae599886040bf9144be8eec9dac5d9d
+Page numbers below are one-based PDF pages, including the cover.
+
+leader-back.webp | 869 x 1214 | Red/white Leader back: cover, p. 1, image object 330. Same design identified under Leader Cards on p. 3 (object 10). Only the white page matte at the rounded corners was made transparent.
+main-back.webp   | 365 x 510  | Navy/gold main-deck back: deck illustration on p. 8, image object 61 with soft mask 60. Same design shown under Character Cards, p. 4 (object 19).
+don-back.webp    | 301 x 421  | White/teal DON!! card back: DON!! Cards, p. 6, image object 33 with soft mask 32. Not the +1000 front.
+
+Original embedded CMYK artwork rendered to sRGB at its intrinsic pixel dimensions and encoded as lossless WebP. No artwork redrawn, synthesized or upscaled.
