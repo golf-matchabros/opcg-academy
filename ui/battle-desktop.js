@@ -2,6 +2,7 @@
 // Readable card text for the desk: name, numbers, effect text with keyword badges, and a plain reading.
 import { explainCard } from '../engine/explain.js?v=202612020300';
 import { easySentence, glossify } from './easy.js?v=202612020300';
+import { detailHtml, keywordDetail } from './easy-detail.js?v=202612121500';
 const TYPE_KO = { leader: '리더', character: '캐릭터', event: '이벤트', stage: '스테이지' };
 const COLOR_KO = { red: '빨강', green: '초록', blue: '파랑', purple: '보라', black: '검정', yellow: '노랑' };
 const escH = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -24,7 +25,7 @@ function cardInfoHtml(id, node) {
   let easy = [];
   try {
     const ex = explainCard(c.no, { [c.no]: E.effectsOf(db, c.no) }, db.list || [...db.cards.values()]);
-    easy = [...(ex.keywords || []).map(k => `<li><em class="dk-kw">${escH(String(k.name).replace(/[【】\[\]]/g, ''))}</em> ${escH(k.text)}</li>`), ...(ex.abilities || []).map(a => `<li>${glossify(easySentence(a.sentence), db.glossary || {})}</li>`)];
+    easy = [...(ex.keywords || []).map(k => { const kd = keywordDetail(k.keyword); return `<li><em class="dk-kw">${escH(String(k.name).replace(/[【】\[\]]/g, ''))}</em> ${escH(kd ? kd[1] : k.text)}</li>`; }), ...(ex.abilities || []).map((a, i) => `<li>${glossify(easySentence(a.sentence), db.glossary || {})}${detailHtml(E.effectsOf(db, c.no).abilities[i], c)}</li>`)];
   } catch { easy = []; }
   const openEasy = localStorage.getItem('desk-easy') !== '0';
   return `<div class="dk-chips">${chips}</div>

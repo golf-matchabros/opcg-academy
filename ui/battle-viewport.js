@@ -45,11 +45,15 @@ function refresh() {
   const bottom=(window.visualViewport?.height??innerHeight)-Math.ceil(parseFloat(getComputedStyle(live.closest('main')).paddingBottom)||0)-1;
   // Maximize real card dimensions instead of scaling text, controls or the whole UI.
   // Check both height and horizontal clearance for each physical (possibly rested) piece.
-  let lo=24, hi=document.body.classList.contains('sz-s')?76:document.body.classList.contains('sz-l')?230:150;
+  // 작게 / 보통: 보통 = 화면에 딱 맞는 최대 크기, 작게 = 그의 72%.
+  let lo=24, hi=230;
   const set=w=>board.style.setProperty('--bv-card',w+'px');
   const fits=()=>live.getBoundingClientRect().bottom+window.scrollY<=bottom && lanes.every(n=>n.scrollWidth<=n.clientWidth+1);
+  const fitsW=()=>lanes.every(n=>n.scrollWidth<=n.clientWidth+1);
   while(lo<hi){const m=Math.ceil((lo+hi)/2);set(m);if(fits())lo=m;else hi=m-1;}
-  set(lo);
+  const base=lo;
+  if(document.body.classList.contains('sz-s')){ set(Math.max(40,Math.round(base*.72))); }
+  else set(base);
 }
 // Board.render replaces the field DOM on every decision. Do not alter those nodes,
 // their event handlers, hidden information, or engine state to make them fit.

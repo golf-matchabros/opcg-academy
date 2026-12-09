@@ -1,0 +1,182 @@
+/* pg-decks.css : 내 덱 / 덱 공방 (이 파일만 수정)
+   참고점: 마블 스냅 = 카드가 주인공, 컬렉션 격자 + 상태 태그 / 하스스톤 = 선반 위 덱 슬롯 + "새 덱" 슬롯 */
+body[data-route=workshop]{--dk-ink:#1d2433;--dk-red:#e8341f;--dk-navy:#17375e;--dk-paper:#eef1f5;--dk-r:4px}
+
+/* R1 머리말: 그라데이션/노란 줄 제거, 중복 제목 제거 */
+body[data-route=workshop] .deck-workshop .dw-head{background:var(--dk-navy)!important;border:0!important;border-bottom:4px solid var(--dk-red)!important;border-radius:0!important;padding:24px 34px 22px!important;margin:0!important}
+body[data-route=workshop] .deck-workshop .dw-head small{color:#fff!important;background:var(--dk-red);display:inline-block;padding:3px 10px;border-radius:var(--dk-r);letter-spacing:.14em;font-weight:900}
+body[data-route=workshop] .deck-workshop .dw-head h1{color:#fff!important}
+body[data-route=workshop] .deck-workshop .dw-head p{color:#dbe3ee!important;margin:0!important}
+body[data-route=workshop] .md-shelf>h2{position:absolute!important;width:1px;height:1px;overflow:hidden;clip:rect(0 0 0 0);margin:0!important}
+body[data-route=workshop] .md-shelf{background:var(--dk-paper)!important;padding:24px 34px 34px!important}
+body[data-route=workshop] .md-hint{color:var(--dk-ink)!important;font-size:15px!important;font-weight:800!important;margin:0 0 20px!important}
+
+/* R1 덱 타일: 각진 모서리, 굵은 잉크 테두리, 잘림/페이드 방지 */
+body[data-route=workshop] .md-grid{grid-template-columns:repeat(auto-fill,minmax(190px,190px))!important;gap:26px 24px!important;padding:10px 10px 18px!important;overflow:visible!important}
+body[data-route=workshop] .md-deck{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;box-shadow:5px 5px 0 var(--dk-ink)!important;padding:10px 10px 12px!important;outline:0!important;color:var(--dk-ink)!important;overflow:visible!important}
+body[data-route=workshop] .md-deck:hover,body[data-route=workshop] .md-deck:focus-visible{transform:translate(-2px,-2px);box-shadow:7px 7px 0 var(--dk-red)!important}
+body[data-route=workshop] .md-deck img{border-radius:var(--dk-r)!important;box-shadow:none!important}
+body[data-route=workshop] .md-deck[data-main]{border-color:var(--dk-red)!important;background:#fff!important;box-shadow:5px 5px 0 var(--dk-red)!important}
+body[data-route=workshop] .md-badge{top:-3px!important;right:-3px!important;border:3px solid var(--dk-ink)!important;border-radius:0!important;background:var(--dk-ink)!important;color:#fff!important;padding:3px 10px!important}
+body[data-route=workshop] .md-badge.main{background:var(--dk-red)!important}
+body[data-route=workshop] .md-add{border:3px dashed var(--dk-ink)!important;background:transparent!important;box-shadow:none!important;min-height:0!important}
+body[data-route=workshop] .md-add:hover{background:#fff!important;border-style:solid!important;box-shadow:5px 5px 0 var(--dk-red)!important}
+body[data-route=workshop] .md-add .md-plus{border-radius:var(--dk-r)!important;background:var(--dk-red)!important;color:#fff!important;width:60px;height:60px}
+body[data-route=workshop] .md-add small{color:var(--dk-ink)!important;font-weight:800}
+
+/* 덱 추가 창 / 선택 창 */
+.md-sheet{border:3px solid #1d2433!important;border-radius:4px!important;box-shadow:8px 8px 0 #1d2433!important;background:#eef1f5!important}
+.md-sheet img{border-radius:4px!important;box-shadow:none!important}
+.md-act button,.md-close,.md-back{border:3px solid #1d2433!important;border-radius:4px!important;background:#fff!important;color:#1d2433!important}
+.md-act button:first-child{background:#e8341f!important;color:#fff!important}
+.md-act .danger{color:#e8341f!important}
+.md-close{background:#eef1f5!important}
+
+/* R2 네모 안의 네모 제거: 바깥 패널 패딩 0, 머리말은 패널 가장자리까지, 선반은 패널과 같은 바탕 */
+body[data-route=workshop] .deck-workshop{padding:0!important;background:var(--dk-paper)!important;border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;box-shadow:8px 8px 0 var(--dk-ink)!important;overflow:hidden}
+body[data-route=workshop] .deck-workshop>.dw-status:not(:empty){margin:0 34px 12px!important}
+
+/* R3 이중 테두리 제거: 바깥 틀은 main이 이미 갖고 있으므로 section은 테두리/그림자 없음, 모서리 반경 4px로 통일 */
+body[data-route=workshop] main:has(>.deck-workshop){border-radius:var(--dk-r)!important}
+body[data-route=workshop] .deck-workshop{border:0!important;box-shadow:none!important;border-radius:0!important}
+body[data-route=workshop] .md-shelf{min-height:0!important}
+
+/* R4 덱 추가 창(practice-picker): 알약/크림 제거, 각진 태그 + 잉크 테두리 */
+body[data-route=workshop] dialog.practice-picker{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;box-shadow:8px 8px 0 var(--dk-ink)!important;overflow:hidden}
+body[data-route=workshop] dialog.practice-picker>header{border-bottom:4px solid var(--dk-red)!important;background:var(--dk-navy)!important}
+body[data-route=workshop] dialog.practice-picker>header small{color:#fff!important}
+body[data-route=workshop] dialog.practice-picker>header button{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;color:var(--dk-ink)!important}
+body[data-route=workshop] dialog.practice-picker .pp-tabs button{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;color:var(--dk-ink)!important;box-shadow:none!important}
+body[data-route=workshop] dialog.practice-picker .pp-tabs button[aria-selected=true]{background:var(--dk-ink)!important;color:#fff!important}
+body[data-route=workshop] dialog.practice-picker .pp-tabs em{border-radius:0!important;background:var(--dk-red)!important;color:#fff!important;border:0!important;padding:1px 7px;font-style:normal}
+body[data-route=workshop] dialog.practice-picker input[type=search]{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important}
+body[data-route=workshop] dialog.practice-picker .pp-tile{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;box-shadow:4px 4px 0 var(--dk-ink)!important;color:var(--dk-ink)!important}
+body[data-route=workshop] dialog.practice-picker .pp-tile:hover,body[data-route=workshop] dialog.practice-picker .pp-tile:focus-visible{border-color:var(--dk-red)!important;box-shadow:4px 4px 0 var(--dk-red)!important;transform:translate(-2px,-2px)}
+body[data-route=workshop] dialog.practice-picker .pp-tile img{border-radius:var(--dk-r)!important;box-shadow:none!important}
+body[data-route=workshop] dialog.practice-picker .pp-tile small{color:var(--dk-navy)!important;font-weight:900}
+body[data-route=workshop] dialog.practice-picker .pp-grid{padding:8px 10px 12px!important}
+body[data-route=workshop] dialog.practice-picker footer{border-top:3px solid var(--dk-ink)!important;background:var(--dk-paper)!important}
+body[data-route=workshop] dialog.practice-picker .pp-grid{padding:8px 22px 14px!important}
+/* 덱 선택 창: 모든 화면 공통 */
+dialog.practice-picker{--dk-ink:#1d2433;--dk-red:#e8341f;--dk-navy:#17375e;--dk-paper:#eef1f5;--dk-r:4px}
+body dialog.practice-picker{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;box-shadow:8px 8px 0 var(--dk-ink)!important;overflow:hidden}
+body dialog.practice-picker>header{border-bottom:4px solid var(--dk-red)!important;background:var(--dk-navy)!important}
+body dialog.practice-picker>header small{color:#fff!important}
+body dialog.practice-picker>header button{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;color:var(--dk-ink)!important}
+body dialog.practice-picker .pp-tabs button{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;color:var(--dk-ink)!important;box-shadow:none!important}
+body dialog.practice-picker .pp-tabs button[aria-selected=true]{background:var(--dk-ink)!important;color:#fff!important}
+body dialog.practice-picker .pp-tabs em{border-radius:0!important;background:var(--dk-red)!important;color:#fff!important;border:0!important;padding:1px 7px;font-style:normal}
+body dialog.practice-picker input[type=search]{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important}
+body dialog.practice-picker .pp-tile{border:3px solid var(--dk-ink)!important;border-radius:var(--dk-r)!important;background:#fff!important;box-shadow:4px 4px 0 var(--dk-ink)!important;color:var(--dk-ink)!important}
+body dialog.practice-picker .pp-tile:hover,body dialog.practice-picker .pp-tile:focus-visible{border-color:var(--dk-red)!important;box-shadow:4px 4px 0 var(--dk-red)!important;transform:translate(-2px,-2px)}
+body dialog.practice-picker .pp-tile img{border-radius:var(--dk-r)!important;box-shadow:none!important}
+body dialog.practice-picker .pp-tile small{color:var(--dk-navy)!important;font-weight:900}
+body dialog.practice-picker .pp-grid{padding:8px 10px 12px!important}
+body dialog.practice-picker footer{border-top:3px solid var(--dk-ink)!important;background:var(--dk-paper)!important}
+body dialog.practice-picker .pp-grid{padding:8px 22px 14px!important}
+body dialog.practice-picker .pp-tile[aria-pressed=true]{background:#fff!important;border-color:#e8341f!important;box-shadow:5px 5px 0 #e8341f!important}
+body dialog.practice-picker .pp-tile strong{color:#1d2433!important}
+
+/* ============ R5: 부드러운 카드 중심 디자인 (두꺼운 테두리·계단 그림자 제거) ============ */
+body[data-route=workshop]{--sf:#fff;--ln:#dde3ec;--mut:#667089;--sh:0 10px 28px rgba(20,30,55,.14)}
+body[data-route=workshop] main:has(>.deck-workshop){background:#eef1f5!important;border:0!important;border-radius:22px!important;box-shadow:0 20px 60px rgba(0,0,0,.28)!important;max-width:1360px}
+body[data-route=workshop] .deck-workshop .dw-head{background:transparent!important;border:0!important;padding:28px 36px 4px!important}
+body[data-route=workshop] .deck-workshop .dw-head small{background:transparent!important;color:var(--dk-red)!important;padding:0!important;letter-spacing:.12em}
+body[data-route=workshop] .deck-workshop .dw-head h1{color:var(--dk-ink)!important;font-size:32px!important;letter-spacing:-.03em}
+body[data-route=workshop] .deck-workshop .dw-head p{color:var(--mut)!important}
+body[data-route=workshop] .md-shelf{padding:16px 36px 30px!important}
+body[data-route=workshop] .md-hint{color:var(--mut)!important;font-weight:600!important;font-size:15px!important}
+body[data-route=workshop] .md-grid{grid-template-columns:repeat(auto-fill,minmax(180px,1fr))!important;gap:28px 24px!important;padding:6px 0 10px!important}
+body[data-route=workshop] .md-deck{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:14px!important;transition:transform .2s}
+body[data-route=workshop] .md-deck:hover,body[data-route=workshop] .md-deck:focus-visible{transform:translateY(-6px);box-shadow:none!important}
+body[data-route=workshop] .md-deck img{border-radius:10px!important;box-shadow:var(--sh)!important;width:100%!important}
+body[data-route=workshop] .md-deck strong{color:var(--dk-ink)!important;font-size:16px!important;margin-top:12px!important}
+body[data-route=workshop] .md-deck[data-main]{border:0!important;box-shadow:none!important}
+body[data-route=workshop] .md-deck[data-main] img{box-shadow:0 0 0 3px var(--dk-red),var(--sh)!important}
+body[data-route=workshop] .md-badge{top:8px!important;right:8px!important;border:0!important;border-radius:99px!important;background:rgba(29,36,51,.85)!important;font-size:12px!important;padding:4px 11px!important}
+body[data-route=workshop] .md-badge.main{background:var(--dk-red)!important}
+body[data-route=workshop] .md-add{border:2px dashed #b9c3d3!important;border-radius:14px!important;background:rgba(255,255,255,.5)!important;min-height:250px!important}
+body[data-route=workshop] .md-add:hover{background:#fff!important;border-style:dashed!important;box-shadow:none!important;border-color:var(--dk-red)!important}
+body[data-route=workshop] .md-add .md-plus{border-radius:50%!important;width:54px;height:54px}
+body[data-route=workshop] .md-add small{color:var(--mut)!important;font-weight:600}
+/* 창(덱 시트 · 덱 고르기) */
+.md-sheet,body dialog.practice-picker{border:0!important;border-radius:20px!important;box-shadow:0 24px 70px rgba(10,16,32,.5)!important}
+.md-sheet img{border-radius:10px!important;box-shadow:var(--sh,0 10px 28px rgba(20,30,55,.18))!important}
+.md-act button,.md-close,.md-back{border:0!important;border-radius:12px!important;background:#fff!important;box-shadow:0 1px 0 #dde3ec inset,0 0 0 1px #dde3ec!important;font-weight:800!important}
+.md-act button:first-child{background:#e8341f!important;color:#fff!important;box-shadow:none!important}
+body dialog.practice-picker>header{background:#fff!important;border-bottom:1px solid #e6eaf1!important}
+body dialog.practice-picker>header small{color:#667089!important}
+body dialog.practice-picker>header button,body dialog.practice-picker .pp-tabs button,body dialog.practice-picker input[type=search]{border:1px solid #dde3ec!important;border-radius:12px!important}
+body dialog.practice-picker .pp-tabs button[aria-selected=true]{background:#1d2433!important;border-color:#1d2433!important}
+body dialog.practice-picker .pp-tile{border:0!important;background:transparent!important;box-shadow:none!important;border-radius:12px!important}
+body dialog.practice-picker .pp-tile img{border-radius:8px!important;box-shadow:0 8px 20px rgba(20,30,55,.2)!important}
+body dialog.practice-picker .pp-tile:hover,body dialog.practice-picker .pp-tile:focus-visible{box-shadow:none!important;transform:translateY(-4px)}
+body dialog.practice-picker .pp-tile[aria-pressed=true]{background:transparent!important;box-shadow:none!important}
+body dialog.practice-picker .pp-tile[aria-pressed=true] img{box-shadow:0 0 0 3px #e8341f,0 8px 20px rgba(20,30,55,.2)!important}
+body dialog.practice-picker footer{border-top:1px solid #e6eaf1!important;background:#fff!important}
+
+/* ---- 덱 편집 ---- */
+body[data-route=workshop] .dw-library{display:none!important}
+body[data-route=workshop] .dw-entry{display:none!important}
+body[data-route=workshop] .dw-editor{margin:0 36px 36px!important;padding:26px 28px 30px!important;background:#fff!important;border:0!important;border-radius:20px!important;box-shadow:0 4px 18px rgba(20,30,55,.08)!important}
+body[data-route=workshop] .dw-editor>h2{font-size:15px!important;color:var(--mut)!important;font-weight:700!important;margin:0 0 14px!important}
+body[data-route=workshop] .dw-ident{display:grid!important;grid-template-columns:auto minmax(220px,1fr) minmax(220px,1fr)!important;gap:18px 24px!important;align-items:end!important}
+body[data-route=workshop] .dw-leader{display:flex;gap:14px;align-items:center}
+body[data-route=workshop] .dw-leader img{width:78px!important;height:auto!important;border-radius:8px;box-shadow:var(--sh)}
+body[data-route=workshop] .dw-leader strong{font-size:20px;display:block}
+body[data-route=workshop] .dw-leader small{display:block;color:var(--mut)}
+body[data-route=workshop] .dw-label span{font-size:13px!important;font-weight:700!important;color:var(--mut)!important;margin-bottom:6px;display:block}
+body[data-route=workshop] .dw-editor :is(input,select){border:1px solid var(--ln)!important;border-radius:12px!important;background:#f5f7fa!important;box-shadow:none!important;min-height:46px;padding:0 14px!important;font-size:16px!important;width:100%;box-sizing:border-box}
+body[data-route=workshop] .dw-editor :is(input,select):focus{outline:2px solid var(--dk-navy)!important;background:#fff!important}
+/* 점검 + 저장 한 줄 */
+body[data-route=workshop] .dw-review{margin:22px 0 0!important;padding:16px 18px!important;border:0!important;border-radius:14px!important;background:#f5f7fa!important}
+body[data-route=workshop] .dw-review-head{display:flex;justify-content:space-between;align-items:baseline;margin:0 0 8px}
+body[data-route=workshop] .dw-review-head h3{margin:0;font-size:16px}
+body[data-route=workshop] .dw-review-head b{font-size:22px;color:var(--dk-navy)}
+body[data-route=workshop] .dw-review progress{width:100%;height:10px;border-radius:99px;overflow:hidden;appearance:none;border:0;background:#e1e7f0}
+body[data-route=workshop] .dw-review progress::-webkit-progress-bar{background:#e1e7f0}
+body[data-route=workshop] .dw-review progress::-webkit-progress-value{background:var(--dk-red);border-radius:99px}
+body[data-route=workshop] .dw-checks summary,body[data-route=workshop] .dw-coachwrap>summary{cursor:pointer;font-weight:800;color:var(--dk-navy);padding:10px 0 2px;font-size:14px}
+body[data-route=workshop] .dw-review ul{margin:6px 0 0;padding:0;list-style:none}
+body[data-route=workshop] .dw-review li{padding:5px 0;font-size:14px;color:var(--mut)}.dw-ok{color:#1f7a4d!important}.dw-warn{color:#b3541e!important}
+body[data-route=workshop] .dw-review small{display:block;margin-top:8px;color:var(--mut)}
+body[data-route=workshop] .dw-actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center;margin:14px 0 4px!important}
+body[data-route=workshop] .dw-actions button{border:0!important;border-radius:12px!important;padding:12px 20px!important;font-weight:800!important;font-size:15px!important;background:#fff!important;box-shadow:0 0 0 1px var(--ln)!important;color:var(--dk-ink)!important}
+body[data-route=workshop] .dw-actions .dw-primary{background:var(--dk-red)!important;color:#fff!important;box-shadow:none!important}
+body[data-route=workshop] .dw-actions button:disabled{opacity:.45}
+body[data-route=workshop] .dw-actions small{color:var(--mut)}
+body[data-route=workshop] .dw-coachwrap{margin:10px 0 0;border:0!important;background:transparent!important}
+/* 두 칸: 담은 카드 | 카드 찾기 */
+body[data-route=workshop] .dw-columns{display:grid!important;grid-template-columns:minmax(0,5fr) minmax(0,7fr)!important;gap:36px!important;margin-top:26px!important;align-items:start}
+body[data-route=workshop] .dw-columns>section{border:0!important;padding:0!important;background:transparent!important}
+body[data-route=workshop] .dw-columns h3{font-size:20px!important;margin:0 0 6px!important;border:0!important}
+body[data-route=workshop] .dw-columns>section>p{color:var(--mut);font-size:14px;margin:0 0 12px}
+body[data-route=workshop] .dw-tools{display:grid!important;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:12px 0 14px}
+body[data-route=workshop] .dw-tools .dw-label:first-child{grid-column:1/-1}
+body[data-route=workshop] .dw-results>small{grid-column:1/-1;color:var(--mut)}
+body[data-route=workshop] .dw-grid{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:22px 16px!important}
+body[data-route=workshop] .dw-picked{grid-template-columns:repeat(auto-fill,minmax(112px,1fr))!important;gap:18px 12px!important}
+body[data-route=workshop] .dw-results>:not(.dw-tile){grid-column:1/-1}
+body[data-route=workshop] .dw-tile{display:flex!important;flex-direction:column;gap:8px;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important}
+body[data-route=workshop] .dw-fig{position:relative;border-radius:9px;cursor:zoom-in;transition:transform .2s}
+body[data-route=workshop] .dw-tile:hover .dw-fig{transform:translateY(-4px)}
+body[data-route=workshop] .dw-fig img{display:block;width:100%!important;height:auto!important;aspect-ratio:600/830;object-fit:cover;border-radius:9px;box-shadow:var(--sh)}
+body[data-route=workshop] .dw-qty{position:absolute;right:6px;top:6px;background:var(--dk-red);color:#fff;border-radius:99px;padding:3px 10px;font-size:13px}
+body[data-route=workshop] .dw-tile .dw-card-copy{display:flex;flex-direction:column;gap:2px;min-width:0}
+body[data-route=workshop] .dw-tile .dw-card-copy strong{font-size:14px;line-height:1.3;color:var(--dk-ink)}
+body[data-route=workshop] .dw-tile .dw-card-copy small{font-size:12px;color:var(--mut)}
+body[data-route=workshop] .dw-tile .dw-counter{display:flex;gap:6px;align-items:center}
+body[data-route=workshop] .dw-tile .dw-counter button{border:0!important;border-radius:10px!important;background:#e9edf4!important;color:var(--dk-ink)!important;min-width:36px;height:34px;font-size:18px;font-weight:800;cursor:pointer;padding:0 10px!important;box-shadow:none!important}
+body[data-route=workshop] .dw-tile .dw-counter button:hover:not(:disabled){background:var(--dk-red)!important;color:#fff!important}
+body[data-route=workshop] .dw-tile .dw-counter .dw-swap{font-size:12px;font-weight:700}
+body[data-route=workshop] .dw-tile .dw-counter .dw-primary{background:var(--dk-red)!important;color:#fff!important;width:100%;font-size:13px}
+body[data-route=workshop] .dw-tile .dw-counter button:disabled{opacity:.3}
+body[data-route=workshop] .dw-empty{padding:30px;background:#f5f7fa;border-radius:14px;text-align:center}
+@media (max-width:1000px){body[data-route=workshop] .dw-columns{grid-template-columns:1fr!important}body[data-route=workshop] .dw-ident{grid-template-columns:1fr!important}}
+body[data-route=workshop] main .deck-workshop .dw-editor .dw-tile{background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;border-radius:0!important;min-height:0!important}
+body[data-route=workshop] main .deck-workshop .dw-editor .dw-tile .dw-counter{margin:0!important;padding:0!important;min-height:0!important}
+body[data-route=workshop] main .deck-workshop .dw-editor select,body[data-route=workshop] main .deck-workshop .dw-editor input{border:1px solid #dde3ec!important;border-radius:12px!important;background-color:#f5f7fa!important;box-shadow:none!important;min-height:46px!important;font-weight:600!important}
+body[data-route=workshop] main .deck-workshop .dw-editor select{appearance:none;-webkit-appearance:none;padding-right:38px!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231d2433' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important}
+body[data-route=workshop] .dw-back,body[data-route=workshop] .dw-editor>button:first-child{border:0!important;box-shadow:0 0 0 1px #dde3ec!important;border-radius:10px!important}
+html body:not(.is-home):not(.zz):not(.zy)[data-route=workshop] main .deck-workshop .dw-editor :is(select,input){border:1px solid #dde3ec!important;border-radius:12px!important;background-color:#f5f7fa!important;min-height:46px!important;font-weight:600!important;color:#1d2433!important}
+html body:not(.is-home):not(.zz):not(.zy)[data-route=workshop] main .deck-workshop .dw-editor select{background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9' viewBox='0 0 14 9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231d2433' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E")!important;background-repeat:no-repeat!important;background-position:right 14px center!important;background-size:14px 9px!important}

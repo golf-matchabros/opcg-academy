@@ -1,0 +1,51 @@
+/* pg-kit.css : 꾸미기 창 (이 파일만 수정) */
+dialog.kit-picker{width:min(940px,95vw);border:3px solid #1d2433;border-radius:0;background:#eef1f5;color:#1d2433;box-shadow:8px 8px 0 #1d2433;overflow:hidden auto}
+dialog.kit-picker::backdrop{background:#1d2433cc}
+.kit-picker .kit-head{background:#1d2433;color:#fff;border-bottom:4px solid #e8341f;padding:14px 20px}
+.kit-picker .kit-head small{color:#ffc933;letter-spacing:.16em}
+.kit-picker .kit-head h2{font-size:22px;font-weight:900;margin:0}
+.kit-picker .kit-close{background:#fff;color:#1d2433;border:2px solid #fff;border-radius:0;font-weight:800;padding:7px 14px}
+.kit-picker .kit-close:hover{background:#e8341f;border-color:#e8341f;color:#fff}
+.kit-picker .kit-body{align-items:start;gap:22px;padding:20px}
+.kit-picker .kit-preview{position:sticky;top:0}
+.kit-picker .kit-scene{border:3px solid #1d2433;border-radius:0;box-shadow:5px 5px 0 #17375e}
+.kit-picker .kit-scene>.kit-swatch{border:2px solid #fff;border-radius:0;box-shadow:3px 3px 0 #1d2433}
+.kit-picker .kit-preview figcaption{display:inline-block;margin:16px 0 10px;padding:5px 10px;background:#17375e;color:#fff;font-size:13px;font-weight:800}
+.kit-picker .kit-preview{display:flex;flex-direction:column;align-items:stretch}
+.kit-picker .kit-preview figcaption{align-self:flex-start}
+.kit-picker .kit-next{align-self:flex-start;background:#fff;color:#1d2433;border:2px solid #1d2433;border-radius:0;font-weight:800;padding:6px 12px}
+.kit-picker .kit-next:hover{background:#ffc933}
+.kit-picker .kit-group h3{display:inline-block;margin:0 0 8px;padding:3px 10px;background:#e8341f;color:#fff;font-size:14px;font-weight:900;letter-spacing:.02em}
+.kit-picker .kit-group+.kit-group{margin-top:16px}
+.kit-picker .kit-grid{gap:7px}
+.kit-picker .kit-choice{background:#fff;border:2px solid #1d2433;border-radius:0;padding:0;gap:0;color:#1d2433;position:relative;overflow:hidden}
+.kit-picker .kit-choice:hover{border-color:#e8341f}
+.kit-picker .kit-swatch{border-radius:0}
+.kit-picker .kit-label{padding:4px 3px;font-size:12px;font-weight:800;text-align:center;border-top:2px solid #1d2433;background:#fff}
+.kit-picker .kit-choice[aria-pressed=true]{background:#fff;border-color:#e8341f;box-shadow:0 0 0 2px #e8341f}
+.kit-picker .kit-choice[aria-pressed=true] .kit-label{background:#e8341f;color:#fff;border-top-color:#e8341f;text-decoration:none}
+.kit-picker .kit-help{margin:8px 0 0;font-size:12px;color:#1d2433}
+.kit-picker .kit-footer{background:#fff;border-top:3px solid #1d2433;padding:12px 20px}
+.kit-picker .kit-footer span{color:#1d2433;font-weight:700}
+.kit-picker .kit-save{background:#e8341f;color:#fff;border:2px solid #1d2433;border-radius:0;box-shadow:3px 3px 0 #1d2433;padding:9px 20px;font-weight:900}
+.kit-picker .kit-save:hover{background:#17375e}
+.kit-picker button:focus-visible{outline:3px solid #ffc933;outline-offset:2px;box-shadow:0 0 0 5px #1d2433}
+.kit-picker .kit-classic{color:#ffc933;background:repeating-linear-gradient(45deg,#17375e 0 3px,#1d2433 3px 5px)}
+/* round 2 */
+dialog.kit-picker{max-height:96dvh;width:min(980px,95vw)}
+.kit-picker .kit-body{grid-template-columns:minmax(0,1fr) minmax(0,1.1fr);padding:16px 20px}
+.kit-picker .kit-choice .kit-sleeve{width:auto;height:112px;aspect-ratio:63/88;align-self:center;margin:6px 0}
+.kit-picker .kit-choice:has(.kit-sleeve){background:#1d2433}
+.kit-picker .kit-choice:has(.kit-sleeve) .kit-label{border-top:0}
+.kit-picker .kit-choice[aria-pressed=true]{border-width:3px;box-shadow:none}
+.kit-picker .kit-choice:has(.kit-sleeve)[aria-pressed=true]{background:#e8341f}
+.kit-picker .kit-choice .kit-swatch.kit-mat{background:#1d2433}
+.kit-picker .kit-group+.kit-group{margin-top:12px}
+.kit-picker .kit-footer{padding:10px 20px}
+.kit-picker .kit-save{box-shadow:none}
+/* round 3 */
+.kit-picker .kit-body{align-items:center}
+.kit-picker .kit-preview{position:static}
+.kit-picker .kit-choice .kit-sleeve{border:0;height:116px}
+.kit-picker .kit-choice:has(.kit-sleeve) .kit-label{border-top:2px solid #1d2433}
+.kit-picker .kit-choice:has(.kit-sleeve)[aria-pressed=true] .kit-label{border-top-color:#e8341f}

@@ -2,8 +2,8 @@
 const PREF = 'optcg.table-kit.v1';
 const LAST = 'optcg.table-kit.last-mat.v1';
 const LAST_OPP = 'optcg.table-kit.last-opponent.v1';
-const MATS = ['hancock', 'sanji', 'nami'];
-const ART_SLEEVES = ['luffy', 'manga', 'crew'];
+const MATS = ['hancock', 'sanji', 'nami', 'luffy', 'zoro', 'robin', 'ace'];
+const ART_SLEEVES = ['luffy', 'manga', 'crew', 'zoro', 'law', 'ace', 'chopper'];
 const SLEEVES = [...ART_SLEEVES, 'classic']; // Classic is opt-in by a human, never auto-assigned.
 let previousMat, previousOpponent;
 

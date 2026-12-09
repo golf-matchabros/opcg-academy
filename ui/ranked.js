@@ -48,7 +48,7 @@ export function renderRankedLobby(root,{personalDecks=[],casualDecks=[],activeDe
 }
 export function renderLeaderboard(root){
   const ctrl=new AbortController();let gone=false;
-  root.innerHTML=`<section class="rk-lobby"><small class="rk-kicker">SERVER LEADERBOARD</small><h1>랭킹</h1><p>이 서버가 판정한 랭크 대전만 집계해. 첫 레이팅은 1,000점이고 상대 점수에 따라 변해.</p><div class="rk-standings" aria-live="polite"></div><div class="rk-links"><a href="#/online">빠른 매칭</a><button type="button">새로고침</button></div></section>`;
+  root.innerHTML=`<section class="rk-lobby"><small class="rk-kicker">SERVER LEADERBOARD</small><h1>랭킹</h1><p>이 서버가 판정한 랭크 대전만 집계해. 첫 레이팅은 1,000점이고 상대 점수에 따라 변해.</p><div class="rk-standings" aria-live="polite"></div><div class="rk-links"><a href="#/home">로비로 가서 방 만들기</a><button type="button">새로고침</button></div></section>`;
   const dest=root.querySelector('.rk-standings'), refresh=root.querySelector('button');
   async function load(){refresh.disabled=true;dest.textContent='랭킹 불러오는 중…';try{const {rows}=await api('leaderboard',ctrl.signal);if(gone)return;if(!rows.length){dest.textContent='아직 완료된 랭크 대전이 없어. 첫 경기가 끝나면 여기에 순위가 표시돼.';return;}
     let mine='';try{mine=localStorage.getItem('academy.rank.tag');}catch{}dest.innerHTML='<table><caption>서버 랭킹</caption><thead><tr><th>순위</th><th>플레이어</th><th>점수</th><th>전적</th></tr></thead><tbody></tbody></table>';const body=dest.querySelector('tbody');rows.forEach((r,i)=>{const row=body.insertRow();for(const text of [i+1,`${r.name} #${r.tag}${mine===r.tag?' (나)':''}`,r.rating,`${r.wins}승 ${r.losses}패`])row.insertCell().textContent=text;});

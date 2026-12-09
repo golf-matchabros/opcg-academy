@@ -1,30 +1,33 @@
 import {mountIntroFilm} from './intro-film.js?v=202612031416';
+import {mountStart} from './start/engine.js?v=12';
+import {chapters as startChapters} from './start/chapters.js?v=17';
 import {mountFirstHand} from './first-hand.js';
-import {turnDonTray} from './turn-don-tray.js?v=202612021346';
+import {turnDonTray} from './turn-don-tray.js?v=202612121200';
 import {wireKitPicker} from './kit-picker.js?v=202612020300';
 import {openPracticePicker} from './practice-picker.js?v=202612020300';
-import {mountDirectory} from './room-directory.js?v=202612020300';
-import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId} from './deck-workshop.js?v=202612020300';
+import {mountDirectory} from './room-directory.js?v=202612100500';
+import {mountDeckWorkshop, listPlayablePersonalDecks, getPlayablePersonalDeck, getActivePersonalDeckId, readWorkshopDecks, makeWorkshopDraft, saveWorkshopDraft, setActivePersonalDeck, deleteWorkshopDeck} from './deck-workshop.js?v=202612111200';
 import {readTableKit, resolvePublicKit} from './table-cosmetics.js?v=202612020300';
 import {peerEvents} from '../engine/peer-view.js?v=202612020300';
 // 앱: 라우터 + 카드 사전 + 덱 + 연습 대전 + 효과 시연 + 튜토리얼 + 온라인 대전
-import * as E from '../engine/core.js?v=202612020300';
+import * as E from '../engine/core.js?v=202612121600';
 import { practiceStep } from '../engine/practice-ai.js?v=202612020300';
 import { newOpening, applyOpening, openingView, HANDS } from '../engine/opening.js?v=202612020300';
-import { drawOpening } from './opening.js?v=202612020300';
+import { drawOpening } from './opening.js?v=202612111300';
 import { explainCard } from '../engine/explain.js?v=202612020300';
 import { validateDeck } from '../engine/rules.js?v=202612020300';
-import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612021346';
+import { Board, LocalMatch, imgSrc, imgBig } from './board.js?v=202612121400';
 import { wireOnlyEnd } from './only-end.js?v=202612020300';
-import { startSparring } from './sparring.js?v=202612020300';
+import { startSparring } from './sparring.js?v=202612091900';
 import { orderLesson } from './order-lesson.js?v=202612020300';
 import { lessonVoice } from './lesson-voice.js?v=202612020300';
 import { cardCaution } from './rule-cautions.js?v=202612020300';
 import { easySentence, glossify, tipsFor } from './easy.js?v=202612020300';
+import { detailHtml } from './easy-detail.js?v=202612121500';
 import { mountPrimer } from './primer.js?v=202612020300';
 import { mountMotionPrimer } from './primer-motion.js?v=202612020300';
-import { mountHotseat } from './hotseat.js?v=202612020300';
-import { journeySteps, recordGame, readProgress } from './progress.js?v=202612021733';
+import { mountHotseat } from './hotseat.js?v=202612091900';
+import { journeySteps, recordGame, readProgress } from './progress.js?v=202612111000';
 
 const $ = (s, r = document) => r.querySelector(s);
 const esc = s => String(s ?? '').replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));
@@ -40,13 +43,13 @@ let current = null; // 현재 화면 정리 함수
 async function boot() {
   wireKitPicker();
   const [cards, effects, decks, glossary, reg, lessons] = await Promise.all([
-    getJSON('data/cards.json?v=202612020300', []), getJSON('data/effects.json?v=202612020300', {}), getJSON('data/decks.json?v=202612020300', []), getJSON('data/glossary.json?v=202612020300', {}), getJSON('data/regulation.json?v=202612020300', {}), getJSON('data/lessons.json?v=202612020300', []),
+    getJSON('data/cards.json?v=202612020300', []), getJSON('data/effects.json?v=202612121600', {}), getJSON('data/decks.json?v=202612020300', []), getJSON('data/glossary.json?v=202612020300', {}), getJSON('data/regulation.json?v=202612020300', {}), getJSON('data/lessons.json?v=202612111010', []),
   ]);
   const ord = c => { const m = c.no.match(/^([A-Z]+)(\d+)-(\d+)/); if (!m) return [9, 0, 0]; const t = { OP: 0, EB: 1, ST: 2, PRB: 3, P: 4 }[m[1]] ?? 5; return [t, -(+m[2]), +m[3]]; };
   cards.sort((a, b) => { const x = ord(a), y = ord(b); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2] || a.no.localeCompare(b.no); });
   db.list = cards; db.cards = new Map(cards.map(c => [c.no, c])); db.effects = effects; db.decks = decks; db.glossary = glossary; db.reg = reg; db.lessons = lessons;
   db.bases = cards.filter(c => !c.parallel);
-  const sz0 = localStorage.getItem('cardsize') || 'l'; if (sz0 !== 'm') document.body.classList.add('sz-' + sz0);
+  const sz0 = localStorage.getItem('cardsize') === 's' ? 's' : 'm'; if (sz0 !== 'm') document.body.classList.add('sz-' + sz0);
   // 용어/배지 툴팁: data-tip 속성에 마우스를 올리거나 탭하면 설명
   const tip = document.createElement('div'); tip.className = 'tipbox'; tip.style.display = 'none'; document.body.appendChild(tip);
   const showTip = (n, x, y) => { tip.textContent = n.dataset.tip; tip.style.display = ''; tip.style.left = Math.min(window.innerWidth - 300, x + 12) + 'px'; tip.style.top = (y + 16) + 'px'; };
@@ -65,14 +68,14 @@ function route() {
   const arg = decodeURIComponent(rest.join('/'));
   const main = $('main');main.onclick=null;
   window.scrollTo(0, 0);
-  ({ 'intro': main=>{setNav('learn');current=mountIntroFilm(main);}, 'first-hand': main=>{setNav('learn');current={cleanup:mountFirstHand(main,db)};}, sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: (main,arg)=>{setNav('primer');current=arg==='quiz'?mountPrimer(main,db):mountMotionPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
+  ({ start: (main,arg)=>{setNav('learn');current=mountStart(main,startChapters,{chapter:arg?+arg:0});}, 'intro': main=>{setNav('learn');current=mountIntroFilm(main);}, 'first-hand': main=>{setNav('learn');current={cleanup:mountFirstHand(main,db)};}, sparring: main=>{setNav('sparring');current=startSparring(main,db,{showCard});}, primer: (main,arg)=>{setNav('primer');current=arg==='quiz'?mountPrimer(main,db):mountMotionPrimer(main,db);}, hotseat: main=>{setNav('hotseat');current=mountHotseat(main,db,{deckOptions,getDeck,defaultDeckId,showCard});}, practice: pagePractice, home: pageHome, table:pagePublicTable, cards: pageCards, workshop: pageWorkshop, decks:pageWorkshop, presets:pageDecks, deck: pageDeck, play: pagePlay, learn: pageLearn, lesson: pageLesson, online: pageArena, room:pageOnline, ranking:pageRanking, rules: pageRules }[page] || pageHome)(main, arg);
 }
 
 // ---------------- 홈 ----------------
 let selectedRoom=null;
 function pageHome(main){
   setNav('home');let done={};try{done=JSON.parse(localStorage.getItem('lessonsDone')||'{}')||{};}catch{}const next=db.lessons.find(l=>!done[l.id]);
-  current=mountDirectory(main,{lessonLink:!db.lessons.some(l=>done[l.id])?'#/intro':next?'#/lesson/'+encodeURIComponent(next.id):'#/learn',lessonText:next?(db.lessons.some(l=>done[l.id])?'레슨 이어 하기':'처음 보는 규칙 가이드'):'전체 레슨 복습',onRoom:r=>{selectedRoom=r;}});
+  current=mountDirectory(main,{lessonLink:!db.lessons.some(l=>done[l.id])?'#/start':next?'#/lesson/'+encodeURIComponent(next.id):'#/learn',lessonText:next?(db.lessons.some(l=>done[l.id])?'레슨 이어 하기':'처음 보는 규칙 가이드'):'전체 레슨 복습',onRoom:r=>{selectedRoom=r;}});
   // 배우기 로드맵의 다음 단계를 로비 맨 위에 보여 준다.
   const J=journeySteps(db), lobby=main.querySelector('.port-lobby');
   if(lobby){const s=J.next;const bar=document.createElement('section');bar.className='journey-bar';
@@ -85,7 +88,7 @@ function pagePractice(main,arg){
   pagePlay(main,'',preset[0],true);
 }
 function matchOptions(){return {casualDecks:[...db.decks.filter(d=>deckLegal(d)&&!validateDeck(db,db.reg,d))].sort((a,b)=>(b.id==='starter-st21')-(a.id==='starter-st21')),personalDecks:listPlayablePersonalDecks(db),activeDeckId:getActivePersonalDeckId(db),openOpening:(mount,msg,send)=>drawOpening(mount,{...msg.view,leaders:leaderLabels(msg.leaders)},msg.you,send),createBoard:(mount,msg,send)=>new Board(mount,db,{me:msg.you,kits:msg.kits,mode:'online',coach:false,assist:false,onCardInfo:no=>showCard(no,{rawOnly:true}),send})};}
-function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612020300').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:[...opts.personalDecks,...opts.casualDecks],activeDeckId:opts.activeDeckId||defaultDeckId(),onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
+function pagePublicTable(main,arg){setNav('online');let closed=false,view;main.innerHTML='<div class="pub-mount">방 화면 준비 중…</div>';const root=main.firstElementChild;current={cleanup(){closed=true;view?.destroy();}};import('./public-table.js?v=202612110200').then(({mountPublicTable})=>{if(closed)return;const opts=matchOptions();view=mountPublicTable(root,{...opts,intent:arg==='new'?'create':'join',code:arg==='new'?'':arg,roomTitle:arg===selectedRoom?.code?selectedRoom.title:'',decks:(()=>{const M=window.__mydecks;const mine=M?M.playable().map(e=>{const d=getDeck(e.id);return d?{...d,id:e.id,name:e.name}:null;}).filter(Boolean):[];return mine.length?mine:[...opts.personalDecks,...opts.casualDecks];})(),activeDeckId:window.__mydecks?.main?.()||opts.activeDeckId||defaultDeckId(),chooser:{info:id=>{const d=getDeck(id),c=d&&db.cards.get(d.leader);return c?{img:imgBig(c),no:c.no}:null;},pick:(selId,cb)=>{const M=window.__mydecks;if(!M)return;const reopen=()=>openPracticePicker(main,{side:0,simple:true,title:'내 덱 선택',mainId:M.main(),selected:selId,entries:M.playable(),onPick:cb,onAdd:()=>M.openAdd(()=>reopen())});reopen();}},onExit:()=>{location.hash='#/home';}});}).catch(()=>{if(!closed)root.innerHTML='<p>방 화면을 불러올 수 없어.</p><a href="#/home">로비로 돌아가기</a>';});}
 
 // ---------------- 카드 사전 ----------------
 const cardState = { q: '', color: '', type: '', cost: '', set: '', page: 0, auto: '', base: '1' };
@@ -152,7 +155,7 @@ export function showCard(no, {rawOnly=false}={}) {
       ${cardCaution(c.base)?`<aside class="verified-caution"><b>연습판에서 주의</b><p>${esc(cardCaution(c.base))}</p></aside>`:''}
       <details class="card-original" ${rawOnly?'open':''}><summary>카드 원문 보기</summary><div class="orig">${txt.trim() ? highlightText(txt) : '<span class="mut">효과 없음 (바닐라 카드)</span>'}</div></details>
       ${ex.keywords?.length ? `<h2>키워드</h2>${ex.keywords.map(k => `<div class="ab"><b class="kwh">【${esc(String(k.name).replace(/[【】\[\]]/g, ''))}】</b> ${esc(k.text)}</div>`).join('')}` : ''}
-      ${ex.abilities?.length ? `<h2>쉽게 풀어보기</h2>${ex.abilities.map((a, k) => `<div class="ab"><div class="sent">${glossify(easySentence(a.sentence), db.glossary)}</div>${a.steps.map(s => `<div class="step"><div class="l">${esc(s.label)}</div><div>${glossify(easySentence(s.text), db.glossary)}</div></div>`).join('')}${a.manual ? '<div class="warn">이 부분은 자동 판정을 지원하지 않아 대전에서 적용되지 않을 수 있어요</div>' : ''}</div>`).join('')}` : ''}
+      ${ex.abilities?.length ? `<h2>쉽게 풀어보기</h2>${ex.abilities.map((a, k) => `<div class="ab"><div class="sent">${glossify(easySentence(a.sentence), db.glossary)}</div>${detailHtml(E.effectsOf(db, no).abilities[k], db.cards.get(no))}${a.steps.map(s => `<div class="step"><div class="l">${esc(s.label)}</div><div>${glossify(easySentence(s.text), db.glossary)}</div></div>`).join('')}${a.manual ? '<div class="warn">이 부분은 자동 판정을 지원하지 않아 대전에서 적용되지 않을 수 있어요</div>' : ''}</div>`).join('')}` : ''}
       ${(() => { if(rawOnly)return ''; const e2 = E.effectsOf(db, no); const tips = [...new Set(e2.abilities.flatMap(a => tipsFor(a, [])).concat(tipsFor(null, e2.keywords || [])))]; return tips.length ? `<h2>왜 중요해요?</h2>${tips.map(t => `<div class="step"><div class="l">팁</div><div>${esc(t)}</div></div>`).join('')}` : ''; })()}
       ${ex.unparsed?.length ? `<div class="warn">자동 해석 안 된 문장: ${ex.unparsed.map(esc).join(' / ')}</div>` : ''}
       ${gl.length ? `<h2>나오는 용어</h2>${gl.map(k => `<div class="step"><div class="l">${esc(k)}</div><div>${esc(db.glossary[k])}</div></div>`).join('')}` : ''}
@@ -336,6 +339,7 @@ export function autoDeck(leaderNo, seed = 1) {
 
 // ---------------- 연습 대전 ----------------
 function deckOptions(sel) {
+  const M=window.__mydecks;if(M){const l=M.playable();if(l.length)return l.map(e=>`<option value="${esc(e.id)}" ${e.id===sel?'selected':''}>${esc(e.name)}</option>`).join('');}
   const groups = { recommended: '공식 추천', tournament: '대회 입상', starter: '스타트 덱' };
   const mine=listPlayablePersonalDecks(db);
   let h = mine.length ? `<optgroup label="내 덱">${mine.map(d=>`<option value="${esc(d.id)}" ${d.id===sel?'selected':''}>${esc(d.name)}</option>`).join('')}</optgroup>` : '';
@@ -345,7 +349,7 @@ function deckOptions(sel) {
   return h;
 }
 export function getDeck(v) { if (!v) return null; if(v.startsWith('personal:'))return getPlayablePersonalDeck(db,v); if (v.startsWith('auto:')) return db.cards.get(v.slice(5))?.type==='leader'?autoDeck(v.slice(5), 7):null; return db.decks.find(d => d.id === v); }
-function defaultDeckId(i = 0) { const active=i===0&&getActivePersonalDeckId(db);if(active)return active;const starter=db.decks.find(d=>d.id===(i===0?'starter-st21':'starter-st02')&&deckLegal(d));if(starter)return starter.id;const ds = db.decks.filter(d => deckLegal(d)); return ds.length ? ds[i % ds.length].id : 'auto:' + (db.bases.filter(c => c.type === 'leader')[i]?.no); }
+function defaultDeckId(i = 0) { const mm=i===0&&window.__mydecks?.main?.();if(mm)return mm;const active=i===0&&getActivePersonalDeckId(db);if(active)return active;const starter=db.decks.find(d=>d.id===(i===0?'starter-st21':'starter-st02')&&deckLegal(d));if(starter)return starter.id;const ds = db.decks.filter(d => deckLegal(d)); return ds.length ? ds[i % ds.length].id : 'auto:' + (db.bases.filter(c => c.type === 'leader')[i]?.no); }
 function pagePlay(main, arg, previousMode = 'coach', fromRoadmap = false) {
   setNav('play');
   const firstDeck=getDeck(arg)?arg:defaultDeckId(0), rivalId=defaultDeckId(1);
@@ -365,7 +369,9 @@ function pagePlay(main, arg, previousMode = 'coach', fromRoadmap = false) {
     const slot=main.querySelector('[data-versus="'+p+'"]'), d=getDeck(selected[p]), c=db.cards.get(d?.leader);
     if(!c){slot.textContent='리더를 선택해';return;}
     const image=esc(imgBig(c));slot.innerHTML='<div class="captain-cut" aria-hidden="true"><img alt="" src="'+image+'"></div><img class="captain-art" alt="" src="'+image+'"><div class="captain-id"><small>'+(p?'AI 리더':'내 리더')+'</small><h2>'+esc(c.name)+'</h2><p>'+esc(c.no)+' · 라이프 '+esc(c.life)+'</p><button type="button" class="pp-change">'+(p?'상대 덱 변경':'내 덱 변경')+'</button></div>';
-    const pick=()=>openPracticePicker(main,{side:p,selected:selected[p],entries,onPick:id=>{selected[p]=id;portrait(p);slot.querySelector('.pp-change').focus();}});slot.querySelector('.pp-change').onclick=pick;slot.querySelector('.captain-art').onclick=pick;slot.querySelector('.pp-change').title=d.name;
+    const pick=()=>{const M=window.__mydecks;const after=id=>{selected[p]=id;portrait(p);slot.querySelector('.pp-change').focus();};
+      if(p===0&&M){const mine=M.playable();const reopen=()=>openPracticePicker(main,{side:0,simple:true,title:'내 덱 선택',mainId:M.main(),selected:selected[p],entries:M.playable(),onPick:after,onAdd:()=>M.openAdd(()=>reopen())});reopen();return;}
+      openPracticePicker(main,{side:p,selected:selected[p],entries,onPick:after});};slot.querySelector('.pp-change').onclick=pick;slot.querySelector('.captain-art').onclick=pick;slot.querySelector('.pp-change').title=d.name;
   }
   level.onchange=()=>localStorage.setItem('practice-level',level.value);[0,1].forEach(portrait);
   if(fromRoadmap){const tip=document.createElement('p');tip.className='entry-roadmap';tip.innerHTML=previousMode==='coach'?'로드맵 3단계 · <b>코치와 입문 AI</b>. 추천 수와 이유를 보며 끝까지 해 봐.':level.value==='tactical'?'로드맵 5단계 · <b>실전 AI</b>를 이겨 봐. 막히면 💡 힌트.':'로드맵 4단계 · <b>혼자 입문 AI</b>를 이겨 봐. 막히면 💡 힌트 버튼을 눌러.';main.querySelector('.gate-head').append(tip);}
@@ -564,13 +570,13 @@ function pageOnline(main) {
   setNav('online');
   const localServer = location.port === '8787' || ['localhost','127.0.0.1','[::1]'].includes(location.hostname);
   const defUrl = (location.protocol === 'https:' ? 'wss://' : 'ws://') + (localServer ? location.host : location.hostname + ':8787');
-  main.innerHTML = `<a href="#/online">← 실전 대결</a><h1>친구 초대전</h1><p>방 코드로 만나는 친선 경기야. 랭킹에는 반영되지 않아.</p>
+  main.innerHTML = `<a href="#/home">← 처음으로</a><h1>친구 초대전</h1><p>방 코드로 만나는 친선 경기야. 랭킹에는 반영되지 않아.</p>
     <p class="mut">한 명이 <b>방 만들기</b>를 누르고 나온 코드를 알려주면, 다른 사람이 코드를 넣고 <b>참가</b>를 눌러요. 두 사람 모두 같은 연결 방식을 골라야 해요. 방장 화면은 열린 채로 두세요.</p>
     <div class="filters"><label>방식 <select id="mode"><option value="p2p">인터넷 (P2P)</option><option value="ws" ${localServer ? 'selected' : ''}>사내 서버</option></select></label>
     <label id="urlw" style="display:${localServer ? '' : 'none'}">서버 <input id="url" value="${defUrl}" style="width:220px"></label>
     <label>이름 <input id="nm" value="${esc(localStorage.getItem('nm') || '플레이어')}" style="width:120px"></label>
     <label>내 덱 <select id="dk" style="max-width:280px">${deckOptions(defaultDeckId(0))}</select></label></div>
-    <p class="mode-note" id="mode-note"></p><section class="room-roles"><div><small>방장</small><b>먼저 방을 열어요</b><button class="pri" id="mk">방 만들기</button></div><div><small>참가자</small><b>받은 코드로 들어가요</b><label>방 코드 <input id="code" autocomplete="off" placeholder="코드 입력"></label><button id="jn">참가</button></div></section><p class="room-status" id="st" role="status"></p><div id="bd"></div>`;
+    <p class="mode-note" id="mode-note"></p><section class="room-roles"><div><small>방장</small><b>먼저 방을 열어요</b><label>비밀번호 <em class="opt">(선택)</em> <input id="pwh" type="text" autocomplete="off" maxlength="12" placeholder="비워두면 코드만으로 입장"></label><button class="pri" id="mk">방 만들기</button></div><div><small>참가자</small><b>받은 코드로 들어가요</b><label>방 코드 <input id="code" autocomplete="off" placeholder="코드 입력"></label><label>비밀번호 <em class="opt">(걸려 있을 때만)</em> <input id="pwj" type="text" autocomplete="off" maxlength="12" placeholder="없으면 비워두세요"></label><button id="jn">참가</button></div></section><p class="room-status" id="st" role="status"></p><div id="bd"></div>`;
   const modeHelp=()=>{const server=$('#mode').value==='ws';$('#urlw').style.display=server?'':'none';$('#mode-note').textContent=server?'사내 서버: 두 사람 모두 같은 서버 주소를 사용해. 다른 기기에는 localhost가 아닌 서버 기기의 주소를 알려줘.':'인터넷 직접 연결: 두 사람 모두 인터넷(P2P)을 선택해. 회사 방화벽이나 네트워크 설정에 따라 연결이 제한될 수 있어.';};$('#mode').onchange=modeHelp;modeHelp();
   const lock=(on=true)=>{for(const id of ['#mk','#jn','#mode','#url','#dk','#nm','#code']){const n=main.querySelector(id);if(n)n.disabled=on;}};
   let ws, board, peer, conn, G;
@@ -609,6 +615,7 @@ function pageOnline(main) {
     await loadPeer();
     const code = Math.random().toString(36).slice(2, 7).toUpperCase();
     const myDeck = getDeck($('#dk').value); const myName = $('#nm').value;
+    const roomPw = ($('#pwh')?.value || '').trim(); if (roomPw && roomPw.length < 4) { st('비밀번호는 4자 이상으로 하거나, 비워 두세요'); $('#pwh')?.focus(); return; }
     const err0 = validateDeck(db, db.reg, myDeck); if (err0) { st('덱 오류: ' + err0); return; }
     peer = new window.Peer(PEER_PREFIX + code, { config: ICE, debug: 0 });
     peer.on('open', () => { lock();$('#code').value = code; st(`방 코드 ${code} · 상대를 기다리는 중 (이 화면을 열어 두세요)`); });
@@ -641,6 +648,7 @@ function pageOnline(main) {
       sendAction = a => act(0, a);
       c.on('data', async (m) => {
         if (m.t === 'join' && !opening && !G) {
+          if ((m.pw || '') !== roomPw) { c._rej = true; c.send({ t: 'error', message: '비밀번호가 달라요' }); conn = null; setTimeout(() => { try { c.close(); } catch {} }, 400); return; }
           const err = validateDeck(db, db.reg, m.deck); if (err) { c.send({ t: 'error', message: '덱 오류: ' + err }); return; }
           names = [myName, m.name || '상대'];
           // A new guest can enter the same Peer host code after a disconnect. This is a new match.
@@ -652,12 +660,13 @@ function pageOnline(main) {
         if (m.t === 'opening') await step(1,m.action);
         if (m.t === 'act' && G) await act(1, m.action);
       });
-      c.on('close', () => { lostRoom(); });
+      c.on('close', () => { if (c._rej) return; lostRoom(); });
     });
   };
   const p2pJoin = async () => {
     await loadPeer();
     const code = $('#code').value.trim().toUpperCase(); if (!code) { st('방 코드를 넣어 주세요'); return; }
+    const joinPw = ($('#pwj')?.value || '').trim(); 
     const deck = getDeck($('#dk').value);
     const err0 = validateDeck(db, db.reg, deck); if (err0) { st('덱 오류: ' + err0); return; }
     peer = new window.Peer(undefined, { config: ICE, debug: 0 });
@@ -665,16 +674,16 @@ function pageOnline(main) {
     peer.on('open', () => {
       st('연결 중…');
       conn = peer.connect(PEER_PREFIX + code, { reliable: true });
-      let pendingResolve = null;
+      let pendingResolve = null, denied = false;
       sendAction = a => new Promise(r => { pendingResolve = r; conn.send({ t: 'act', action: a }); setTimeout(() => { if (pendingResolve === r) { r(); pendingResolve = null; } }, 8000); });
-      conn.on('open', () => { st('연결됨 · 게임 준비 중'); conn.send({ t: 'join', name: $('#nm').value, kit:readTableKit(), deck }); });
+      conn.on('open', () => { st('연결됨 · 게임 준비 중'); conn.send({ t: 'join', name: $('#nm').value, pw: joinPw, kit:readTableKit(), deck }); });
       conn.on('data', async (m) => {
-        if (m.t === 'error') { st(m.message); board && board.toast(m.message); }
+        if (m.t === 'error') { st(m.message); board && board.toast(m.message); if (m.message === '비밀번호가 달라요') denied = true; }
         if (m.t === 'opening') openingPanel(m,action=>conn.send({t:'opening',action}));
         if (m.t === 'state') await showState(m.you, m.names, m.state, m.events, m.code, m.kits);
         if (pendingResolve) { pendingResolve(); pendingResolve = null; }
       });
-      conn.on('close', () => { lostRoom(); });
+      conn.on('close', () => { if (denied) return; lostRoom(); });
     });
   };
 
@@ -685,3 +694,4 @@ function pageOnline(main) {
 
 boot();
 window.__db = db; window.__E = E;
+window.__decks = { entries: () => [...listPlayablePersonalDecks(db),...db.decks.filter(d=>deckLegal(d)).sort((a,b)=>Number(b.category==='starter')-Number(a.category==='starter')),...db.bases.filter(c=>c.type==='leader'&&!db.reg.banned?.includes(c.base)).map(c=>({id:'auto:'+c.no,name:c.name+' · '+c.no,leader:c.no,category:'auto'}))].map(d=>({...d,leader:db.cards.get(d.leader)})).filter(d=>d.leader), pick: o => openPracticePicker(document.querySelector('main'), o), getDeck, listAll: () => readWorkshopDecks(), listMine: () => listPlayablePersonalDecks(db), activeId: () => getActivePersonalDeckId(db), makeDraft: o => makeWorkshopDraft(db, o), save: (d, reg) => saveWorkshopDraft(db, d, reg), setActive: id => setActivePersonalDeck(db, id), remove: id => deleteWorkshopDeck(id, () => true), deckOptions };
