@@ -1,0 +1,7 @@
+/* pg-home.css : 원래 홈 디자인 유지 (재디자인 취소) */
+/* 메인: 메뉴 블록을 좌우는 그대로, 상하는 화면 가운데로 */
+html body.is-home main{box-sizing:border-box!important;min-height:100dvh!important;display:flex!important;flex-direction:column!important;justify-content:center!important}
+html body.is-home main>.port-lobby{align-self:stretch!important;margin-left:0!important;margin-right:0!important;width:auto!important;max-width:none!important}
+html body.is-home main>.port-lobby{align-self:flex-end!important;width:min(560px,100%)!important}
+html body.is-home main>.port-lobby{width:min(670px,100%)!important}
+html body.is-home main>.port-lobby{margin-right:110px!important}

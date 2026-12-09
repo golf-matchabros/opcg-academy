@@ -1,0 +1,549 @@
+/* ===== 쉘 v4: 쿨 그레이 기반 통합 디자인 (모든 화면 공통) =====
+   잉크 #1d2433 · 슬레이트 #eef1f5/#dfe5ec · 바다 네이비 #17375e · 원피스 빨강 #e8341f · 밀짚 노랑 #ffc933(포인트만) */
+:root{
+  --ink:#1d2433;--ink2:#1d2433;--ink-soft:#586377;
+  --paper:#eef1f5;--paper-2:#dfe5ec;--paper-line:#c3ccd8;--glass:rgba(238,241,245,.96);
+  --opred:#e8341f;--strawy:#ffc933;--navy:#17375e;--sea:#1f9fd6;--ac-navy:#17375e;--ac-yellow:#ffc933;
+  --pan-shadow:5px 6px 0 #1d2433;
+}
+/* 배경: 홈이 아닌 모든 화면은 같은 바다 + 어두운 슬레이트 막 */
+body:not(.is-home){
+  background:#17375e linear-gradient(180deg,rgba(29,36,51,.55),rgba(29,36,51,.78)),url('../img/home-sea.jpg?v=2') center/cover fixed!important;
+  background-image:linear-gradient(180deg,rgba(29,36,51,.55),rgba(29,36,51,.78)),url('../img/home-sea.jpg?v=2')!important;
+  background-size:cover!important;background-attachment:fixed!important;background-position:center!important}
+/* 상단 바: 홈이 아닌 화면 = [← 로비로] + 현재 위치 + 도구 */
+body:not(.is-home) header.top{background:rgba(29,36,51,.94)!important;border-bottom:3px solid var(--strawy)!important;backdrop-filter:none}
+body:not(.is-home) header.top nav>a[data-k]{display:none!important}
+body:not(.is-home) header.top .logo .voy-brand{display:none}
+.shell-back{display:inline-flex;align-items:center;gap:6px;margin:0 12px 0 4px;padding:9px 18px 9px 12px;border:3px solid #fff;border-radius:999px;background:var(--opred);color:#fff!important;font-weight:900;font-size:15px;text-decoration:none!important;box-shadow:3px 4px 0 #0008;transition:transform .12s}
+.shell-back:hover{transform:translate(-2px,-2px) rotate(-1deg)}
+.shell-back svg{width:18px;height:18px}
+.shell-title{display:inline-flex;align-items:center;gap:8px;color:#fff;font-weight:900;font-size:19px;letter-spacing:-.01em}
+.shell-title i{font-style:normal;color:#9fb0c8;font-weight:700}
+header.top{display:flex;align-items:center}
+header.top nav{margin-left:auto}
+header.top nav :is(.kit-link,.fs-btn){background:#2b3446!important;color:#fff!important;border:2px solid #56627a!important;border-radius:999px!important;box-shadow:none!important}
+header.top nav :is(.kit-link,.fs-btn):hover{border-color:var(--strawy)!important}
+/* 공통 패널 */
+body:is([data-route=learn],[data-route=workshop],[data-route=cards],[data-route=rules],[data-route=room],[data-route=ranking]) main{background:var(--glass)!important;border:3px solid var(--ink)!important;box-shadow:var(--pan-shadow),0 18px 40px rgba(6,12,24,.45)!important}
+/* 노랑 계열 → 쿨 그레이 / 포인트만 노랑 */
+body.is-home .hub-learn{background:#fff!important;outline:3px solid var(--opred);outline-offset:-3px}
+body.is-home .hub-card:hover,body.is-home .hub-chip:hover{background:#fff!important}
+body.is-home .hub-learn .hub-ico img{box-shadow:0 0 0 2px #fff,3px 4px 0 var(--ink)}
+.room-roles>div:first-child{background:linear-gradient(180deg,#ffe8e3,#ffcdc4)!important}
+.room-roles>div:last-child{background:linear-gradient(180deg,#e3efff,#c3dbf7)!important}
+.rm-step.now{background:#fff!important;outline:3px solid var(--opred);outline-offset:-3px}
+.rm-step{background:var(--paper)!important}
+.md-deck[data-main]{background:#fff!important}
+.md-add{background:var(--paper-2)!important}
+body.is-home .port-hall .port-reload{background:#fff!important}
+/* 버튼: 주요 = 빨강 만화 버튼, 보조 = 흰색 */
+body :is(a.port-practice-cta,.journey-bar a,.journey-bar button,main a.btn,a.rm-go){
+  background:linear-gradient(180deg,#ff6a4d 0 55%,#e8341f 55%)!important;color:#fff!important;text-shadow:0 2px 0 #7a1208}
+body :is(a.port-practice-cta,.journey-bar a,.journey-bar button,main a.btn,a.rm-go)::before{opacity:.22}
+.rm-step:not(.now) a.rm-go{background:#fff!important;color:var(--ink)!important;text-shadow:none}
+.md-act button:first-child{background:var(--opred)!important}
+.md-sheet,.md-hint,.dw-head{color:var(--ink)}
+.md-sheet{background:var(--paper)!important}
+.practice-picker .pp-add{background:#fff!important}
+/* ===== 대전(게임 진행) 화면 ===== */
+body[data-section=play] main{max-width:1500px}
+body[data-section=play] #bd{border:0!important;background:transparent!important;padding:0!important}
+body[data-section=play] #bd>.opening,body[data-section=play] #bd>.prehand,body[data-section=play] .practice-gate,body[data-section=play] .opening{background:var(--glass)!important;border:3px solid var(--ink)!important;box-shadow:var(--pan-shadow)!important;color:var(--ink)}
+body[data-section=play] .opening button,body[data-section=play] .prehand button{background:#fff!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:12px!important;box-shadow:3px 4px 0 var(--ink)!important;font-weight:900}
+body[data-section=play] .opening button:hover{background:var(--opred)!important;color:#fff!important}
+.board{border-color:var(--ink)!important}
+.board .mid,.board .turn-status,.board .ctrl{background:var(--paper)!important;color:var(--ink)!important}
+.board .mid{border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:3px 4px 0 var(--ink)}
+.board .table-tutor{background:var(--paper-2)!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
+.board .tutor-title{color:var(--ink)!important}.board :is(.tutor-kind,.tutor-metric){color:var(--ink-soft)!important}
+.board .prompt{background:#fff!important;color:var(--ink)!important;border:2px solid var(--ink)!important}
+.board .bl-prompt{color:var(--navy)!important}
+.board .ctrl button,.board .prompt button{background:#fff!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:10px!important;box-shadow:2px 3px 0 var(--ink)!important;font-weight:900}
+.board .ctrl button:hover,.board .prompt button:hover{background:var(--opred)!important;color:#fff!important}
+.board .ctrl button.pri,.board .ctrl button[data-primary],.board .prompt button.pri{background:var(--opred)!important;color:#fff!important}
+aside.panel,.desk-inspector{background:#262e3d!important;border:3px solid var(--ink)!important;box-shadow:var(--pan-shadow)!important;color:#eef1f5}
+.desk-inspector header{color:#9fb0c8!important}
+.desk-inspector :is(button,.chip){background:#343e52!important;color:#fff!important;border:2px solid #56627a!important}
+.board .zlabel,.board .mat-rail strong{background:rgba(29,36,51,.9)!important;color:#fff!important}
+/* 입력·선택 */
+body:not(.is-home) :is(input[type=text],input:not([type]),select){border:2px solid var(--ink)!important;border-radius:10px!important;background:#fff!important;color:var(--ink)!important}
+
+html{background:#17375e}
+body:not(.is-home){min-height:100vh}
+body[data-section=play] .prehand button,body[data-section=play] .opening .hand button,body[data-section=play] .opening [class*=card] button{border-radius:14px!important;box-shadow:3px 4px 0 var(--ink)!important;background:var(--paper)!important}
+/* 로드맵 단계 번호: 노랑 → 잉크/빨강 */
+.rm-step .rm-num,.rm-step>b:first-child,.rm-step [class*=num]{background:var(--paper-2)!important;color:var(--ink)!important;border:3px solid var(--ink)!important}
+.rm-step.now .rm-num,.rm-step.now>b:first-child,.rm-step.now [class*=num]{background:var(--opred)!important;color:#fff!important}
+.rm-no{background:var(--paper-2)!important;color:var(--ink)!important;border:3px solid var(--ink)!important}
+.rm-step.now .rm-no{background:var(--opred)!important;color:#fff!important}
+.rm-step progress,.rm-bar,.rm-prog{accent-color:var(--opred)}
+body[data-route=room] .room-roles button,body[data-route=room] #mk,body[data-route=room] #jn{border-radius:14px!important}
+body[data-route=room] main>a:first-child,body[data-route=room] .back-link{display:none!important}
+body.is-home .port-hall .port-reload{background:#fff!important}
+
+/* ===== 배우기 레슨 화면 ===== */
+.lesson-primer-tip{background:var(--paper)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:12px;box-shadow:3px 4px 0 var(--ink)}
+.lesson-primer-tip a{color:var(--opred)!important;font-weight:900}
+.lesson-playmat{background:rgba(29,36,51,.55)!important;border:3px solid var(--ink);border-radius:16px;box-shadow:var(--pan-shadow)}
+body[data-section=learn] :is(button.pri,button.nx,.nx){background:linear-gradient(180deg,#ff6a4d 0 55%,#e8341f 55%)!important;color:#fff!important;border:3px solid var(--ink)!important;border-radius:12px!important;box-shadow:3px 4px 0 var(--ink)!important;font-weight:900;text-shadow:0 2px 0 #7a1208}
+body[data-section=learn] :is(button.ghost,button.rs){background:#fff!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:12px!important;box-shadow:3px 4px 0 var(--ink)!important;font-weight:900}
+body[data-section=learn] :is(.coach,.coach-card,.coach-bubble,.bubble,[class*=coach] > div){background:var(--paper)!important;color:var(--ink)!important;border:3px solid var(--ink)!important}
+body[data-section=learn] main h1,body[data-section=learn] main h1 *{color:#fff}
+.board .comic-turn-heading,.board .turn-status{color:var(--ink)!important}
+.board .phase,.board .turn-status .phase{color:var(--ink)!important}
+body[data-section=learn] :is(button.pri,button.nx,.nx,button.ghost,button.rs){border-radius:14px!important;padding:10px 18px!important;min-width:84px}
+body[data-section=learn] main h1,body[data-section=learn] main a{text-shadow:0 2px 6px rgba(0,0,0,.65)}
+body[data-section=learn] .lesson-primer-tip a{text-shadow:none}
+
+/* ===== 게임방 목록 (크레이지 아케이드식 로비) ===== */
+body.is-home .port-title{display:flex;flex-wrap:wrap;align-items:center;gap:10px 14px;padding:14px 18px}
+body.is-home .port-title>div:first-child{flex:1 1 auto}
+.port-actions{display:flex;gap:8px;flex:none}
+.port-make,.port-quick,.port-code button{display:inline-flex;align-items:center;gap:6px;padding:10px 16px;border:3px solid var(--ink);border-radius:14px;font-weight:900;font-size:15px;text-decoration:none;cursor:pointer;box-shadow:3px 4px 0 var(--ink);transition:transform .12s}
+.port-make{background:linear-gradient(180deg,#ff6a4d 0 55%,#e8341f 55%);color:#fff!important;text-shadow:0 2px 0 #7a1208}
+.port-quick{background:#fff;color:var(--ink)}
+.port-make:hover,.port-quick:hover{transform:translate(-1px,-2px)}
+.port-code{display:flex;gap:6px;margin-left:auto}
+.port-code input{width:96px;padding:8px 10px;border:3px solid var(--ink);border-radius:10px;font-weight:900;text-transform:uppercase;letter-spacing:.12em;text-align:center;background:#fff;color:var(--ink)}
+.port-code button{padding:8px 12px;background:var(--paper-2);color:var(--ink)}
+.port-bar{flex-wrap:wrap;gap:8px}
+.port-row{display:grid!important;grid-template-columns:78px minmax(0,1fr) 70px 86px;align-items:center;gap:12px;padding:12px 18px;border-bottom:2px solid var(--paper-line);background:transparent}
+.port-row.open{cursor:pointer}
+.port-row.open:hover{background:#fff}
+.port-badge{justify-self:start;padding:4px 10px;border:2px solid var(--ink);border-radius:999px;font-size:13px;font-weight:900;background:#fff;color:var(--ink)}
+.port-row[data-status=waiting] .port-badge{background:#1c9d77;color:#fff}
+.port-row[data-status=playing] .port-badge{background:var(--opred);color:#fff}
+.port-row[data-status=full] .port-badge{background:#8794a8;color:#fff}
+.port-room-id b{display:block;font-size:17px;font-weight:900;color:var(--ink)}
+.port-room-id small{color:var(--ink-soft)!important;letter-spacing:0!important;font-weight:700}
+.port-seats{font-weight:900;color:var(--ink)}
+.port-join{padding:7px 14px;border:3px solid var(--ink);border-radius:12px;background:var(--navy);color:#fff!important;font-weight:900;text-decoration:none;text-align:center;box-shadow:2px 3px 0 var(--ink)}
+.port-closed{color:var(--ink-soft);font-weight:800;text-align:center}
+.port-alt{margin-top:8px;color:var(--navy);font-weight:800}
+.port-foot a{color:var(--opred);font-weight:800}
+.port-empty{padding:26px 18px!important;text-align:center}
+
+/* ===== 방 만들기 / 대기실 ===== */
+.pt-panel{--pt-ink:#1d2433;--pt-paper:#eef1f5;max-width:880px!important;background:var(--paper)!important;border:3px solid var(--ink)!important;border-radius:22px!important;box-shadow:var(--pan-shadow),0 18px 40px rgba(6,12,24,.45)!important}
+.pt-head{border-bottom:3px solid var(--ink)!important}
+.pt-head small{color:var(--opred)!important;font-size:.85rem!important}
+.pt-head h1{font-weight:900!important}
+.pt-stamp{background:var(--ink)!important;border-radius:999px!important;padding:6px 14px!important}
+.pt-panel input,.pt-panel select{border:3px solid var(--ink)!important;border-radius:12px!important}
+.pt-form label em{font-style:normal;font-weight:600;color:var(--ink-soft);font-size:.78rem}
+.pt-pw-field{grid-column:1/-1}
+.pt-panel .pt-primary{justify-self:stretch!important;min-height:54px;font-size:1.15rem;background:linear-gradient(180deg,#ff6a4d 0 55%,#e8341f 55%)!important;color:#fff!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:4px 5px 0 var(--ink)!important;text-shadow:0 2px 0 #7a1208}
+.pt-panel .pt-primary:disabled{background:#c3ccd8!important;color:#667!important;text-shadow:none;box-shadow:none!important}
+.pt-invite{display:flex;align-items:center;gap:12px;flex-wrap:wrap;margin-top:18px;padding:12px 16px;border:3px dashed var(--ink);border-radius:14px;background:#fff}
+.pt-invite span{font-weight:800;color:var(--ink-soft);font-size:.9rem}
+.pt-code{font-size:2rem;letter-spacing:.25em;font-weight:900;color:var(--opred);margin-right:auto}
+.pt-panel .pt-copy{background:#fff;border:3px solid var(--ink)!important;border-radius:10px!important;box-shadow:2px 3px 0 var(--ink)}
+.pt-seats{grid-template-columns:1fr auto 1fr!important;align-items:stretch;gap:12px!important;padding:22px 0 14px!important}
+.pt-vs{align-self:center;font-size:1.8rem;font-weight:900;color:var(--opred);text-shadow:2px 2px 0 var(--ink);-webkit-text-stroke:1px var(--ink)}
+.pt-seat{justify-items:center!important;text-align:center;border:3px solid var(--ink)!important;border-top-width:3px!important;border-radius:18px!important;background:#fff!important;box-shadow:3px 4px 0 var(--ink);padding:18px 12px!important;gap:6px!important}
+.pt-seat:nth-child(3){background:#fff!important}
+.pt-av{width:92px;height:92px;border-radius:50%;object-fit:cover;box-shadow:0 0 0 3px #fff,3px 4px 0 var(--ink)}
+.pt-seat[data-empty=true]{background:rgba(255,255,255,.55)!important;border-style:dashed!important;box-shadow:none}
+.pt-seat[data-empty=true] .pt-av{filter:grayscale(1) opacity(.35)}
+.pt-seat[data-empty=true] span{animation:ptpulse 1.4s ease-in-out infinite;background:transparent!important}
+@keyframes ptpulse{50%{opacity:.35}}
+.pt-seat small{color:var(--opred)!important}
+.pt-seat strong{font-weight:900}
+.pt-seat span{border-radius:999px!important;padding:3px 12px!important;border:2px solid var(--ink);background:var(--paper-2)!important;color:var(--ink)!important}
+.pt-seat[data-ready=true] span{background:#1c9d77!important;color:#fff!important}
+.pt-wait>button.pt-primary{width:100%;margin-top:6px}
+@media(max-width:560px){.pt-seats{grid-template-columns:1fr!important}.pt-vs{justify-self:center}.port-row{grid-template-columns:70px 1fr 60px}.port-join{display:none}}
+body.is-home .port-hall .port-row .port-badge{color:#fff!important;text-shadow:0 1px 0 #0006;letter-spacing:0}
+body.is-home .port-hall .port-row .port-room-id small{color:var(--ink-soft)!important;letter-spacing:0;font-weight:700}
+
+/* ===== AI 연습대전: 배틀 배경 + 가운데 정렬 (예전 왼쪽 일당 그림 제거) ===== */
+body[data-section=play]{
+  background:#120d24 linear-gradient(180deg,rgba(18,13,36,.25),rgba(18,13,36,.55)),url('../img/battle-bg.jpg?v=1') center/cover fixed!important;
+  background-image:linear-gradient(180deg,rgba(18,13,36,.25),rgba(18,13,36,.55)),url('../img/battle-bg.jpg?v=1')!important;
+  background-size:cover!important;background-attachment:fixed!important;background-position:center!important}
+body[data-section=play] main::before,body[data-section=play] main::after{display:none!important;content:none!important}
+body[data-section=play] main{padding:clamp(16px,3vh,40px) clamp(12px,2.5vw,32px) 40px!important;max-width:1500px!important;margin-inline:auto!important}
+body[data-section=play] main>.practice-gate,body[data-section=play] main>.harbor{max-width:860px!important;margin:clamp(8px,3vh,36px) auto!important;float:none!important}
+body[data-section=play] .practice-gate{background:var(--glass)!important;border:3px solid var(--ink)!important;border-radius:22px!important;box-shadow:var(--pan-shadow),0 20px 50px rgba(0,0,0,.55)!important;color:var(--ink)!important;padding:clamp(16px,3vw,32px)!important}
+body[data-section=play] .practice-gate :is(h1,h2,h3){color:var(--ink)!important}
+body[data-section=play] .practice-gate .entry-launch,body[data-section=play] .practice-gate .entry-options{background:#fff!important;border:3px solid var(--ink)!important;border-radius:14px!important;color:var(--ink)!important}
+body[data-section=play] .practice-gate #go.entry-start{background:linear-gradient(180deg,#ff6a4d 0 55%,#e8341f 55%)!important;color:#fff!important;border:3px solid var(--ink)!important;border-radius:14px!important;box-shadow:3px 4px 0 var(--ink)!important;text-shadow:0 2px 0 #7a1208;font-weight:900}
+body[data-section=play] .practice-versus .captain :is(h2,h3,h4,strong,b,span,small,p):not(.pp-change){color:#fff!important;text-shadow:0 2px 0 rgba(0,0,0,.6)}
+body[data-section=play] .practice-versus .captain button{background:#fff!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:12px!important;box-shadow:2px 3px 0 var(--ink)!important;font-weight:900;text-shadow:none}
+/* 기본 카드 뒷면 = 실제 카드 뒷면(네이비/골드) */
+.kit-swatch.kit-classic{background:#173c5a url('art/main-back.webp?v=2') center/cover no-repeat!important;font-size:0!important;color:transparent!important;border-radius:6px}
+
+/* ===== 연습 방식: 카드형 선택 ===== */
+body[data-section=play] .practice-gate .entry-launch{display:grid!important;grid-template-columns:1fr 1fr auto;gap:12px 14px!important;padding:16px!important;background:#fff!important}
+body[data-section=play] .entry-modes{display:contents!important;border:0;padding:0;margin:0}
+body[data-section=play] .entry-modes legend{grid-column:1/-1;font-weight:900;font-size:13px;color:var(--red);letter-spacing:.08em;padding:0;margin-bottom:2px}
+body[data-section=play] .entry-modes label{position:relative;display:flex!important;flex-direction:column;justify-content:center;gap:3px;min-height:84px;padding:12px 16px 12px 64px!important;border:3px solid var(--ink)!important;border-radius:14px!important;background:#f4f6f9!important;font-weight:900;font-size:17px!important;color:var(--ink);cursor:pointer;box-shadow:2px 3px 0 var(--ink);transition:transform .12s}
+body[data-section=play] .entry-modes label:hover{transform:translateY(-2px)}
+body[data-section=play] .entry-modes label::before{content:"";position:absolute;left:12px;top:50%;width:42px;height:42px;margin-top:-21px;border-radius:50%;background:#fff center/cover no-repeat;border:2px solid var(--ink)}
+body[data-section=play] .entry-modes label:nth-of-type(1)::before{background-image:url('../img/ico/learn.png')}
+body[data-section=play] .entry-modes label:nth-of-type(2)::before{background-image:url('../img/ico/ai.png')}
+body[data-section=play] .entry-modes label::after{content:"코치가 가능한 수와 이유를 알려줘";font-size:12px;font-weight:600;color:#59657a}
+body[data-section=play] .entry-modes label:nth-of-type(2)::after{content:"추천 없이 내 판단으로 플레이"}
+body[data-section=play] .entry-modes input{position:absolute;opacity:0;pointer-events:none}
+body[data-section=play] .entry-modes label:has(input:checked){background:#fff3d6!important;border-color:var(--red)!important;box-shadow:3px 4px 0 var(--red)}
+body[data-section=play] .entry-modes label:has(input:checked)::before{border-color:var(--red)}
+body[data-section=play] #entry-mode-hint{display:none!important}
+body[data-section=play] #go.entry-start{align-self:stretch!important;min-width:150px;font-size:18px!important}
+/* ===== 난이도 · 꾸미기 · 집중 훈련 ===== */
+body[data-section=play] .entry-options{padding:0!important;overflow:hidden}
+body[data-section=play] .entry-options summary{padding:13px 18px;font-weight:900;color:var(--ink);cursor:pointer;list-style:none;display:flex;justify-content:space-between}
+body[data-section=play] .entry-options summary::after{content:"▾";transition:transform .15s}
+body[data-section=play] .entry-options[open] summary::after{transform:rotate(180deg)}
+body[data-section=play] .entry-options summary::-webkit-details-marker{display:none}
+body[data-section=play] .entry-options .pp-difficulty{display:grid!important;grid-template-columns:repeat(3,1fr);gap:12px!important;padding:4px 16px 16px!important}
+body[data-section=play] .entry-options .pp-difficulty>*{position:relative;display:flex!important;flex-direction:column;justify-content:flex-end;min-height:96px;padding:12px 14px 12px 14px!important;border:3px solid var(--ink)!important;border-radius:14px!important;background:#f4f6f9!important;color:var(--ink)!important;font-weight:900;font-size:15px!important;text-decoration:none!important;box-shadow:2px 3px 0 var(--ink);cursor:pointer;gap:6px;text-align:left;transition:transform .12s}
+body[data-section=play] .entry-options .pp-difficulty>*:hover{transform:translateY(-2px)}
+body[data-section=play] .entry-options .pp-difficulty>*::before{content:"";width:40px;height:40px;border-radius:50%;border:2px solid var(--ink);background:#fff center/cover;position:absolute;right:12px;top:12px}
+body[data-section=play] .entry-options label::before{background-image:url('../img/ico/rules.png')}
+body[data-section=play] .entry-options .kit-inline::before{background-image:url('../img/ico/deco.png')}
+body[data-section=play] .entry-options a::before{background-image:url('../img/ico/friend.png')}
+body[data-section=play] .entry-options select{border:2px solid var(--ink);border-radius:10px;padding:6px 8px;font-weight:800;background:#fff;color:var(--ink);width:100%;font-size:14px}
+@media(max-width:640px){body[data-section=play] .practice-gate .entry-launch{grid-template-columns:1fr}body[data-section=play] .entry-options .pp-difficulty{grid-template-columns:1fr}}
+body[data-section=play] .entry-options .pp-difficulty>*:not(label):not(.kit-inline):not(a){display:none!important}
+body[data-section=play] .entry-options .pp-difficulty>label{order:1}body[data-section=play] .entry-options .pp-difficulty>.kit-inline{order:2}body[data-section=play] .entry-options .pp-difficulty>a{order:3}
+body[data-section=play] .entry-options .pp-difficulty>label::before{background-image:url('../img/ico/rules.png')!important}
+body[data-section=play] .entry-options .pp-difficulty>a::before{background-image:url('../img/ico/friend.png')!important}
+body[data-section=play] .entry-options .pp-difficulty>label{justify-content:flex-start;padding-top:14px!important}
+body[data-section=play] .entry-options .pp-difficulty>label::before{top:auto;bottom:12px}
+body[data-section=play] .entry-options .pp-difficulty::before,body[data-section=play] .entry-options .pp-difficulty::after{display:none!important;content:none!important}
+body[data-section=play] .entry-options .pp-difficulty>label::before{top:12px!important;bottom:auto!important;right:12px}
+body[data-section=play] .entry-options .pp-difficulty>label{justify-content:flex-end!important;gap:8px}
+body[data-section=play] .entry-options select{width:calc(100% - 54px)}
+
+/* ===== 집중 훈련(스파링) ===== */
+body[data-section=sparring] main{padding:clamp(16px,3vh,40px) clamp(12px,2.5vw,32px) 48px!important;max-width:1500px!important;margin-inline:auto!important}
+body[data-section=sparring] main::before,body[data-section=sparring] main::after{display:none!important;content:none!important}
+.sparring{max-width:980px;margin:clamp(8px,3vh,32px) auto;display:grid;gap:18px;color:var(--ink)}
+.sparring .spar-hero{background:var(--glass,#eef1f5);border:3px solid var(--ink);border-radius:22px;box-shadow:var(--pan-shadow,4px 6px 0 rgba(0,0,0,.35)),0 20px 50px rgba(0,0,0,.45);padding:26px 30px;position:relative;overflow:hidden;padding-right:150px}
+.sparring .spar-hero::after{content:"";position:absolute;right:18px;top:50%;width:104px;height:104px;margin-top:-52px;border-radius:50%;border:3px solid var(--ink);background:#fff url('../img/ico/ai.png') center/cover;box-shadow:3px 4px 0 var(--ink)}
+.sparring .spar-eyebrow{display:inline-block;font-size:12px;font-weight:900;letter-spacing:.1em;color:#fff;background:var(--red);padding:3px 10px;border-radius:999px;border:2px solid var(--ink)}
+.sparring .spar-hero h1{margin:10px 0 6px;font-size:clamp(28px,4vw,40px);font-weight:900;color:var(--ink);letter-spacing:-.02em}
+.sparring .spar-hero p{margin:0;font-size:16px;color:#3c4760;line-height:1.5}
+.sparring .spar-lessons{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}
+.sparring .spar-lesson{position:relative;display:flex;flex-direction:column;gap:8px;background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:3px 5px 0 var(--ink),0 14px 30px rgba(0,0,0,.4);padding:20px 18px 18px;min-height:250px;transition:transform .15s}
+.sparring .spar-lesson:hover{transform:translateY(-4px)}
+.sparring .spar-lesson::before{content:"";width:64px;height:64px;border-radius:50%;border:3px solid var(--ink);background:#fff center/cover;box-shadow:2px 3px 0 var(--ink);margin-bottom:4px}
+.sparring .spar-lesson:nth-child(1)::before{background-image:url('../img/ico/rules.png')}
+.sparring .spar-lesson:nth-child(2)::before{background-image:url('../img/ico/ai.png')}
+.sparring .spar-lesson:nth-child(3)::before{background-image:url('../img/ico/deco.png')}
+.sparring .spar-lesson .spar-eyebrow{align-self:flex-start;background:var(--navy);font-size:11px}
+.sparring .spar-lesson h2{margin:2px 0 0;font-size:21px;font-weight:900;color:var(--ink)}
+.sparring .spar-lesson p{margin:0;font-size:15px;line-height:1.5;color:#3c4760;flex:1}
+.sparring .spar-lesson button{margin-top:6px;min-height:46px;padding:10px 14px;border:3px solid var(--ink)!important;border-radius:14px!important;background:linear-gradient(180deg,#ff6a4d 0 55%,#e8341f 55%)!important;color:#fff!important;font-weight:900;font-size:15px;box-shadow:2px 3px 0 var(--ink);text-shadow:0 2px 0 #7a1208;cursor:pointer}
+.sparring .spar-lesson button:hover{filter:brightness(1.07)}
+.sparring .spar-log{background:var(--glass,#eef1f5);border:3px solid var(--ink);border-radius:18px;box-shadow:3px 5px 0 var(--ink);padding:18px 22px}
+.sparring .spar-log h2{margin:0 0 6px;font-size:18px;font-weight:900;color:var(--ink)}
+.sparring .spar-log p{margin:0 0 4px;font-size:15px;color:#3c4760}
+.sparring .spar-log small{font-size:13px;color:#59657a}
+.sparring .spar-next{display:flex;gap:12px;flex-wrap:wrap;justify-content:center}
+.sparring .spar-next a{display:inline-flex;align-items:center;min-height:46px;padding:10px 22px;border:3px solid var(--ink);border-radius:14px;background:#fff;color:var(--ink);font-weight:900;font-size:15px;text-decoration:none;box-shadow:2px 3px 0 var(--ink)}
+.sparring .spar-next a:hover{background:#fff3d6}
+@media(max-width:760px){.sparring .spar-lessons{grid-template-columns:1fr}.sparring .spar-hero{padding-right:30px}.sparring .spar-hero::after{display:none}.sparring .spar-lesson{min-height:0}}
+
+/* 훈련 진행 화면 */
+.spar-session{max-width:1180px;margin:clamp(8px,2vh,24px) auto;display:grid;gap:14px;color:var(--ink)}
+.spar-session .spar-hero{padding:14px 22px!important;padding-right:96px!important;border-radius:18px;background:var(--navy,#17375e)!important;border:3px solid var(--ink);box-shadow:3px 5px 0 var(--ink),0 14px 30px rgba(0,0,0,.4);position:relative;overflow:hidden}
+.spar-session .spar-hero::after{content:"";position:absolute;right:16px;top:50%;width:60px;height:60px;margin-top:-30px;border-radius:50%;border:3px solid #fff;background:#fff url('../img/ico/ai.png') center/cover}
+.spar-session .spar-hero h1{margin:6px 0 2px!important;font-size:24px!important;color:#fff!important}
+.spar-session .spar-hero p{color:#d6e0f0!important;font-size:14px!important}
+.spar-session .spar-hero .spar-eyebrow{background:var(--red)}
+.spar-coach{background:#fff;border:3px solid var(--ink);border-radius:18px;box-shadow:3px 5px 0 var(--ink),0 14px 30px rgba(0,0,0,.4);padding:16px 22px 18px;display:grid;gap:6px}
+.spar-coach .spar-phase{font-size:12px;font-weight:900;color:var(--red);letter-spacing:.06em}
+.spar-coach .spar-step{margin:0;font-size:22px;font-weight:900;color:var(--ink)}
+.spar-coach .spar-instruction{margin:2px 0 0;padding:12px 14px;background:#fff3d6;border:2px solid var(--ink);border-radius:12px;font-size:17px;font-weight:700;line-height:1.55;color:var(--ink)}
+.spar-coach .spar-feedback{margin:0;font-size:15px;font-weight:700;color:#18704a}
+.spar-coach .spar-feedback:empty{display:none}
+.spar-coach .spar-feedback[data-tone=warn],.spar-coach .spar-feedback[data-tone=error]{color:#b3261e}
+.spar-controls{display:flex;gap:10px;flex-wrap:wrap;margin-top:6px}
+.spar-controls .btn,.spar-actions .btn{min-height:42px;padding:8px 16px;border:3px solid var(--ink)!important;border-radius:12px!important;background:#fff!important;color:var(--ink)!important;font-weight:900;font-size:14px;box-shadow:2px 3px 0 var(--ink);cursor:pointer}
+.spar-controls .btn:hover,.spar-actions .btn:hover{background:#fff3d6!important}
+.spar-alternative{background:#fff;border:3px solid var(--ink);border-radius:14px;box-shadow:2px 4px 0 var(--ink);padding:0;color:var(--ink)}
+.spar-alternative summary{padding:11px 16px;font-weight:900;font-size:15px;cursor:pointer;color:var(--ink)}
+.spar-alternative[open] summary{border-bottom:2px solid #dfe5ec}
+.spar-alternative .spar-facts{margin:0;padding:10px 16px 0;font-size:14px;font-weight:700;color:#3c4760}
+.spar-alternative .spar-actions{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:10px;padding:12px 16px 16px}
+.lv-hidden{display:none!important}
+.lv-seg{display:grid;gap:6px;width:calc(100% - 0px);margin-top:4px}
+.lv-seg button{display:flex;flex-direction:column;align-items:flex-start;gap:1px;padding:7px 10px;border:2px solid var(--ink);border-radius:10px;background:#fff;color:var(--ink);cursor:pointer;text-align:left;font-family:inherit}
+.lv-seg button b{font-size:14px;font-weight:900}.lv-seg button small{font-size:11px;font-weight:600;color:#59657a}
+.lv-seg button[aria-checked=true]{background:#fff3d6;border-color:var(--red);box-shadow:2px 2px 0 var(--red)}
+.lv-seg button[aria-checked=true] b::before{content:"✓ ";color:var(--red)}
+body[data-section=play] .entry-options .pp-difficulty>label{min-height:150px;justify-content:flex-start!important;padding-right:60px!important}
+body[data-section=play] .entry-options .pp-difficulty>label::before{top:12px;right:12px}
+body[data-section=play] .entry-options .pp-difficulty{align-items:stretch!important}
+body[data-section=play] .entry-options .pp-difficulty>.kit-inline,body[data-section=play] .entry-options .pp-difficulty>a{min-height:150px}
+
+/* ===== 대전 중 표시: 추천 / 선택 / 대상 ===== */
+@keyframes opRecPulse{0%,100%{box-shadow:0 0 0 3px #ffc933,0 0 14px 4px rgba(255,201,51,.65),0 6px 0 rgba(0,0,0,.25)}50%{box-shadow:0 0 0 3px #ffc933,0 0 26px 10px rgba(255,201,51,.9),0 6px 0 rgba(0,0,0,.25)}}
+@keyframes opBadgeBob{0%,100%{transform:translate(-50%,0)}50%{transform:translate(-50%,-3px)}}
+.board .card:is(.rec,.tutor-focus){outline:0!important;border-radius:8px;position:relative;z-index:3;animation:opRecPulse 1.6s ease-in-out infinite}
+.board .card:is(.rec,.tutor-focus)::after,.board .card.picked::after,.board .card:is(.opt,.tutor-candidate):not(.picked):not(.rec):not(.tutor-focus)::after{position:absolute;left:50%;top:-13px;transform:translate(-50%,0);z-index:9;padding:3px 10px;border:2px solid #1d2433;border-radius:999px;font:900 12px/1.2 inherit;font-family:inherit;letter-spacing:.02em;white-space:nowrap;pointer-events:none;box-shadow:0 2px 0 #1d2433}
+.board .card:is(.rec,.tutor-focus)::after{content:"추천";background:#ffc933;color:#1d2433;animation:opBadgeBob 1.2s ease-in-out infinite}
+.board .card.picked{outline:0!important;box-shadow:0 0 0 4px #17b6e8,0 0 18px 5px rgba(23,182,232,.7)!important;border-radius:8px}
+.board .card.picked::after{content:"✓ 선택";background:#17b6e8;color:#fff;text-shadow:0 1px 0 rgba(0,0,0,.5)}
+.board .card:is(.opt,.tutor-candidate):not(.picked):not(.rec):not(.tutor-focus){outline:3px dashed #ff5a43!important;outline-offset:2px;border-radius:8px}
+.board .card:is(.opt,.tutor-candidate):not(.picked):not(.rec):not(.tutor-focus)::after{content:"대상";background:#ff5a43;color:#fff}
+/* 하단 캡션 중복 제거 */
+.board .bl-caption .bl-mark{display:none!important}
+/* 추천 이대로 시작 버튼 */
+.board .ctrl .tutor-focus::before{content:"추천"!important;display:inline-block;margin-right:6px;padding:1px 8px;border-radius:999px;background:#ffc933;color:#1d2433;font-weight:900;font-size:.85em;border:2px solid #1d2433}
+.board .ctrl .tutor-focus{background:#fff!important;color:#1d2433!important;border:3px solid #1d2433!important;border-radius:12px!important;box-shadow:2px 3px 0 #1d2433!important;font-weight:900;animation:none}
+.board .card:is(.rec,.tutor-focus)::after,.board .card.picked::after,.board .card:is(.opt,.tutor-candidate):not(.picked):not(.rec):not(.tutor-focus)::after{top:auto!important;bottom:26px;font-size:13px!important;padding:4px 12px!important}
+.board .card:is(.rec,.tutor-focus){box-shadow:0 0 0 4px #ffc933,0 0 18px 6px rgba(255,201,51,.8)!important;animation:none!important}
+.board .card:is(.rec,.tutor-focus)::after{animation:none!important}
+/* 모서리 잘림 방지: 안내 줄/버튼 */
+.board .ctrl .prompt,.board .prompt{border:2px solid var(--ink)!important;border-radius:14px!important;overflow:hidden;padding-inline:14px 8px!important;box-sizing:border-box}
+.board .ctrl .prompt button,.board .prompt button{box-shadow:none!important;border-radius:10px!important;margin-block:3px}
+.board .ctrl{border-radius:16px!important}
+/* 상대/내 두웅!! 칸이 0폭이라 판 밖으로 삐져나가던 문제 */
+.play-wrap[data-battle-viewport] .board .side.opp:has(.felt-don:not(:empty)),.play-wrap[data-battle-viewport] .board .side.me:has(.felt-don:not(:empty)){grid-template-columns:auto minmax(0,1fr) minmax(max-content,auto)!important}
+.board .side .don.felt-don:not(:empty){min-width:64px;justify-self:end;margin-inline-end:10px;overflow:visible}
+.board .side .don.felt-don:not(:empty){margin-block-start:8px;align-self:start}
+
+/* ===== 전체 점검 정리 ===== */
+/* 집중 훈련(스파링)은 코치 연습·배우기와 겹쳐서 메뉴에서 숨김 (주소 #/sparring은 유지) */
+a[href="#/sparring"],.spar-next{display:none!important}
+body[data-section=play] .entry-options .pp-difficulty{grid-template-columns:repeat(2,1fr)!important}
+/* 랭킹 */
+body[data-section=ranking] main{padding:clamp(16px,3vh,40px) clamp(12px,2.5vw,32px)!important}
+.rk-lobby{max-width:820px;margin:clamp(8px,3vh,32px) auto!important;background:var(--glass,#eef1f5)!important;border:3px solid var(--ink)!important;border-radius:22px!important;box-shadow:var(--pan-shadow,4px 6px 0 rgba(0,0,0,.35)),0 20px 50px rgba(0,0,0,.45)!important;padding:28px 32px!important;color:var(--ink)}
+.rk-lobby .rk-kicker{display:inline-block;background:var(--red);color:#fff;border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-size:12px;font-weight:900;letter-spacing:.08em}
+.rk-lobby h1{margin:10px 0 6px;font-size:36px;font-weight:900;color:var(--ink)}
+.rk-lobby p{color:#3c4760;font-size:15px}
+.rk-standings{background:#fff;border:3px solid var(--ink)!important;border-radius:14px;padding:16px 18px;font-weight:700;color:var(--ink);margin:14px 0}
+.rk-links{display:flex;gap:12px;flex-wrap:wrap}
+.rk-links a,.rk-links button{display:inline-flex;align-items:center;min-height:44px;padding:8px 20px;border:3px solid var(--ink)!important;border-radius:12px!important;background:#fff!important;color:var(--ink)!important;font-weight:900;font-size:15px;box-shadow:2px 3px 0 var(--ink);text-decoration:none;cursor:pointer}
+.rk-links a:hover,.rk-links button:hover{background:#fff3d6!important}
+/* 배우기 첫 수업(인트로) 색 통일 */
+.intro-film{background:#17253f!important;border:3px solid var(--ink)!important;border-radius:22px!important;box-shadow:var(--pan-shadow,4px 6px 0 rgba(0,0,0,.35)),0 20px 50px rgba(0,0,0,.45)!important}
+/* 카드 사전·옵션 선택칸(select) 통일 */
+main select{appearance:none;-webkit-appearance:none;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8'%3E%3Cpath d='M1 1l5 5 5-5' fill='none' stroke='%231d2433' stroke-width='2'/%3E%3C/svg%3E") no-repeat right 12px center;border:2.5px solid var(--ink)!important;border-radius:12px!important;padding:8px 32px 8px 12px!important;font-weight:800;color:var(--ink)!important;box-shadow:2px 3px 0 var(--ink);cursor:pointer}
+/* 배우기 로드맵의 작은 링크 */
+.rm-body a:not(.btn){display:inline-flex;align-items:center;padding:4px 12px;border:2px solid var(--ink);border-radius:999px;background:#fff;color:var(--ink);font-weight:800;font-size:13px;text-decoration:none}
+#rank-view,main:has(#rank-view),main:has(.rk-lobby){background:transparent!important;border:0!important;box-shadow:none!important}
+body[data-section=play] .entry-options .pp-difficulty>a[href="#/sparring"],main a[href="#/sparring"]{display:none!important}
+body[data-section=play] .entry-options .pp-difficulty>*{min-height:130px}
+
+/* ===== 대전판 오른쪽 패널(CARD VIEW) 쿨 그레이 ===== */
+.play-wrap[data-battle-viewport]>.panel,.play-wrap>.panel{background:var(--paper,#eef1f5)!important;color:var(--ink)!important;border:3px solid var(--ink)!important;border-radius:18px!important;box-shadow:3px 5px 0 var(--ink),0 14px 30px rgba(0,0,0,.4)!important}
+.play-wrap>.panel *{color:inherit}
+.play-wrap>.panel :is(h2,h3,h4,strong,b){color:var(--ink)!important}
+.play-wrap>.panel :is(.pk-eyebrow,small,.mut,.eyebrow){color:var(--red)!important;font-weight:900}
+.play-wrap>.panel a{color:#17375e!important}
+.play-wrap>.panel .chip,.play-wrap>.panel [class*=chip],.play-wrap>.panel [class*=pill],.play-wrap>.panel [class*=tag]{background:#fff;border:2px solid var(--ink);color:var(--ink)!important;box-shadow:none}
+.play-wrap>.panel>details>summary,.play-wrap>.panel button{background:#fff!important;color:var(--ink)!important;border:2.5px solid var(--ink)!important;border-radius:10px!important;box-shadow:2px 3px 0 var(--ink)!important;font-weight:900}
+.play-wrap>.panel>details>summary:hover,.play-wrap>.panel button:hover{background:#fff3d6!important;color:var(--ink)!important}
+.play-wrap>.panel .card-view,.play-wrap>.panel [class*=detail],.play-wrap>.panel [class*=readout]{background:#fff!important;color:var(--ink)!important;border-color:var(--ink)!important}
+.play-wrap>.panel .desk-inspector{background:transparent!important;color:var(--ink)!important}
+.play-wrap>.panel .desk-inspector :is(h2,h3,.dk-name,strong){color:var(--ink)!important}
+.play-wrap>.panel .dk-kw{background:#17375e!important;color:#fff!important}
+.play-wrap>.panel .dk-chip{background:#fff!important;color:var(--ink)!important;border:2px solid var(--ink)!important;font-weight:800}
+.play-wrap>.panel .dk-chip.dk-red{background:var(--red)!important;color:#fff!important}
+.play-wrap>.panel .dk-text{background:#fff8e6!important;color:var(--ink)!important;border:2px solid var(--ink)!important;border-radius:10px}
+.play-wrap>.panel .desk-inspector span[class=""]{background:#e4e9f0!important;color:var(--ink)!important}
+.play-wrap>.panel .desk-inspector{border:0!important;box-shadow:none!important}
+.play-wrap>.panel .desk-inspector :not(.dk-kw):not(.dk-red):not(svg):not(path){color:var(--ink)!important}
+.play-wrap>.panel .desk-inspector :is(.dk-eyebrow,.dk-label,h2:first-child,[class*=eyebrow],[class*=kicker]){color:var(--red)!important;font-weight:900}
+.play-wrap>.panel .desk-inspector :is(h4,[class*=easy] b,summary,.dk-more){color:#17375e!important;font-weight:900}
+.play-wrap>.panel .dk-chips{background:transparent!important;border:0!important;padding:0!important}
+.play-wrap>.panel .dk-chip{border-radius:999px!important}
+.play-wrap>.panel{padding-bottom:12px!important}
+/* 큰 모니터: 대전판이 화면 폭을 쓰도록 */
+body[data-section=play] main:has(.play-wrap),body[data-section=sparring] main:has(.play-wrap){max-width:1900px!important;padding-inline:clamp(8px,1.2vw,28px)!important}
+body.is-home .hub-learn{outline:0!important}
+
+/* ===== 연습 설정 (난이도 · 꾸미기) 재디자인 v2 ===== */
+body[data-section=play] .entry-options{background:#fff!important;border:3px solid var(--ink)!important;border-radius:14px!important}
+body[data-section=play] .entry-options summary{font-size:0!important;padding:12px 18px 4px!important;pointer-events:none;cursor:default}
+body[data-section=play] .entry-options summary::before{content:"연습 설정";font-size:13px;font-weight:900;color:var(--red);letter-spacing:.08em}
+body[data-section=play] .entry-options summary::after{display:none!important}
+body[data-section=play] .entry-options .pp-difficulty{display:grid!important;grid-template-columns:1.15fr 1fr;gap:14px!important;padding:6px 16px 16px!important;align-items:stretch!important}
+body[data-section=play] .entry-options .pp-difficulty>*{min-height:0!important;box-shadow:none!important;transform:none!important}
+body[data-section=play] .entry-options .pp-difficulty>*::before{display:none!important}
+/* 난이도: 라벨 + 좌우 2버튼 */
+body[data-section=play] .entry-options .pp-difficulty>label{display:flex!important;flex-direction:column!important;gap:8px!important;justify-content:flex-start!important;padding:0!important;border:0!important;background:transparent!important;font-size:15px!important;font-weight:900;color:var(--ink)!important}
+body[data-section=play] .lv-seg{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;margin:0!important;border:3px solid var(--ink);border-radius:12px;overflow:hidden;background:#fff;box-shadow:2px 3px 0 var(--ink)}
+body[data-section=play] .lv-seg button{border:0!important;border-radius:0!important;box-shadow:none!important;background:#fff;padding:10px 12px!important;align-items:center!important;text-align:center!important;min-height:64px}
+body[data-section=play] .lv-seg button+button{border-left:3px solid var(--ink)!important}
+body[data-section=play] .lv-seg button b{font-size:15px}
+body[data-section=play] .lv-seg button small{font-size:12px}
+body[data-section=play] .lv-seg button[aria-checked=true]{background:var(--red)!important;box-shadow:none!important}
+body[data-section=play] .lv-seg button[aria-checked=true] :is(b,small){color:#fff!important}
+body[data-section=play] .lv-seg button[aria-checked=true] b::before{content:"✓ ";color:#fff}
+/* 꾸미기: 한 줄 큰 버튼 */
+body[data-section=play] .entry-options .kit-inline{display:flex!important;flex-direction:column!important;justify-content:center!important;align-items:flex-start!important;gap:4px;padding:12px 16px 12px 76px!important;border:3px solid var(--ink)!important;border-radius:12px!important;background:#f4f6f9 url('../img/ico/deco.png') no-repeat 14px center/50px!important;box-shadow:2px 3px 0 var(--ink)!important;font-size:17px!important;font-weight:900;color:var(--ink)!important;text-align:left;align-self:end;min-height:78px!important}
+body[data-section=play] .entry-options .kit-inline::after{content:"카드 뒷면 · 플레이매트 고르기";font-size:12px;font-weight:600;color:#59657a}
+body[data-section=play] .entry-options .kit-inline:hover{background-color:#fff3d6!important}
+@media(max-width:640px){body[data-section=play] .entry-options .pp-difficulty{grid-template-columns:1fr}}
+body[data-section=play] .entry-options .pp-difficulty>label{text-align:left!important;align-items:stretch!important;font-size:0!important}
+body[data-section=play] .entry-options .pp-difficulty>label::before{display:block!important;content:"AI 난이도";font-size:14px;font-weight:900;color:var(--ink);position:static!important;width:auto!important;height:auto!important;border:0!important;background:none!important;margin:0 0 2px!important;border-radius:0!important}
+body[data-section=play] .entry-options .kit-inline{align-self:stretch!important}
+/* AI 연습대전: 제목 줄(PRACTICE·긴 선) 제거 — 위 상단바에 이미 "AI 연습" 표시 */
+body[data-section=play] .practice-gate>.gate-head{display:none!important}
+body[data-section=play] .practice-gate{padding-top:clamp(14px,2.4vw,24px)!important}
+body[data-section=play] .practice-gate .practice-versus{margin-top:0!important}
+body[data-section=play] .practice-gate::before,body[data-section=play] .practice-gate::after{display:none!important;content:none!important}
+
+/* ===== 연습 설정 통합 패널 (op-setup) : 줄마다 [라벨 | 컨트롤], 높이·모서리 통일 ===== */
+body[data-section=play] .practice-gate>.entry-launch,body[data-section=play] .practice-gate>.entry-options{display:none!important}
+body[data-section=play] .op-setup{margin-top:14px;background:#fff;border:3px solid var(--ink);border-radius:16px;padding:6px 18px 18px;box-shadow:2px 3px 0 var(--ink)}
+.op-row{display:grid;grid-template-columns:96px minmax(0,1fr);align-items:center;gap:16px;padding:14px 0;border-bottom:2px dashed #cbd3de}
+.op-lab{font-size:14px;font-weight:900;color:var(--ink)}
+.op-ctl{min-width:0}
+.op-ctl>*{margin:0!important}
+/* 공통 2분할 스위치 */
+body[data-section=play] .op-setup .entry-modes,body[data-section=play] .op-setup .lv-seg{display:grid!important;grid-template-columns:1fr 1fr;gap:0!important;padding:0!important;border:3px solid var(--ink)!important;border-radius:12px!important;overflow:hidden;background:#fff!important;box-shadow:none!important;min-height:60px}
+body[data-section=play] .op-setup .entry-modes legend{display:none!important}
+body[data-section=play] .op-setup .entry-modes label,body[data-section=play] .op-setup .lv-seg button{position:relative;display:flex!important;flex-direction:column!important;align-items:center!important;justify-content:center!important;gap:2px!important;min-height:60px!important;padding:8px 12px!important;margin:0!important;border:0!important;border-radius:0!important;background:#fff!important;box-shadow:none!important;transform:none!important;text-align:center;font-family:inherit;font-size:15px!important;font-weight:900!important;color:var(--ink)!important;cursor:pointer}
+body[data-section=play] .op-setup .entry-modes label::before,body[data-section=play] .op-setup .lv-seg button b::before{display:none!important;content:none!important}
+body[data-section=play] .op-setup .entry-modes label+label,body[data-section=play] .op-setup .lv-seg button+button{border-left:3px solid var(--ink)!important}
+body[data-section=play] .op-setup .entry-modes label::after{font-size:12px;font-weight:600;color:#59657a}
+body[data-section=play] .op-setup .lv-seg button small{font-size:12px;font-weight:600;color:#59657a}
+body[data-section=play] .op-setup .entry-modes label:has(input:checked),body[data-section=play] .op-setup .lv-seg button[aria-checked=true]{background:var(--red)!important;color:#fff!important}
+body[data-section=play] .op-setup .entry-modes label:has(input:checked)::after,body[data-section=play] .op-setup .lv-seg button[aria-checked=true] small{color:#ffe3dc!important}
+body[data-section=play] .op-setup .lv-seg button[aria-checked=true] b{color:#fff!important}
+body[data-section=play] .op-setup .entry-modes input{position:absolute;opacity:0;pointer-events:none}
+/* 꾸미기 버튼: 같은 높이·테두리 */
+body[data-section=play] .op-setup .kit-inline{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:12px;width:100%;min-height:60px!important;padding:8px 16px 8px 14px!important;border:3px solid var(--ink)!important;border-radius:12px!important;background:#fff!important;box-shadow:none!important;font-size:15px!important;font-weight:900;color:var(--ink)!important;cursor:pointer;text-align:left}
+body[data-section=play] .op-setup .kit-inline::before{content:"";flex:none;width:36px;height:36px;border-radius:50%;border:2px solid var(--ink);background:#fff url('../img/ico/deco.png') center/cover}
+body[data-section=play] .op-setup .kit-inline::after{content:"카드 뒷면 · 플레이매트 고르기";font-size:12px;font-weight:600;color:#59657a;margin-left:auto}
+body[data-section=play] .op-setup .kit-inline:hover,body[data-section=play] .op-setup .entry-modes label:not(:has(input:checked)):hover,body[data-section=play] .op-setup .lv-seg button[aria-checked=false]:hover{background:#fff3d6!important}
+.op-go{padding-top:16px}
+body[data-section=play] .op-go #go{display:flex!important;width:100%!important;align-items:center;justify-content:center;gap:10px;min-height:60px!important;font-size:20px!important;border-radius:14px!important}
+@media(max-width:640px){.op-row{grid-template-columns:1fr;gap:8px}}
+
+/* ===== 안쪽 화면 상단 바 제거: 로비로 버튼만 떠 있는 형태 ===== */
+body:not(.is-home) .top{background:transparent!important;border:0!important;box-shadow:none!important;backdrop-filter:none!important;pointer-events:none;position:sticky;top:0;z-index:60}
+body:not(.is-home) .top::before,body:not(.is-home) .top::after{display:none!important}
+body:not(.is-home) .top .logo,body:not(.is-home) .top .shell-title,body:not(.is-home) .top nav{display:none!important}
+body:not(.is-home) .top .shell-back{pointer-events:auto;position:fixed;left:clamp(12px,1.6vw,28px);top:12px;z-index:70;box-shadow:2px 3px 0 var(--ink),0 6px 16px rgba(0,0,0,.45)}
+body:not(.is-home) header.top{background:transparent!important;border-bottom:0!important;box-shadow:none!important}
+
+/* ===== 연습 설정 심플 v3: 선 최소화, 같은 높이·같은 폭, 채움색으로 구분 ===== */
+body[data-section=play] .op-setup{border:2px solid var(--ink)!important;box-shadow:none!important;padding:8px 22px 22px!important}
+body[data-section=play] .op-row{grid-template-columns:90px minmax(0,1fr)!important;border-bottom:0!important;padding:10px 0!important;gap:20px!important}
+body[data-section=play] .op-lab{font-size:15px!important;color:#59657a!important;font-weight:800!important}
+body[data-section=play] .op-setup .entry-modes,body[data-section=play] .op-setup .lv-seg{border:0!important;border-radius:12px!important;background:#e8ecf2!important;gap:4px!important;padding:4px!important;min-height:56px!important}
+body[data-section=play] .op-setup .entry-modes label,body[data-section=play] .op-setup .lv-seg button{border:0!important;border-left:0!important;border-radius:9px!important;background:transparent!important;min-height:48px!important;font-size:15px!important;color:#3c4760!important}
+body[data-section=play] .op-setup .entry-modes label+label,body[data-section=play] .op-setup .lv-seg button+button{border-left:0!important}
+body[data-section=play] .op-setup .entry-modes label::after,body[data-section=play] .op-setup .lv-seg button small{font-size:12px!important;font-weight:600!important;color:#6b778c!important}
+body[data-section=play] .op-setup .entry-modes label:has(input:checked),body[data-section=play] .op-setup .lv-seg button[aria-checked=true]{background:var(--red)!important;color:#fff!important;box-shadow:0 2px 0 #a8200f!important}
+body[data-section=play] .op-setup .entry-modes label:has(input:checked)::after,body[data-section=play] .op-setup .lv-seg button[aria-checked=true] small{color:#ffe3dc!important}
+body[data-section=play] .op-setup .lv-seg button[aria-checked=true] b{color:#fff!important}
+body[data-section=play] .op-setup .entry-modes label:not(:has(input:checked)):hover,body[data-section=play] .op-setup .lv-seg button[aria-checked=false]:hover{background:#d9e0ea!important}
+body[data-section=play] .op-setup .kit-inline{border:0!important;border-radius:12px!important;background:#e8ecf2!important;min-height:56px!important;padding:6px 16px 6px 10px!important;box-shadow:none!important}
+body[data-section=play] .op-setup .kit-inline::before{border:0!important;width:40px;height:40px}
+body[data-section=play] .op-setup .kit-inline:hover{background:#d9e0ea!important}
+body[data-section=play] .op-go{padding-top:14px!important}
+body[data-section=play] .op-go #go{box-shadow:0 3px 0 #a8200f!important;border:0!important}
+
+/* ===== 연습 설정 v4: 틀 없이 2열 + 꾸미기는 모서리 작은 버튼 ===== */
+body[data-section=play] .practice-gate{position:relative}
+body[data-section=play] .op-setup{border:0!important;background:transparent!important;box-shadow:none!important;padding:0!important;margin-top:16px!important}
+body[data-section=play] .op-cols{display:grid;grid-template-columns:1fr 1fr;gap:18px}
+body[data-section=play] .op-col{display:flex;flex-direction:column;gap:8px;min-width:0}
+body[data-section=play] .op-col .op-lab{font-size:13px!important;font-weight:900!important;color:#59657a!important;letter-spacing:.02em;white-space:nowrap}
+body[data-section=play] .op-col>*:not(.op-lab){margin:0!important}
+body[data-section=play] .op-row{display:none!important}
+body[data-section=play] .op-go{padding-top:18px!important}
+body[data-section=play] .op-go #go{min-height:64px!important;font-size:22px!important}
+/* 꾸미기: 패널 오른쪽 위의 작은 알약 */
+body[data-section=play] .practice-gate>.op-kit{position:absolute;top:-16px;right:20px;z-index:5;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;min-height:0!important;padding:7px 14px 7px 8px!important;border:2px solid var(--ink)!important;border-radius:999px!important;background:#fff!important;color:var(--ink)!important;font-size:13px!important;font-weight:900;box-shadow:2px 3px 0 var(--ink)!important;cursor:pointer}
+body[data-section=play] .practice-gate>.op-kit::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:#fff url('../img/ico/deco.png') center/cover;flex:none;margin:0}
+body[data-section=play] .practice-gate>.op-kit::after{display:none!important}
+body[data-section=play] .practice-gate>.op-kit:hover{background:#fff3d6!important}
+@media(max-width:640px){body[data-section=play] .op-cols{grid-template-columns:1fr}}
+body[data-section=play] .op-setup .entry-modes,body[data-section=play] .op-setup .lv-seg{background:#dbe2ec!important}
+body[data-section=play] .op-setup .entry-modes label:not(:has(input:checked)):hover,body[data-section=play] .op-setup .lv-seg button[aria-checked=false]:hover{background:#cdd6e3!important}
+/* 카드 뒷면·판 배경 바꾸기: 시작 버튼 아래 보조 링크 */
+body[data-section=play] .op-go .op-kit{position:static!important;display:flex!important;align-items:center;justify-content:center;gap:8px;width:auto!important;margin:12px auto 0!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#3c4760!important;font-size:14px!important;font-weight:800!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer}
+body[data-section=play] .op-go .op-kit::before{content:"";width:28px;height:28px;border-radius:50%;border:2px solid var(--ink);background:#fff url('../img/ico/deco.png') center/cover;flex:none}
+body[data-section=play] .op-go .op-kit:hover{background:#dbe2ec!important}
+body[data-section=play] .op-go .op-kit::after{display:none!important;content:none!important}
+
+/* ===== 연습 설정 v5: 한 줄 커맨드 바 (설명 제거, 컴팩트) ===== */
+body[data-section=play] .op-setup{margin-top:14px!important}
+body[data-section=play] .op-bar{display:flex!important;align-items:center;gap:18px;padding:14px 16px;background:#17375e;border-radius:16px;box-shadow:0 4px 0 #0e2340}
+body[data-section=play] .op-cols{display:flex!important;gap:20px;flex:1;min-width:0}
+body[data-section=play] .op-col{flex-direction:row!important;align-items:center;gap:10px!important}
+body[data-section=play] .op-col .op-lab{color:#9fb3d1!important;font-size:12px!important;font-weight:800!important}
+body[data-section=play] .op-setup .entry-modes,body[data-section=play] .op-setup .lv-seg{display:flex!important;gap:3px!important;padding:3px!important;min-height:0!important;background:rgba(255,255,255,.12)!important;border-radius:11px!important}
+body[data-section=play] .op-setup .entry-modes label,body[data-section=play] .op-setup .lv-seg button{min-height:38px!important;padding:6px 14px!important;color:#d6e0f0!important;font-size:14px!important;border-radius:8px!important;white-space:nowrap;flex-direction:row!important}
+body[data-section=play] .op-setup .entry-modes label::after,body[data-section=play] .op-setup .lv-seg button small{display:none!important}
+body[data-section=play] .op-setup .entry-modes label:has(input:checked),body[data-section=play] .op-setup .lv-seg button[aria-checked=true]{background:#fff!important;color:var(--ink)!important;box-shadow:none!important}
+body[data-section=play] .op-setup .lv-seg button[aria-checked=true] b{color:var(--ink)!important}
+body[data-section=play] .op-setup .entry-modes label:not(:has(input:checked)):hover,body[data-section=play] .op-setup .lv-seg button[aria-checked=false]:hover{background:rgba(255,255,255,.18)!important;color:#fff!important}
+body[data-section=play] .op-go{padding:0!important;flex:none}
+body[data-section=play] .op-go #go{width:auto!important;min-width:170px;min-height:50px!important;font-size:18px!important;padding:0 22px!important}
+body[data-section=play] .op-foot{display:flex;justify-content:center;margin-top:8px}
+body[data-section=play] .op-foot .op-kit{margin:0!important}
+@media(max-width:900px){body[data-section=play] .op-bar{flex-direction:column;align-items:stretch}body[data-section=play] .op-cols{flex-direction:column}}
+body[data-section=play] .op-foot .op-kit{position:static!important;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#3c4760!important;font-size:14px!important;font-weight:800!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0!important}
+body[data-section=play] .op-foot .op-kit::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:#fff url('../img/ico/deco.png') center/cover;flex:none}
+body[data-section=play] .op-foot .op-kit::after{display:none!important;content:none!important}
+body[data-section=play] .op-foot .op-kit:hover{background:#dbe2ec!important}
+/* 라벨을 스위치 위로: 읽히는 크기와 대비 */
+body[data-section=play] .op-col{flex-direction:column!important;align-items:flex-start!important;gap:6px!important}
+body[data-section=play] .op-col .op-lab{color:#c5d3ea!important;font-size:13px!important;font-weight:900!important;letter-spacing:.02em;padding-left:2px}
+body[data-section=play] .op-bar{padding:12px 16px 14px!important;align-items:flex-end!important}
+body[data-section=play] .op-go #go{min-height:54px!important}
+
+/* ===== v6 레이아웃 ===== */
+body[data-section=play] .practice-gate.op6 .op-setup{display:none!important}
+body[data-section=play] .practice-gate.op6 .practice-versus{position:relative}
+body[data-section=play] .practice-versus .op-lv{position:absolute!important;right:26px;bottom:18px;display:flex!important;gap:3px!important;padding:3px!important;border:0!important;border-radius:11px!important;background:rgba(0,0,0,.35)!important;box-shadow:none!important;min-height:0!important;width:auto!important;z-index:4}
+body[data-section=play] .practice-versus .op-lv button{min-height:34px!important;padding:5px 14px!important;border:0!important;border-left:0!important;border-radius:8px!important;background:transparent!important;color:#f0d9d9!important;font-size:13px!important;font-weight:900!important;flex-direction:row!important;white-space:nowrap}
+body[data-section=play] .practice-versus .op-lv button small{display:none!important}
+body[data-section=play] .practice-versus .op-lv button b::before{display:none!important;content:none!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=true]{background:#fff!important;color:var(--ink)!important;box-shadow:none!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=true] b{color:var(--ink)!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=false]:hover{background:rgba(255,255,255,.18)!important;color:#fff!important}
+/* 시작 카드 2장 */
+body[data-section=play] .op-start{display:grid;grid-template-columns:1fr 1fr;gap:14px;margin-top:14px}
+body[data-section=play] .op-startbtn{position:relative;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:3px;min-height:84px;padding:14px 56px 14px 22px;border:0;border-radius:16px;cursor:pointer;text-align:left;font-family:inherit;transition:transform .12s,filter .12s}
+body[data-section=play] .op-startbtn b{font-size:21px;font-weight:900}
+body[data-section=play] .op-startbtn small{font-size:13px;font-weight:600;opacity:.85}
+body[data-section=play] .op-startbtn i{position:absolute;right:20px;top:50%;transform:translateY(-50%);width:34px;height:34px;border-radius:50%;display:grid;place-items:center;font-style:normal;font-weight:900;font-size:18px}
+body[data-section=play] .op-startbtn:hover{transform:translateY(-2px);filter:brightness(1.06)}
+body[data-section=play] .op-startbtn.coach{background:var(--red);color:#fff;box-shadow:0 4px 0 #a8200f}
+body[data-section=play] .op-startbtn.coach i{background:#fff;color:var(--red)}
+body[data-section=play] .op-startbtn.plain{background:#17375e;color:#fff;box-shadow:0 4px 0 #0e2340}
+body[data-section=play] .op-startbtn.plain i{background:#fff;color:#17375e}
+body[data-section=play] .op-foot2{display:flex;justify-content:center;margin-top:10px}
+body[data-section=play] .op-foot2 .op-kit{position:static!important;display:inline-flex!important;align-items:center;gap:8px;width:auto!important;padding:6px 14px!important;border:0!important;border-radius:999px!important;background:transparent!important;box-shadow:none!important;color:#3c4760!important;font-size:14px!important;font-weight:800!important;text-decoration:underline;text-underline-offset:3px;cursor:pointer;min-height:0!important}
+body[data-section=play] .op-foot2 .op-kit::before{content:"";width:26px;height:26px;border-radius:50%;border:2px solid var(--ink);background:#fff url('../img/ico/deco.png') center/cover;flex:none}
+body[data-section=play] .op-foot2 .op-kit::after{display:none!important;content:none!important}
+@media(max-width:640px){body[data-section=play] .op-start{grid-template-columns:1fr}}
+body[data-section=play] .op-startbtn{top:auto!important;left:auto!important;right:auto!important;bottom:auto!important;margin:0!important;width:100%}
+body[data-section=play] .op-startbtn i{right:20px!important;top:50%!important}
+/* 난이도: AI 쪽 왼쪽 위, 작게 */
+body[data-section=play] .practice-versus .op-lv{right:auto!important;bottom:auto!important;top:14px!important;left:calc(50% + 34px)!important;padding:2px!important;border-radius:999px!important;background:rgba(0,0,0,.4)!important}
+body[data-section=play] .practice-versus .op-lv button{min-height:26px!important;padding:3px 12px!important;border-radius:999px!important;font-size:12px!important}
+/* v7: 상대 덱 변경 아래 "난이도 [쉬움|어려움]" */
+body[data-section=play] .practice-versus .op-lv{top:auto!important;left:auto!important;right:26px!important;bottom:16px!important;display:flex!important;align-items:center;gap:8px!important;padding:3px 3px 3px 12px!important;border-radius:999px!important;background:rgba(0,0,0,.45)!important}
+body[data-section=play] .practice-versus .op-lv::before{content:"난이도";font-size:13px;font-weight:900;color:#fff;margin-right:2px}
+body[data-section=play] .practice-versus .op-lv button{min-height:30px!important;padding:4px 14px!important;font-size:13px!important}
+/* v8: 상대 덱 변경 버튼과 같은 결의 알약, 어두운 판 제거 */
+body[data-section=play] .practice-versus .op-lv{right:45px!important;bottom:22px!important;gap:6px!important;padding:0!important;background:transparent!important;border-radius:0!important}
+body[data-section=play] .practice-versus .op-lv::before{font-size:13px;font-weight:800;color:#ffe3dc;margin-right:4px;text-shadow:0 1px 2px rgba(0,0,0,.6)}
+body[data-section=play] .practice-versus .op-lv button{min-height:32px!important;padding:4px 14px!important;border:2px solid rgba(255,255,255,.85)!important;border-radius:999px!important;background:rgba(0,0,0,.18)!important;color:#fff!important;font-size:13px!important;text-shadow:0 1px 2px rgba(0,0,0,.5)}
+body[data-section=play] .practice-versus .op-lv button b{color:inherit!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=true]{background:#fff!important;border-color:#fff!important;color:var(--ink)!important;text-shadow:none}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=true] b{color:var(--ink)!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=false]:hover{background:rgba(255,255,255,.25)!important}
+/* v9: AI 쪽 바닥에 붙은 각진 스트립 (배너의 사각 태그와 같은 언어) */
+body[data-section=play] .practice-versus .op-lv{left:50%!important;right:0!important;bottom:0!important;top:auto!important;width:50%!important;display:grid!important;grid-template-columns:auto 1fr 1fr;gap:0!important;padding:0!important;border-radius:0!important;background:rgba(10,12,22,.55)!important;border-top:2px solid rgba(255,255,255,.35)!important}
+body[data-section=play] .practice-versus .op-lv::before{display:flex;align-items:center;padding:0 16px;font-size:12px;font-weight:900;letter-spacing:.08em;color:#ffd24a;margin:0;text-shadow:none;border-right:2px solid rgba(255,255,255,.25)}
+body[data-section=play] .practice-versus .op-lv button{min-height:40px!important;padding:6px 10px!important;border:0!important;border-left:0!important;border-radius:0!important;background:transparent!important;color:#f3dede!important;font-size:14px!important;font-weight:900!important;text-shadow:none!important}
+body[data-section=play] .practice-versus .op-lv button+button{border-left:2px solid rgba(255,255,255,.25)!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=true]{background:#ffc933!important;color:#1d2433!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=true] b{color:#1d2433!important}
+body[data-section=play] .practice-versus .op-lv button[aria-checked=false]:hover{background:rgba(255,255,255,.14)!important}
+body[data-section=play] .practice-versus .op-lv button{justify-content:center!important;text-align:center!important}
+body[data-section=play] .practice-versus .op-lv::before{min-width:84px;justify-content:center}
