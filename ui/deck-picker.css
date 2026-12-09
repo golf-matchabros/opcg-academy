@@ -1,0 +1,64 @@
+/* 덱 고르기: 표 대신 큰 그림 타일 + 탭 */
+.practice-picker .pp-tabs{display:flex;flex-wrap:wrap;gap:8px;padding:12px clamp(12px,2.2vw,22px) 0}
+.practice-picker .pp-tabs button{padding:8px 14px;border:2px solid #1b3a5c;border-radius:999px;background:#fffaf0;color:#1b2a3a;font-weight:900;font-size:14px;cursor:pointer}
+.practice-picker .pp-tabs button em{font-style:normal;margin-left:4px;padding:1px 7px;border-radius:999px;background:#e6edf5;font-size:12px}
+.practice-picker .pp-tabs button[aria-selected=true]{background:#1b3a5c;color:#fff}.practice-picker .pp-tabs button[aria-selected=true] em{background:#ffd23f;color:#1b2a3a}
+.practice-picker .pp-tools{grid-template-columns:1fr!important}
+.practice-picker .pp-grid{grid-template-columns:repeat(auto-fill,minmax(150px,1fr))!important;gap:14px!important}
+.practice-picker .pp-tile{position:relative;display:grid;gap:4px;padding:8px 8px 10px;border:3px solid #1b3a5c;border-radius:14px;background:#fffaf0;box-shadow:0 4px 0 #1b3a5c;text-align:left;cursor:pointer;transition:transform .12s}
+.practice-picker .pp-tile:hover{transform:translateY(-3px)}
+.practice-picker .pp-tile img{border-radius:8px;box-shadow:0 3px 8px #0a2a4a66}
+.practice-picker .pp-tile strong{font-size:15px;line-height:1.25}
+.practice-picker .pp-tile em{font-style:normal;font-size:12px;font-weight:700;color:#5a6877}
+.practice-picker .pp-tile[data-main]::after{content:"대표";position:absolute;top:-8px;right:-6px;padding:2px 9px;border-radius:999px;background:#d7191f;color:#fff;border:2px solid #fff;font-size:12px;font-weight:900}
+.practice-picker .pp-tile[aria-pressed=true]{background:#ffe9a8;outline:3px solid #d7191f;outline-offset:2px}
+/* 친구 대전 화면의 덱 선택 타일 */
+.dk-wrap{align-content:start}
+.dk-tile{display:flex;gap:14px;align-items:center;width:100%;padding:8px 14px 8px 8px;border:2px solid #1b3a5c;border-radius:12px;background:#fff;color:#1b2a3a;text-align:left;cursor:pointer;box-shadow:0 3px 0 #1b3a5c}
+.dk-tile img{width:62px;border-radius:6px;box-shadow:0 2px 6px #0a2a4a66}
+.dk-tile span{display:grid;gap:2px}.dk-tile small{font-size:12px;font-weight:900;color:#c4161c}.dk-tile b{font-size:17px;font-weight:900}.dk-tile i{font-style:normal;font-size:12.5px;font-weight:700;color:#1b5fa0}
+/* 내 덱 보관함: 목록 → 그림 타일 */
+.dw-shelf{display:grid!important;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:14px}
+.dw-shelf-row{position:relative;display:grid!important;grid-template-columns:72px 1fr;grid-template-areas:"img txt" "act act";gap:8px 12px;align-items:center;padding:10px!important;border:3px solid #1b3a5c!important;border-radius:14px!important;background:#fffaf0!important;box-shadow:0 4px 0 #1b3a5c}
+.dw-shelf-row .sh-img{grid-area:img;width:72px;border-radius:6px;box-shadow:0 2px 6px #0a2a4a66}
+.dw-shelf-row>div:first-of-type{grid-area:txt;min-width:0}
+.dw-shelf-row strong{display:block;font-size:17px;font-weight:900;line-height:1.25}
+.dw-shelf-row small{display:block;font-size:12.5px;font-weight:700;color:#5a6877}
+.dw-shelf-row .sh-badge{position:absolute;top:-9px;right:-6px;padding:2px 10px;border-radius:999px;border:2px solid #fff;color:#fff;background:#8a96a3;font-size:12px;font-weight:900}
+.dw-shelf-row .sh-badge.main{background:#d7191f}.dw-shelf-row .sh-badge.ok{background:#1b8a4a}
+.dw-shelf-row .sh-actions{grid-area:act;display:flex;gap:8px}.dw-shelf-row button{flex:1}
+.practice-picker .pp-tools label:has(select){display:none!important}
+body[data-route=room] .filters{align-items:start!important}
+
+/* ===== 내 덱 보관함 (포켓몬식: 덱 얼굴 = 리더 카드 한 장) ===== */
+body[data-route=workshop] .dw-library,body[data-route=workshop] .dw-entry{display:none!important}
+body[data-route=workshop]:not([data-editing]) .dw-editor{display:none!important}
+.md-shelf h2{margin:6px 0 4px;font-size:24px;font-weight:900}
+.md-hint{margin:0 0 14px;color:#5a6877;font-weight:700;font-size:14px}
+.md-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:18px;padding:8px 6px 14px}
+.md-deck{position:relative;display:grid;gap:8px;padding:8px 8px 12px;border:3px solid #1b3a5c;border-radius:14px;background:#fffaf0;color:#1b2a3a;text-align:center;cursor:pointer;box-shadow:0 4px 0 #1b3a5c;transition:transform .12s}
+.md-deck:hover,.md-deck:focus-visible{transform:translateY(-4px);outline:0}
+.md-deck img{width:100%;border-radius:8px;box-shadow:0 3px 8px #0a2a4a66}
+.md-deck strong{font-size:15px;font-weight:900;line-height:1.25;word-break:keep-all}
+.md-deck[data-main]{background:#ffe9a8;outline:3px solid #d7191f;outline-offset:2px}
+.md-deck[data-draft] img{filter:grayscale(.6);opacity:.8}
+.md-badge{position:absolute;top:-10px;right:-8px;padding:2px 10px;border-radius:999px;background:#8a96a3;color:#fff;border:2px solid #fff;font-style:normal;font-size:12px;font-weight:900}.md-badge.main{background:#d7191f}
+.md-add{align-content:center;justify-items:center;min-height:200px;border-style:dashed;background:#f2f7fc;box-shadow:none}
+.md-add .md-plus{display:grid;place-items:center;width:56px;height:56px;border-radius:50%;background:#1b3a5c;color:#ffd23f;font-size:32px;font-weight:900}
+.md-add small{font-size:12px;font-weight:700;color:#5a6877}
+.md-back{margin:0 0 12px;padding:8px 14px;border:2px solid #1b3a5c;border-radius:10px;background:#fff;color:#1b2a3a;font-weight:900;cursor:pointer}
+.md-sheet{width:min(440px,92vw);padding:0;border:3px solid #1b3a5c;border-radius:18px;background:#fffaf0;color:#1b2a3a;box-shadow:0 8px 0 #1b3a5c}
+.md-sheet::backdrop{background:#061325cf}
+.md-sheet{display:grid;grid-template-columns:130px 1fr;gap:16px;padding:18px}
+.md-sheet[open]{display:grid}
+.md-sheet img{width:100%;border-radius:8px;box-shadow:0 3px 8px #0a2a4a66}
+.md-sheet h3{margin:0 0 4px;font-size:20px;font-weight:900}.md-sub{margin:0 0 12px;font-size:13px;font-weight:700;color:#5a6877}
+.md-act{display:grid;gap:8px}.md-act button,.md-close{padding:10px;border:2px solid #1b3a5c;border-radius:10px;background:#fff;font-size:15px;font-weight:900;color:#1b2a3a;cursor:pointer}
+.md-act button:first-child{background:#d7191f;color:#fff}.md-act button:disabled{opacity:.5}.md-act .danger{color:#c4161c}.md-close{margin-top:8px;width:100%;background:#eef3f8}
+.md-toast{position:fixed;left:50%;bottom:36px;transform:translateX(-50%);z-index:99999;padding:12px 22px;border-radius:999px;background:#1b3a5c;color:#fff;font-weight:900;box-shadow:0 6px 18px #0006}
+/* 대전용 간단 선택 창: 리더 카드 + 별칭만 */
+.practice-picker.pp-simple .pp-tools,.practice-picker.pp-simple .pp-note,.practice-picker.pp-simple .pp-tabs{display:none!important}
+.practice-picker.pp-simple .pp-tile small,.practice-picker.pp-simple .pp-tile em{display:none}
+.practice-picker.pp-simple .pp-tile{text-align:center}
+.practice-picker .pp-add{padding:12px 18px;border:3px solid #1b3a5c;border-radius:12px;background:#ffd23f;color:#1b2a3a;font-size:16px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #1b3a5c}
+@media(max-width:520px){.md-sheet{grid-template-columns:90px 1fr}}
