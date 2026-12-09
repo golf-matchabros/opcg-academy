@@ -10,7 +10,7 @@ export function roleOf(db, c) {
   const kws = (eff.keywords || []).map(k => KW[k]).filter(Boolean);
   const type = { character: '캐릭터', event: '이벤트', stage: '스테이지', leader: '리더' }[c.type];
   let s = `${type} · 코스트 ${c.cost ?? '-'}`;
-  if (c.type === 'character') s += ` · 파워 ${c.power}`;
+  if (c.type === 'character' && c.power != null) s += ` · 파워 ${c.power}`;
   if (c.counter) s += ` · 카운터 +${c.counter}`;
   if (kws.length) s += ` · ${kws.join('/')}`;
   const timings = new Set(eff.abilities.map(a => a.timing));

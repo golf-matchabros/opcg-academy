@@ -34,3 +34,7 @@
 .ifa-phase{animation:ifa-step 1.05s ease-in-out calc(var(--i) * .75s) both}@keyframes ifa-step{0%,100%{background:#163b3b;transform:none}45%,65%{background:#385b4f;transform:translateY(-5%);border-color:#f4d494}}
 [data-paused="true"] .ifa *,[data-paused="true"] .ifa *::before,[data-paused="true"] .ifa *::after{animation-play-state:paused!important}
 @media(prefers-reduced-motion:reduce){.ifa *,.ifa *::before,.ifa *::after{animation:none!important;transition:none!important}}
+
+.ifa-effect .ifa-readout strong{font-size:clamp(19px,6.6cqw,41px)}
+
+.ifa-back.ifa-donback{background:#e7e4d6;color:#151c20}.ifa-back.ifa-donback i{color:#1d2528;border-color:#242c2e;font:700 clamp(9px,2.6cqw,16px)/1 system-ui}

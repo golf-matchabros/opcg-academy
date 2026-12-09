@@ -4,6 +4,8 @@ import * as E from '../engine/core.js?v=202612020300';
 import { actionText, condText, explainAbility, explainKeyword, targetText } from '../engine/explain.js?v=202612020300';
 import { cardCaution } from './rule-cautions.js?v=202612020300';
 
+import { cardProse } from './easy.js?v=202612020300';
+
 const noMain = {play:[], attack:[], activate:[], attachDon:false};
 const field = (P,u) => u === P.leader || P.chars.includes(u) || u === P.stage;
 const combat = (P,u) => u === P.leader || P.chars.includes(u);
@@ -16,7 +18,7 @@ const visibleName = (G,db,u,p) => {
   return db.cards.get(i.no)?.name || '';
 };
 const names = (G,db,ids,p) => { const vals=ids.slice(0,2).map(u=>visibleName(G,db,u,p)).filter(Boolean);return vals.length ? vals.join(', ')+(ids.length>2?` 외 ${ids.length-2}장`:'') : ''; };
-function cleanCondition(c) { const text=condText(c); return /[{}]/.test(text) ? (c.raw || '카드에 적힌 조건') : text; }
+function cleanCondition(c) { return cardProse(condText(c)) || cardProse(c?.raw, '카드에 적힌 조건'); }
 function costs(G,db,ab,ctx) {
   return (ab.cost || []).map(a=>{
     if (a.do==='returnDon') return `두웅!! −${a.n||1}: 필드에서 ${a.n||1}장을 두웅!! 덱으로 돌려요. 눕히는 비용과 달라요 (필드에 ${pool(G,ctx.p)}장). 여러 곳에 있다면 누운 두웅!!, 서 있는 두웅!!, 부여된 두웅!! 중에서 직접 골라요.`;
@@ -39,7 +41,7 @@ function abilityRow(G,db,uid,p,c,ab,now,allowed,caution) {
   const lines=[ex.when]; if(ex.condition)lines.push('조건: '+cleanCondition(ab.condition));
   if(ab.cost?.length)lines.push('효과 비용: '+costs(G,db,ab,ctx));
   if(ex.result && !ex.manual)lines.push('카드 효과: '+ex.result);
-  if(ex.manual)lines.push('카드 원문: '+(ab.src || ex.result));
+  if(ex.manual)lines.push(cardProse(ab.src) ? '카드 원문: '+ab.src : cardProse(ex.result, '효과 내용은 카드 원문을 확인하세요.'));
   if(ab.optional && now)lines.push('선택 효과라서 비용을 내거나 효과를 쓰지 않아도 돼요.');
   let reason='', warn='';
   if(ab.timing==='replacement' || E.isManualEventTiming(ab.timing)) warn='이 타이밍을 게임이 자동으로 처리하지 않아요.';

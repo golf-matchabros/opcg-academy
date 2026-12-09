@@ -12,8 +12,16 @@ const SWAP = [
   [/이번 턴 동안/g, '이번 턴이 끝날 때까지'], [/이번 배틀 동안/g, '이번 배틀(싸움 1번) 동안만'], [/룰상,?/g, '규칙상'],
 ];
 export function easyKo(t) { let s = String(t || ''); for (const [a, b] of SWAP) s = s.replace(a, b); return s; }
+// A manual/legacy event can contain a serialized rule instead of printed text.
+// Do not guess at its meaning, or display only the safe-looking half of an effect.
+export function cardProse(value, fallback = '') {
+  if (value == null || value === '') return fallback;
+  if (typeof value !== 'string' || /\{\s*(?:"|\})|\[object Object\]|\bg\d+_[A-Za-z]|\b(?:undefined|null|NaN)\b|^[a-z]+[A-Z]\w*$/.test(value)) return fallback;
+  return value;
+}
 export function easySentence(sentence) {
-  return String(sentence || '').replace(/미지원 효과: "([^"]+)"/g, (m, x) => `미지원 효과: "${easyKo(x)}"`);
+  if (!sentence) return '';
+  return cardProse(sentence, '효과 내용은 카드 원문을 확인하세요.').replace(/미지원 효과: "([^"]+)"/g, (m, x) => `미지원 효과: "${easyKo(x)}"`);
 }
 
 // 용어 툴팁: 텍스트 안의 용어에 점선 밑줄 + 마우스 올리면 뜻

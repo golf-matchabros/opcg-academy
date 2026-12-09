@@ -1,6 +1,6 @@
 import { effectsOf } from '../engine/core.js?v=202612020300';
 import { explainAbility, explainKeyword } from '../engine/explain.js?v=202612020300';
-import { easySentence } from './easy.js?v=202612020300';
+import { cardProse, easySentence } from './easy.js?v=202612020300';
 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const short = (s, n = 100) => s.length > n ? s.slice(0, n - 1) + '…' : s;
@@ -62,7 +62,7 @@ export function collectEffects(events, b, previous = []) {
       const counter = e.t === 'counter';
       let ex;
       if (ab) { try { ex = explainAbility({...ab, cost:ab.cost || [],steps:ab.steps || []}, c); } catch { /* prefer source over guessing */ } }
-      const raw = counter ? `카운터 +${e.amount}` : e.src || ab?.src || (timing === 'trigger' ? c?.trigger : '') || e.text || '';
+      const raw = counter ? `카운터 +${e.amount}` : cardProse(e.src) || cardProse(ab?.src) || (timing === 'trigger' && cardProse(c?.trigger)) || cardProse(e.text);
       const expected = counter ? `이번 배틀 동안 방어 카드의 파워를 ${e.amount} 올려요.` : easySentence(ex?.result || raw || '효과 내용은 카드 원문을 확인하세요.');
       const r = { uid:e.uid, p, no, perspective:p === b.me ? '내 기준' : b.o?.mode === 'practice' ? 'AI 기준' : '상대 기준', name:c?.name || '카드', who:side(p,b.me), timing, when:ex?.when || ({trigger:'라이프에서 트리거 발동',counter:'상대 어택의 카운터 스텝',manual:'미지원 단계'}[timing] || '효과 발동'), expected, raw,
         rules:(ex?.steps || []).filter(s => !s.label.startsWith('효과') && s.label !== '언제'), actual:[], turn:b.G.turn };

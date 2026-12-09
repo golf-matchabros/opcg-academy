@@ -1,18 +1,18 @@
 /* Each square is only an invisible pivot, not a drawn slot. Keep the centre fixed as the card turns. */
 .board .side .don.felt-don {
- --w:clamp(34px,5.6dvh,60px); --h:calc(var(--w)*1.395); grid-area:don;
+ --w:clamp(56px,8.5dvh,88px); --h:calc(var(--w)*1.395); grid-area:don;
  display:grid!important;grid-template-columns:repeat(var(--slots),minmax(0,1fr)); align-items:center;justify-content:start;
  width:min(100%,calc(var(--slots)*(var(--h) + 3px)))!important;max-width:100%;justify-self:start!important;
  min-width:0;min-height:0!important;height:calc(var(--h) + 4px);gap:0!important;margin:0!important;padding:0!important;box-sizing:border-box;
  border:0!important;outline:0;background:transparent!important;box-shadow:none!important;isolation:isolate;
 }
-.board .side .don.felt-don:empty{height:0}.board .side.opp .don.felt-don{--w:clamp(24px,4dvh,39px)}
+.board .side .don.felt-don:empty{height:0}.board .side.opp .don.felt-don{--w:clamp(42px,6.5dvh,64px)}
 .felt-slot{position:relative;display:block;min-width:0;height:var(--h)}
 .felt-slot img{position:absolute;left:50%;top:50%;--angle:0deg;width:var(--w);height:var(--h);max-width:none;max-height:none;display:block;object-fit:contain;border-radius:5%;transform:translate(-50%,-50%) rotate(var(--angle));filter:drop-shadow(0 1.5px 1.4px #0009);pointer-events:none}
 .felt-slot[data-rest="1"] img{--angle:90deg}.felt-slot[data-pivot] img{animation:felt-turn .24s ease-out}.felt-slot[data-rest="0"]{--was:90deg}.felt-slot[data-rest="1"]{--was:0deg}
 @keyframes felt-turn{from{transform:translate(-50%,-50%) rotate(var(--was))}to{transform:translate(-50%,-50%) rotate(var(--angle))}}
 @media(prefers-reduced-motion:reduce){.felt-slot[data-pivot] img{animation:none}}
-@media(max-width:760px),(max-height:520px){.board .side .don.felt-don{--w:31px}.board .side.opp .don.felt-don{--w:22px}}
+@media(max-width:760px),(max-height:520px){.board .side .don.felt-don{--w:42px}.board .side.opp .don.felt-don{--w:32px}}
 .lesson-playmat .board .side.me:has(.felt-don){grid-template-areas:'rail rail' 'field field' 'don don' 'hand hand'!important;grid-template-rows:auto auto auto auto!important;height:auto!important;max-height:none!important}
 .lesson-playmat .board:has(.felt-don){height:auto!important;max-height:none!important;grid-template-rows:auto auto auto!important}
 .lesson-playmat .board .side.me .felt-don{--w:clamp(42px,5vw,68px);margin-inline:8px!important;max-width:calc(100% - 16px)}
