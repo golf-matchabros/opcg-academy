@@ -277,6 +277,13 @@ export function costOf(G, db, uid) {
     const times = st.perOwnerTrash ? Math.floor(G.players[G.cards[uid].owner].trash.length / st.perOwnerTrash) : 1;
     k += (st.amount || 0) * times;
   }
+  // 패에 있는 이 카드 자신의 코스트 감소(예: 트래시 이벤트 4장 이상이면 코스트 -3)
+  const self = G.cards[uid];
+  if (self && self.zone === 'hand') for (const ab of effectsOf(db, self.no).abilities) {
+    if (ab.activeIn !== 'hand' || ab.timing !== 'static') continue;
+    if (evalCond(G, db, ab.condition, { p: self.owner, src: uid }) !== true) continue;
+    for (const st of ab.steps || []) if (st.do === 'costMod') k += st.amount || 0;
+  }
   return Math.max(0, k);
 }
 export function hasKw(G, db, uid, kw) {
@@ -410,6 +417,7 @@ export function evalCond(G, db, c, ctx) {
     charCountAtMost: v => P.chars.filter(u => matchFilter(G, db, u, v.filter, ctx)).length <= v.n,
     oppCharCountAtLeast: v => O.chars.filter(u => matchFilter(G, db, u, v.filter, ctx)).length >= v.n,
     oppCharCountAtMost: v => O.chars.filter(u => matchFilter(G, db, u, v.filter, ctx)).length <= v.n,
+    thisInHand: () => P.hand.includes(ctx.src),
     thisRested: () => G.cards[ctx.src]?.rested === true,
     thisActive: () => G.cards[ctx.src]?.rested === false,
     ownTurnAtLeast: v => G.active === ctx.p && (P.turnsTaken ?? Math.ceil(G.turn / 2)) >= v,
