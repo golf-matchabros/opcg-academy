@@ -1,0 +1,232 @@
+/* pg-battle.css : 페이지별 디자인 다듬기 (이 파일만 수정) — 대전판
+   R1 근거: 마스터 듀얼(정보 계층: 턴/페이즈 띠가 필드 사이 고정), 하스스톤(손패 바닥 정렬·행동 버튼은 한 곳),
+   온라인 TCG(선택=굵은 외곽선, 대상=붉은 마커) → 쿨그레이/잉크/빨강/네이비, 노랑은 포인트만 */
+html body .play-wrap .board{border:3px solid #1d2433!important;border-radius:8px!important;background:#17375e!important}
+html body .play-wrap .board .side{border:0!important;border-radius:0!important}
+html body .play-wrap .board .side.opp{border-bottom:3px solid #1d2433!important;border-radius:5px 5px 0 0!important}
+html body .play-wrap .board .side.me{border-top:3px solid #1d2433!important;border-radius:0 0 5px 5px!important}
+
+/* 턴/컨트롤 띠 */
+html body .play-wrap .mid{background:#eef1f5!important;border:0!important;border-radius:0!important;border-top:3px solid #1d2433!important;border-bottom:3px solid #1d2433!important;margin:0!important}
+html body .play-wrap .mid .turn-status,html body .play-wrap .mid .ctrl{background:transparent!important;border-radius:0!important}
+html body .play-wrap .mid .mat-turn{background:#e8341f!important;color:#fff!important;border-radius:3px!important;border:2px solid #1d2433!important}
+html body .play-wrap .mid .mat-phase,html body .play-wrap .mid .ctrl-hint{color:#1d2433!important;font-weight:800!important}
+html body .play-wrap .ctrl-hint{background:#fff!important;border:2px solid #1d2433!important;border-radius:3px!important;padding:3px 10px!important}
+html body .play-wrap .ctrl button{border-radius:3px!important;border:2px solid #1d2433!important;box-shadow:2px 2px 0 #1d2433!important;font-weight:900!important}
+html body .play-wrap .ctrl button.hint-btn{background:#ffc933!important;color:#1d2433!important;border-color:#1d2433!important}
+html body .play-wrap .ctrl button:not(.hint-btn){background:#e8341f!important;color:#fff!important}
+html body .play-wrap .ctrl button:disabled{background:#c9d0da!important;color:#5b6577!important;box-shadow:none!important}
+
+/* 존/파일 */
+html body .play-wrap .pile{border:2px solid rgba(238,241,245,.75)!important;border-radius:4px!important;background:rgba(23,55,94,.72)!important}
+html body .play-wrap .slot,html body .play-wrap .stage-zone{border-radius:4px!important}
+html body .play-wrap .zlabel,html body .play-wrap .life .num,html body .play-wrap .bl-caption{border-radius:3px!important;background:#1d2433!important;color:#fff!important}
+html body .play-wrap .empty-lane{border-radius:3px!important;border:2px solid rgba(238,241,245,.5)!important;background:rgba(29,36,51,.85)!important}
+html body .play-wrap .opp-hand-badge{background:#eef1f5!important;color:#1d2433!important;border:2px solid #1d2433!important;border-radius:3px!important}
+html body .play-wrap .hand{background:rgba(29,36,51,.55)!important;border:2px solid #1d2433!important;border-radius:6px!important}
+
+/* 오른쪽 패널 */
+html body aside.panel{border-radius:8px!important;background:#eef1f5!important}
+html body aside.panel .dk-chip{border-radius:3px!important;border:2px solid #1d2433!important;font-weight:900!important}
+html body aside.panel .dk-traits span{background:#dfe4ec!important;color:#1d2433!important;border:2px solid #1d2433!important;border-radius:3px!important;font-weight:800!important}
+html body aside.panel .dk-text{background:#fff!important;border:2px solid #1d2433!important;border-radius:4px!important;box-shadow:3px 3px 0 #17375e!important}
+html body aside.panel .desk-eyebrow{color:#e8341f!important}
+
+/* R1b: 덮어쓰기 보강 */
+html body .play-wrap .board .side{outline:0!important}
+html body .play-wrap .board .side.opp,html body .play-wrap .board .side.me{outline:0!important}
+html body .play-wrap .ctrl-hint{background:transparent!important;border:0!important;padding:0 6px!important;box-shadow:none!important}
+html body .play-wrap .mid .ctrl button.hint-btn:not(#_):not(#__){background:#ffc933!important;border:2px solid #1d2433!important;color:#1d2433!important;border-radius:3px!important}
+html body .play-wrap .side .hand{border:0!important;background:rgba(29,36,51,.45)!important;border-radius:6px!important}
+html body aside.panel .desk-info .dk-text:not(#_){background:#fff!important;border-radius:4px!important;box-shadow:3px 3px 0 #17375e!important}
+
+/* R2: 카드 시트(손패 탭 팝업) — 크림 제거, 각진 태그 */
+html body .cs-sheet{background:#eef1f5!important;border:3px solid #1d2433!important;border-radius:8px!important;box-shadow:6px 6px 0 #1d2433!important;color:#1d2433!important}
+html body .cs-sheet .cs-head{background:#17375e!important;border-radius:5px 5px 0 0!important}
+html body .cs-sheet .cs-close{border-radius:3px!important;background:#e8341f!important;border:2px solid #fff!important;color:#fff!important}
+html body .cs-sheet .cs-art,html body .cs-sheet .cs-art *{background:transparent!important}
+html body .cs-sheet .cs-chip{border-radius:3px!important;border:2px solid #1d2433!important;background:#dfe4ec!important;color:#1d2433!important;font-weight:800!important}
+html body .cs-sheet .cs-chip.cs-type{background:#e8341f!important;color:#fff!important}
+html body .cs-sheet .cs-chip.cs-counter{background:#ffc933!important;color:#1d2433!important}
+html body .cs-sheet .cs-act{border-radius:4px!important;border:3px solid #1d2433!important;box-shadow:3px 3px 0 #1d2433!important}
+html body .cs-sheet .cs-act.cs-primary{background:#ffc933!important;color:#1d2433!important}
+html body .cs-sheet .cs-orig{background:#fff!important;border:2px solid #1d2433!important;border-radius:4px!important;color:#1d2433!important}
+html body .cs-sheet .cs-foot{border-top:2px solid #1d2433!important}
+html body .cs-sheet .cs-link{border-radius:3px!important;color:#17375e!important;font-weight:900!important}
+
+/* R2b: 시트 내부 중첩 상자 정리 */
+html body .cs-sheet .cs-why{background:#fff!important;border:0!important;border-left:6px solid #e8341f!important;border-radius:0!important;color:#1d2433!important;font-weight:800!important}
+html body .cs-sheet .cs-effects{background:transparent!important;border:0!important;border-radius:0!important;padding:0!important}
+html body .cs-sheet .cs-effect .cs-act.cs-eff{background:#fff!important;border-radius:4px!important}
+html body .cs-sheet .cs-effect .cs-act.cs-eff:disabled{background:#dfe4ec!important;color:#5b6577!important;box-shadow:none!important;border-color:#8a93a3!important}
+html body .cs-sheet .cs-kw{background:#17375e!important;color:#fff!important;border-radius:3px!important}
+html body .cs-sheet .cs-easybox .cs-easy{background:transparent!important}
+html body .cs-sheet .cs-act:disabled{background:#dfe4ec!important;color:#5b6577!important;box-shadow:none!important}
+html body .cs-sheet{max-height:calc(100vh - 24px)!important;overflow:auto!important}
+
+/* R3: 표식 — 추천=노랑(포인트), 대상=빨강, 선택=네이비. 모두 각진 태그 + 잉크 테두리, 번짐 글로우 제거 */
+html body .play-wrap .board .card:is(.rec,.tutor-focus,.picked,.opt,.tutor-candidate)::after{border-radius:3px!important;border:2px solid #1d2433!important;box-shadow:2px 2px 0 #1d2433!important;text-shadow:none!important;font-weight:900!important;letter-spacing:0!important}
+html body .play-wrap .board .card.rec,html body .play-wrap .board .card.tutor-focus{border-radius:4px!important;box-shadow:0 0 0 4px #ffc933,0 0 0 7px #1d2433!important}
+html body .play-wrap .board .card.rec::after,html body .play-wrap .board .card.tutor-focus::after{background:#ffc933!important;color:#1d2433!important}
+html body .play-wrap .board .card.picked{border-radius:4px!important;box-shadow:0 0 0 4px #17375e,0 0 0 7px #1d2433!important}
+html body .play-wrap .board .card.picked::after{background:#17375e!important;color:#fff!important}
+html body .play-wrap .board .card:is(.opt,.tutor-candidate):not(.picked):not(.rec):not(.tutor-focus){border-radius:4px!important;outline:4px solid #e8341f!important;outline-offset:1px!important}
+html body .play-wrap .board .card:is(.opt,.tutor-candidate):not(.picked):not(.rec):not(.tutor-focus)::after{background:#e8341f!important;color:#fff!important}
+/* 카운터 +1000 칩: 카드 윗변에 걸치게 해 파워 숫자를 가리지 않음 */
+html body .play-wrap .board .card > .cb{top:-12px!important;bottom:auto!important;left:50%!important;border-radius:3px!important;border:2px solid #1d2433!important;background:#ffc933!important;color:#1d2433!important;box-shadow:2px 2px 0 #1d2433!important;font-weight:900!important;padding:0 6px!important}
+/* 손패 카드 모서리 통일 */
+html body .play-wrap .board .card img{border-radius:4px!important}
+/* 패널 특성 칩(사황/밀짚모자 일당) 대비 */
+html body aside.panel .dk-traits span{background:#fff!important}
+
+/* R3b: 프롬프트 바 — 둥근 상자 제거, 띠 안에서 왼쪽 빨강 막대로 구분 / 카운터칩 위치 */
+html body .play-wrap .ctrl .prompt{background:transparent!important;border:0!important;border-left:6px solid #e8341f!important;border-radius:0!important;box-shadow:none!important;padding-left:12px!important}
+html body .play-wrap .ctrl .prompt .mut{color:#3a4458!important}
+html body .play-wrap .ctrl .prompt button.pri{border-radius:3px!important;box-shadow:2px 2px 0 #1d2433!important;font-weight:900!important}
+html body .play-wrap .board .card > .cb{top:3px!important;left:42%!important;font-size:11px!important;padding:0 4px!important;line-height:1.35!important}
+
+/* R4: 대전 로그/효과 기록/화면 설정 다이얼로그 — 쿨그레이 종이 + 잉크 테두리 */
+html body dialog.hud-dialog{background:#eef1f5!important;color:#1d2433!important;border:3px solid #1d2433!important;border-radius:8px!important;box-shadow:6px 6px 0 #1d2433!important}
+html body dialog.hud-dialog::backdrop{background:rgba(29,36,51,.6)!important}
+html body dialog.hud-dialog header{background:#17375e!important;color:#fff!important;border-radius:0!important;margin:0!important}
+html body dialog.hud-dialog header small{color:#ffc933!important;font-weight:900!important}
+html body dialog.hud-dialog header h2{color:#fff!important}
+html body dialog.hud-dialog header button,html body dialog.hud-dialog .hud-sheet button{background:#fff!important;color:#1d2433!important;border:2px solid #1d2433!important;border-radius:3px!important;box-shadow:2px 2px 0 #1d2433!important;font-weight:900!important}
+html body dialog.hud-dialog header button{background:#e8341f!important;color:#fff!important}
+html body dialog.hud-dialog .hud-sheet{color:#1d2433!important;background:transparent!important}
+html body dialog.hud-dialog .log{color:#1d2433!important;background:#fff!important;border:2px solid #1d2433!important;border-radius:0!important;padding:8px 12px!important;margin-bottom:10px!important;scrollbar-color:#17375e #dfe4ec!important}
+html body dialog.hud-dialog .log>div{padding:2px 0!important}
+html body dialog.hud-dialog .log>.p0{border-left:4px solid #e8341f!important;padding-left:8px!important}
+html body dialog.hud-dialog .log>.p1{border-left:4px solid #17375e!important;padding-left:8px!important}
+html body dialog.hud-dialog button.lg{position:static!important;display:block!important;margin-top:8px!important}
+html body dialog.hud-dialog .log>div,html body dialog.hud-dialog .log>.p0,html body dialog.hud-dialog .log>.p1{color:#1d2433!important;font-weight:700!important}
+html body dialog.hud-dialog .log>.p1{color:#17375e!important}
+
+/* ===== 라인 다이어트: 테두리는 판 바깥 한 겹만, 안쪽은 면(색)으로 구분 ===== */
+.play-wrap>div:first-child:not(.board):not(.panel){display:none!important}
+body[data-section=play] .play-wrap .board{border:0!important;box-shadow:0 10px 30px rgba(8,14,30,.45)!important;border-radius:10px!important;overflow:hidden}
+body[data-section=play] .play-wrap>.panel{border:0!important;box-shadow:0 10px 30px rgba(8,14,30,.45)!important;border-radius:10px!important}
+body[data-section=play] .board .side.opp{border-bottom:0!important}
+body[data-section=play] .board .side.me{border-top:0!important}
+body[data-section=play] .board .mid{border:0!important;box-shadow:none!important;background:rgba(238,241,245,.96)!important}
+body[data-section=play] .board .mid *{border-color:transparent}
+body[data-section=play] .board .ctrl .prompt{border:0!important;box-shadow:none!important}
+body[data-section=play] .board .ctrl button,body[data-section=play] .board .mid button{box-shadow:none!important}
+body[data-section=play] .board .pile{border:0!important;background:rgba(14,28,52,.55)!important;box-shadow:none!important}
+body[data-section=play] .board .empty-lane{border:0!important;background:rgba(14,28,52,.45)!important;color:#fff!important}
+body[data-section=play] .board .side strong{border:0!important;box-shadow:none!important}
+body[data-section=play] .board .lc.back{border:0!important}
+/* 오른쪽 패널 */
+body[data-section=play] .play-wrap>.panel .dk-chip,body[data-section=play] .play-wrap>.panel .dk-kw{border:0!important;box-shadow:none!important;background:#dfe5ee!important;color:#1d2433!important}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-red{background:#e8341f!important;color:#fff!important}
+body[data-section=play] .play-wrap>.panel .dk-text{border:0!important;box-shadow:none!important;background:#fff!important;border-radius:6px!important}
+body[data-section=play] .play-wrap>.panel .desk-art{border:0!important}
+body[data-section=play] .play-wrap>.panel summary,body[data-section=play] .play-wrap>.panel button{border:0!important;box-shadow:none!important;background:#dfe5ee!important;color:#1d2433!important;border-radius:6px!important}
+body[data-section=play] .play-wrap>.panel .effect-reader{border:0!important}
+body[data-section=play] .play-wrap>.panel .log{border:0!important}
+body[data-section=play] .play-wrap>.panel hr,body[data-section=play] .play-wrap>.panel header{border:0!important}
+/* 로비로: 흰 테두리 없이 빨간 면만 */
+body:not(.is-home) header.top a,body:not(.is-home) header.top button{border:0!important}
+
+/* ===== 두웅!! 카드 키우기 (손패 카드와 비슷한 크기) ===== */
+body[data-section=play] .board .side.me .don.felt-don{--w:clamp(84px,12dvh,118px)!important}
+body[data-section=play] .board .side.opp .don.felt-don{--w:clamp(64px,9dvh,92px)!important}
+body[data-section=play] .play-wrap .board{background:transparent!important;gap:0!important;padding:0!important;outline:0!important}
+body[data-section=play] main>div:not([class]):has(+.play-wrap){display:none!important}
+body[data-section=play] .board .side.opp .don.felt-don{--w:clamp(52px,7.5dvh,72px)!important}
+body[data-section=play] .board .mid .ctrl .prompt:empty,body[data-section=play] .board .mid .ctrl .prompt{background:transparent!important}
+body[data-section=play] #order-note{display:none!important}
+
+/* 카드 색/종류 칩: 단색 채움 대신 흰 면 + 색 포인트 막대 */
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-type{background:#fff!important;color:#1d2433!important;font-weight:900!important;padding:5px 12px 5px 16px!important;border-radius:6px!important;position:relative;box-shadow:inset 0 0 0 1.5px #d3dae5!important;overflow:hidden}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-type::before{content:"";position:absolute;left:0;top:0;bottom:0;width:6px;background:var(--dkc,#e8341f)}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-red{--dkc:#e8341f}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-green{--dkc:#1f9d55}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-blue{--dkc:#1f6fd1}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-purple{--dkc:#8a3fc7}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-yellow{--dkc:#e0a800}
+body[data-section=play] .play-wrap>.panel .dk-chip.dk-black{--dkc:#1d2433}
+/* 턴 표시: 빨간 단색 → 잉크 면 + 흰 글씨 */
+body[data-section=play] .board .mat-turn{background:#1d2433!important;color:#fff!important;border:0!important;border-radius:5px!important}
+html body[data-section=play] .play-wrap .board .mid .phase .mat-turn,html body[data-section=play] .mat-turn{background:#1d2433!important;background-image:none!important;color:#fff!important;border:0!important;box-shadow:none!important}
+
+/* 가운데 턴 바: 빈 상자/선 제거, 글자 한 줄로 */
+html body[data-section=play] .play-wrap .board .side.opp{border-bottom:0!important;box-shadow:none!important}
+html body[data-section=play] .play-wrap .board .side.me{border-top:0!important;box-shadow:none!important}
+html body[data-section=play] .play-wrap .board .mid{border:0!important;background:#eef1f5!important;padding-block:6px!important}
+html body[data-section=play] .play-wrap .board .mid .ctrl,html body[data-section=play] .play-wrap .board .mid .ctrl>*{border:0!important;box-shadow:none!important;background:transparent!important;outline:0!important}
+html body[data-section=play] .play-wrap .board .mid .ctrl>.mut{color:#6b7385!important;font-weight:700;font-size:14px}
+html body[data-section=play] .play-wrap .board .mid .ctrl .prompt{border-left:4px solid #e8341f!important;padding-left:12px!important}
+html body[data-section=play] .play-wrap .board .mid .comic-portrait{border:0!important;box-shadow:none!important;background:transparent!important;border-radius:6px;overflow:hidden}
+
+/* ===== 오른쪽 패널 탭 ===== */
+body[data-section=play] .play-wrap>.panel{display:flex!important;flex-direction:column;gap:0!important;padding:0!important;overflow:hidden}
+.pn-tabs{display:flex;gap:2px;padding:8px 8px 0;background:#e3e8f0;flex:0 0 auto}
+.pn-tabs button{flex:1;position:relative;border:0!important;border-radius:6px 6px 0 0!important;background:transparent!important;color:#5a6479!important;font-weight:800;font-size:13px;padding:8px 4px!important;cursor:pointer;box-shadow:none!important}
+.pn-tabs button[aria-selected=true]{background:#eef1f5!important;color:#1d2433!important}
+.pn-tabs button[data-new]::after{content:"";position:absolute;top:6px;right:8px;width:7px;height:7px;border-radius:50%;background:#e8341f}
+.pn-tabs .pn-fs{flex:0 0 auto;font-size:12px;color:#17375e!important}
+body[data-section=play] .play-wrap>.panel>.pn-on{flex:1 1 auto!important;min-height:0;overflow:auto;padding:12px 14px!important;display:block}
+body[data-section=play] .play-wrap>.panel>.desk-inspector.pn-on{display:flex!important;flex-direction:column}
+body[data-section=play] .play-wrap>.panel>.pn-on>summary{display:none!important}
+body[data-section=play] .play-wrap>.panel .desk-art{flex:0 0 auto!important;max-height:210px}
+body[data-section=play] .play-wrap>.panel .desk-art img{max-height:200px;width:auto}
+body[data-section=play] .play-wrap>.panel .desk-info{flex:1 1 auto!important;overflow:visible!important;max-height:none!important}
+body[data-section=play] .play-wrap>.panel .dk-easy>ul{padding-left:16px}
+body[data-section=play] .play-wrap>.panel .ez-steps li{grid-template-columns:1fr!important;gap:4px!important}
+body[data-section=play] .play-wrap>.panel .ez-steps li b{justify-self:start;padding:1px 8px!important;background:#17375e!important;color:#fff!important}
+body[data-section=play] .play-wrap>.panel .match-log .log{max-height:none!important;height:auto}
+body[data-section=play] .play-wrap>.panel .board-setting-controls{padding:4px 0}
+html body[data-section=play] .play-wrap>.panel{flex-direction:column!important;flex-wrap:nowrap!important}
+html body[data-section=play] .play-wrap>.panel>[hidden]{display:none!important}
+html body[data-section=play] .play-wrap>.panel>.pn-on{position:relative!important;inset:auto!important;width:auto!important;height:auto!important;transform:none!important}
+html body[data-section=play] .play-wrap>.panel>.pn-tabs{order:-1}
+html body[data-section=play] .play-wrap>.panel>.desk-tip,html body[data-section=play] .play-wrap>.panel>.assist,html body[data-section=play] .play-wrap>.panel>.preview{display:none!important}
+html body[data-section=play] .play-wrap>.panel{align-items:stretch!important;justify-content:flex-start!important}
+html body[data-section=play] .play-wrap>.panel>.pn-tabs,html body[data-section=play] .play-wrap>.panel>.pn-on{width:100%!important;max-width:none!important;box-sizing:border-box}
+html body[data-section=play] .play-wrap>.panel>.pn-tabs button{flex:1 1 0!important;border-radius:6px 6px 0 0!important;background:transparent!important;color:#5a6479!important;font-size:13px!important;padding:9px 4px!important}
+html body[data-section=play] .play-wrap>.panel>.pn-tabs button[aria-selected=true]{background:#fff!important;color:#1d2433!important}
+html body[data-section=play] .play-wrap>.panel>.pn-tabs .pn-fs{flex:0 0 auto!important;padding:9px 10px!important;color:#17375e!important}
+html body[data-section=play] .play-wrap>.panel>.pn-on{background:#fff}
+html body[data-section=play] .play-wrap>.panel .match-log .log{position:static!important;inset:auto!important;transform:none!important;width:100%!important;max-width:100%!important;height:auto!important;min-height:120px;overflow:visible!important;background:transparent!important}
+html body[data-section=play] .play-wrap>.panel .match-log .log>div{display:block!important;color:#1d2433!important;padding:6px 8px;border-radius:6px;margin-bottom:4px;background:#f3f5f9;font-size:13px}
+html body[data-section=play] .play-wrap>.panel .match-log .log>.p0{border-left:4px solid #e8341f}
+html body[data-section=play] .play-wrap>.panel .match-log .log>.p1{border-left:4px solid #17375e}
+html body[data-section=play] .play-wrap>.panel .desk-inspector .desk-tip{display:none!important}
+html body[data-section=play] .play-wrap>.panel .desk-art{display:flex!important;justify-content:center;max-height:none!important;height:auto!important;padding:4px 0 8px}
+html body[data-section=play] .play-wrap>.panel .desk-art img{height:230px!important;width:auto!important;max-height:none!important;filter:none!important}
+html body[data-section=play] .play-wrap>.panel .board-setting-controls{position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;transform:none!important;display:flex!important;flex-direction:column;gap:10px;background:transparent!important;box-shadow:none!important;border:0!important;padding:0!important}
+html body[data-section=play] .play-wrap>.panel .board-setting-controls .sizebar{display:flex;gap:6px;flex-wrap:wrap}
+html body[data-section=play] .play-wrap>.panel .board-setting-controls .sizebar button{flex:1 1 auto;padding:8px 10px!important}
+html body[data-section=play] .play-wrap>.panel .board-setting-controls button.on{background:#17375e!important;color:#fff!important}
+html body[data-section=play] .play-wrap>.panel .desk-art{flex:0 0 244px!important;height:244px!important;min-height:244px!important}
+html body[data-section=play] .play-wrap>.panel .match-log .lg{position:static!important;margin-top:8px}
+html body[data-section=play] .play-wrap>.panel .effect-archive .effect-reader{position:static!important;inset:auto!important;width:100%!important;max-width:100%!important;transform:none!important;background:transparent!important;border:0!important;box-shadow:none!important;padding:0!important;max-height:none!important}
+html body[data-section=play] .play-wrap>.panel .effect-reader header{display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+html body[data-section=play] .play-wrap>.panel .effect-reader .er-current{background:#f3f5f9;border-radius:8px;padding:10px 12px;display:grid;gap:6px}
+html body[data-section=play] .play-wrap>.panel .effect-reader .er-current p{margin:0;font-size:13px;line-height:1.6}
+html body[data-section=play] .play-wrap>.panel .effect-reader .mut{color:#6b7385!important;font-weight:600}
+
+/* 첫 패 보기: 카드만, 뒤에 음영 */
+body[data-section=play] #bd>.prehand{background:linear-gradient(180deg,rgba(14,20,34,.82),rgba(14,20,34,.92))!important;border:0!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;backdrop-filter:blur(8px);border-radius:20px!important;color:#fff!important}
+body[data-section=play] .hand-intro h2{color:#fff!important;font-size:22px!important;letter-spacing:-.02em}
+body[data-section=play] .hand-intro p{color:#aab6cc!important}
+body[data-section=play] .prehand-list{gap:clamp(10px,1.8vw,26px)!important;padding:14px 4px 4px}
+body[data-section=play] #bd .prehand .prehand-list button{background:transparent!important;border:0!important;box-shadow:none!important;border-radius:0!important;padding:0!important;gap:12px!important;color:#fff!important;cursor:zoom-in;transition:transform .2s}
+body[data-section=play] #bd .prehand .prehand-list button:hover{transform:translateY(-6px)}
+body[data-section=play] #bd .prehand .prehand-list img{border-radius:8px;box-shadow:0 14px 28px rgba(0,0,0,.55),0 2px 6px rgba(0,0,0,.4)}
+body[data-section=play] #bd .prehand .prehand-list span{font-size:15px!important;font-weight:800;color:#fff;letter-spacing:-.01em;position:relative;padding-top:9px}
+body[data-section=play] #bd .prehand .prehand-list span::before{content:"";position:absolute;left:50%;top:0;width:22px;height:3px;margin-left:-11px;border-radius:2px;background:#e8341f}
+/* 가위바위보 패널도 같은 결로 */
+body[data-section=play] #bd>.opening{background:linear-gradient(180deg,rgba(14,20,34,.82),rgba(14,20,34,.92))!important;border:0!important;box-shadow:0 24px 60px rgba(0,0,0,.45)!important;border-radius:20px!important;color:#fff!important}
+body[data-section=play] #bd>.opening :is(h2,small,p,.mut){color:#dfe6f3!important}
+body[data-section=play] #bd>.opening h2{color:#fff!important}
+body[data-section=play] #bd>.opening button{border:0!important;box-shadow:none!important;border-radius:12px!important;background:#fff!important;color:#1d2433!important;font-weight:800}
+/* 가위바위보 손 */
+body[data-section=play] #bd>.opening .filters.rps{display:flex;gap:22px;margin-top:18px}
+body[data-section=play] #bd>.opening .rps-btn{width:150px;height:auto!important;min-height:0!important;padding:16px 10px 12px!important;display:flex;flex-direction:column;align-items:center;gap:6px;border-radius:20px!important;background:rgba(255,255,255,.08)!important;color:#fff!important;transition:transform .18s,background .18s}
+body[data-section=play] #bd>.opening .rps-btn svg{width:104px;height:104px;filter:drop-shadow(0 6px 8px rgba(0,0,0,.4));transition:transform .2s}
+body[data-section=play] #bd>.opening .rps-btn span{font-size:17px;font-weight:900;color:#fff}
+body[data-section=play] #bd>.opening .rps-btn:hover:not(:disabled){background:rgba(255,255,255,.18)!important;transform:translateY(-4px)}
+body[data-section=play] #bd>.opening .rps-btn:hover:not(:disabled) svg{transform:rotate(-8deg) scale(1.08)}
+body[data-section=play] #bd>.opening .rps-btn:disabled{opacity:.5}

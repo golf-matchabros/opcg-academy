@@ -1,0 +1,77 @@
+/* pg-account.css : 규칙 요약 / 랭킹 / 계정·설정 / 인트로 (이 파일만 수정) */
+/* R1 select 화살표 복구: shell.css가 background를 shorthand로 덮어 아이콘이 사라짐 */
+main select,.rk-lobby select{appearance:none!important;-webkit-appearance:none!important;border-radius:0!important;
+ background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231d2433' stroke-width='2.5'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:14px 9px!important;padding-right:38px!important}
+
+/* ===== 규칙 요약 (main > h1 + h2…) ===== */
+main:has(> h1 + h2 + p .mut){max-width:880px;margin-inline:auto}
+main:has(> h1 + h2 + p .mut) h2{background:var(--navy,#17375e);color:#fff;border:3px solid var(--ink);border-radius:0;padding:8px 14px;font-size:17px;box-shadow:none}
+main:has(> h1 + h2 + p .mut) h2::before{background:#ffc933!important;border-radius:0!important}
+main:has(> h1 + h2 + p .mut) h3{font-size:14px;font-weight:900;color:var(--red,#e8341f);margin:18px 0 8px;letter-spacing:.02em}
+/* 체크 목록: 박스 안의 박스 제거 -> 평평한 행 */
+main:has(> h1 + h2 + p .mut) ul{list-style:none;padding:0;margin:10px 0;display:grid;gap:0}
+main:has(> h1 + h2 + p .mut) ul>li{background:transparent!important;border:0!important;border-bottom:1px solid #c5ccd8!important;border-radius:0!important;box-shadow:none!important;padding:9px 4px;font-weight:700;color:var(--ink)}
+main:has(> h1 + h2 + p .mut) ul>li:last-child{border-bottom:0!important}
+/* 칩: 각진 사각 태그 */
+main:has(> h1 + h2 + p .mut) .chip{border-radius:0!important;background:#fff!important;border:2px solid var(--ink)!important;color:var(--ink)!important;font-weight:800;padding:4px 10px;box-shadow:none}
+main:has(> h1 + h2 + p .mut) .chip[data-no]:hover{background:var(--red)!important;color:#fff!important}
+main:has(> h1 + h2 + p .mut) .chip:not([data-no]){border-left:6px solid var(--red)!important;display:block;width:fit-content;margin:6px 0}
+main:has(> h1 + h2 + p .mut) table.simple{width:100%;border-collapse:collapse;border:3px solid var(--ink);background:#fff}
+main:has(> h1 + h2 + p .mut) table.simple th{background:var(--ink);color:#fff;text-align:left;padding:8px 12px}
+main:has(> h1 + h2 + p .mut) table.simple td{padding:9px 12px;border:0;border-bottom:1px solid #c5ccd8;vertical-align:top}
+main:has(> h1 + h2 + p .mut) table.simple tr:last-child td{border-bottom:0}
+main:has(> h1 + h2 + p .mut) table.simple td:first-child{font-weight:900;white-space:nowrap;color:var(--navy,#17375e);width:1%}
+main:has(> h1 + h2 + p .mut) .step{display:grid;grid-template-columns:150px 1fr;gap:14px;padding:10px 0;border:0!important;border-bottom:1px solid #c5ccd8!important;background:transparent!important;box-shadow:none!important;border-radius:0!important}
+main:has(> h1 + h2 + p .mut) .step .l{font-weight:900;color:var(--red);background:transparent!important;border:0!important;padding:0!important}
+
+/* ===== 랭킹 ===== */
+.rk-lobby{border-radius:0!important;max-width:860px}
+.rk-lobby .rk-kicker{border-radius:0!important;background:var(--red);color:#fff}
+.rk-lobby h1{font-size:40px;letter-spacing:-.02em}
+.rk-standings{border-radius:0!important;background:#fff;border-left:8px solid var(--red)!important}
+.rk-links a,.rk-links button{border-radius:0!important;box-shadow:3px 3px 0 var(--ink)}
+.rk-links a:first-child{background:var(--red)!important;color:#fff!important}
+.rk-links a:hover,.rk-links button:hover{background:var(--navy,#17375e)!important;color:#fff!important}
+.rk-controls input,.rk-controls select{border:3px solid var(--ink)!important;border-radius:0!important;background-color:#fff;padding:8px 12px;font-weight:800;min-height:44px}
+.rk-controls label{font-weight:900;color:var(--ink)}
+.rk-lobby table{border:3px solid var(--ink);background:#fff}
+.rk-lobby th{background:var(--ink);color:#fff;padding:8px 12px!important;border:0!important}
+.rk-lobby td{padding:9px 12px!important;border:0!important;border-bottom:1px solid #c5ccd8!important;font-variant-numeric:tabular-nums}
+.rk-lobby tbody tr:nth-child(-n+3) td:first-child{font-weight:900;color:var(--red)}
+.rk-lobby caption{font-weight:900;padding:6px 0}
+.rk-lobby details{border:3px solid var(--ink);background:#fff}
+.rk-lobby summary{padding:0 14px;font-weight:900}
+.rk-status,.rk-note{border-radius:0!important;border-left:8px solid var(--navy,#17375e)!important;background:#fff}
+
+/* ===== R2 규칙 패널 모서리 / 인트로 필름 팔레트 ===== */
+main:has(> h1 + h2 + p .mut){border-radius:0!important;border:3px solid var(--ink)!important}
+main:has(> h1 + h2 + p .mut) h1{font-size:34px;margin-bottom:6px}
+main:has(> h1 + h2 + p .mut) p .mut{display:block;margin-top:4px;font-size:12px;color:#5a6580}
+main:has(> h1 + h2 + p .mut) p a{display:inline-block;border:2px solid var(--ink);background:#fff;padding:3px 10px;font-weight:800;color:var(--navy,#17375e);text-decoration:none}
+main:has(> h1 + h2 + p .mut) p a::after{content:" ↗"}
+
+.if-screen{background:#1d2433!important;border:3px solid var(--ink)!important;border-radius:0!important}
+.ifa-mat{background-color:transparent}
+.ifa-readout{background:#fff!important;color:var(--ink)!important;border-radius:0!important;border-left:8px solid var(--red)!important;border-top:3px solid var(--ink);border-right:3px solid var(--ink);border-bottom:3px solid var(--ink);box-shadow:4px 4px 0 var(--ink)!important}
+
+/* ===== R3 ===== */
+main:has(> h1 + h2 + p .mut) table.simple td,main:has(> h1 + h2 + p .mut) table.simple th{background-color:#fff!important}
+main:has(> h1 + h2 + p .mut) table.simple th{background-color:var(--ink)!important;color:#fff!important}
+main:has(> h1 + h2 + p .mut) table.simple td:first-child{background-color:#e3e8f0!important;color:var(--navy,#17375e)!important}
+main:has(> h1 + h2 + p .mut) table.simple{border-radius:0!important}
+main:has(> h1 + h2 + p .mut) .step .l{white-space:nowrap}
+main:has(> h1 + h2 + p .mut) .step{grid-template-columns:170px 1fr}
+.ifa-mat.ifa-face,.ifa-mat{background-image:none!important;background-color:#232c40!important;border:0!important;box-shadow:none!important}
+.ifa-mat::before,.ifa-mat::after{display:none!important}
+.if-screen{background:#232c40!important}
+
+/* ===== R4 select 특이도 상향 / 인트로 하단 ===== */
+html body main select,html body main .intro-film select,html body .rk-lobby select{border-radius:0!important;border:3px solid var(--ink)!important;box-shadow:none!important;
+ background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231d2433' stroke-width='2.5'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:14px 9px!important}
+html body:not(.is-home):not(.zz):not(.zy) main select,html body:not(.is-home):not(.zz):not(.zy) .intro-film .if-head select{border-radius:0!important;border:3px solid var(--ink)!important;box-shadow:none!important;
+ background-color:#fff!important;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='14' height='9'%3E%3Cpath d='M1 1l6 6 6-6' fill='none' stroke='%231d2433' stroke-width='2.5'/%3E%3C/svg%3E")!important;
+ background-repeat:no-repeat!important;background-position:right 12px center!important;background-size:14px 9px!important;padding:8px 38px 8px 12px!important}
+html body .intro-film .if-head select{min-width:380px;width:auto}
+html body .intro-film .ifa-readout span:last-child,html body .intro-film .ifa-readout small{color:var(--navy,#17375e)!important}
