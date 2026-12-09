@@ -1,0 +1,53 @@
+/* pg-room.css : 친구 대전 로비 / 방 만들기 / 대기실 (이 파일만 수정) */
+/* R1: 반경 4px 단일화, 알약 제거, 평평한 잉크 그림자, VS 노랑 포인트 */
+body .pt-panel{border-radius:6px!important;box-shadow:5px 6px 0 var(--ink),0 14px 30px rgba(6,12,24,.4)!important}
+body .pt-stamp{border-radius:0!important;padding:5px 12px!important;letter-spacing:.04em}
+body .pt-panel input,body .pt-panel select{border-radius:4px!important}
+body .pt-panel .pt-primary{border-radius:4px!important;box-shadow:3px 4px 0 var(--ink)!important}
+body .pt-panel .pt-copy,body .pt-panel .pt-exit,body .pt-panel .pt-confirm button{border-radius:4px!important}
+body .pt-invite{border:3px solid var(--ink);border-radius:4px;border-left:10px solid var(--opred)}
+body .pt-seat{border-radius:4px!important;box-shadow:3px 4px 0 var(--ink);border-top:10px solid var(--navy)!important}
+body .pt-seat:nth-child(3){border-top-color:var(--opred)!important}
+body .pt-seat[data-empty=true]{border-top-width:3px!important;border-top-color:var(--ink)!important;box-shadow:none}
+body .pt-av{box-shadow:none!important;border:3px solid var(--ink)}
+body .pt-seat span{border-radius:0!important}
+body .pt-vs{align-self:center;background:#ffc933;color:var(--ink);text-shadow:none;-webkit-text-stroke:0;border:3px solid var(--ink);padding:4px 10px;font-size:1.3rem;line-height:1.1;transform:none}
+/* 로비 */
+body .port-hall{border-radius:6px!important}
+body .port-make,body .port-quick,body .port-code button,body .port-join,body .port-reload,body .port-tabs button,body .port-code input{border-radius:4px!important}
+body .port-make,body .port-quick,body .port-code button,body .port-join{box-shadow:2px 3px 0 var(--ink)!important}
+body .port-badge{border-radius:0!important}
+/* R2: 두꺼운 테두리 대각선 이음새 제거 -> 상단 띠는 그라디언트로 */
+body .pt-invite{border:3px solid var(--ink);background:linear-gradient(90deg,var(--opred) 0 8px,#fff 8px)!important;padding-left:24px}
+body .pt-seat{border:3px solid var(--ink)!important;background:linear-gradient(180deg,var(--navy) 0 8px,#fff 8px)!important;padding-top:26px!important}
+body .pt-seat:nth-child(3){background:linear-gradient(180deg,var(--opred) 0 8px,#fff 8px)!important}
+body .pt-seat[data-empty=true]{background:rgba(255,255,255,.6)!important;border-style:dashed!important;padding-top:18px!important}
+body .pt-seat>*{margin:0}
+/* R3: 로비 목록 - 반경/탭/버튼 통일 (home 스타일보다 높은 specificity) */
+html body.is-home .port-hall{border-radius:6px!important;box-shadow:5px 6px 0 var(--ink)!important}
+html body.is-home .port-hall .port-tabs{display:flex;gap:0}
+html body.is-home .port-hall .port-tabs button{border-radius:0!important;box-shadow:none!important;background:#fff!important;color:var(--ink)!important;border:3px solid var(--ink)!important;margin-left:-3px;padding:6px 14px}
+html body.is-home .port-hall .port-tabs button:first-child{margin-left:0}
+html body.is-home .port-hall .port-tabs button[aria-pressed=true]{background:var(--navy)!important;color:#fff!important}
+html body.is-home .port-hall .port-reload,html body.is-home .port-hall .port-code button,html body.is-home .port-hall .port-code input,html body.is-home .port-hall .port-make,html body.is-home .port-hall .port-quick{border-radius:4px!important}
+html body.is-home .port-hall .port-reload{box-shadow:none!important;border-width:3px!important}
+html body.is-home .port-hall .port-join{border-radius:4px!important;background:var(--navy)!important;border:3px solid var(--ink)!important;box-shadow:2px 3px 0 var(--ink)!important}
+html body.is-home .port-hall .port-row .port-badge{border-radius:0!important;border:2px solid var(--ink)!important;box-shadow:none}
+html body.is-home .port-hall .port-code input{border-color:var(--ink)!important}
+/* R4: 하단 버튼 3px 잉크 통일, 불필요한 가는 줄 제거 */
+body .pt-panel footer{border-top:0!important;padding-top:6px!important;margin-top:0!important}
+body .pt-panel .pt-exit,body .pt-panel .pt-confirm button{border:3px solid var(--ink)!important;background:#fff!important;box-shadow:2px 3px 0 var(--ink)}
+body .pt-panel .pt-confirm{border-top:0!important}
+body .pt-panel .pt-primary:disabled{border:3px solid #8794a8!important}
+/* 대전 덱: 내 덱 보관함에서 고르는 타일 */
+.pt-deck-field{display:grid;gap:6px}
+.pt-deck-field .pt-lbl{font-size:13px;font-weight:900;color:var(--ink,#1d2433)}
+.pt-deckbtn{display:flex;align-items:center;gap:14px;width:100%;padding:10px 14px;border:3px solid #1d2433;border-radius:4px;background:#fff;color:#1d2433;text-align:left;cursor:pointer;box-shadow:3px 3px 0 #1d2433;font:inherit}
+.pt-deckbtn:hover{background:#f6f8fb}
+.pt-deckbtn img{width:56px;height:auto;border:2px solid #1d2433;border-radius:3px}
+.pt-deckbtn .pt-dk-txt{display:grid;gap:2px}
+.pt-deckbtn small{font-size:11px;font-weight:800;color:#e8341f;letter-spacing:.04em}
+.pt-deckbtn b{font-size:17px;font-weight:900}
+.pt-deckbtn em{font-style:normal;font-size:12px;font-weight:800;color:#17375e;text-decoration:underline}
+.pt-deck-field select:disabled+.pt-deckbtn{opacity:.55;pointer-events:none}
+.pt-form{align-items:start}

@@ -1,0 +1,30 @@
+/* pg-lesson.css : 레슨 진행/플레이 화면 다듬기 (이 파일만 수정). 보드(.board)는 건드리지 않음 */
+/* R1: 상단바를 패널로 / 쿨그레이 통일 / 각진 모서리 */
+.lesson-top{display:flex;align-items:center;gap:14px;background:#fff!important;border:3px solid #1d2433!important;border-radius:0!important;box-shadow:4px 4px 0 #1d2433;padding:7px 14px!important;box-sizing:border-box;margin-bottom:10px}
+.lesson-top a{color:#17375e!important;font-weight:800;font-size:14px!important;text-decoration:none}
+.lesson-top a:hover{text-decoration:underline}
+.lesson-top h1{color:#1d2433!important;font-size:20px!important;font-weight:900;margin:0;text-shadow:none!important}
+.lesson-top .lesson-of{margin-left:auto;background:#e8341f;color:#fff!important;font-weight:900;font-size:14px!important;padding:3px 10px;border:2px solid #1d2433;letter-spacing:.04em}
+.lesson-primer-tip{border-radius:0!important;border-width:2px!important;box-shadow:none!important;background:#fff!important;border-left:6px solid #17375e!important;padding:8px 14px!important;font-size:14px}
+.lesson-primer-tip a{font-weight:800}
+.lesson-playmat{border-radius:0!important}
+
+/* 코치 말풍선: 크림 -> 쿨화이트, 박스 안 박스 제거 */
+.mat-speaker .speech-paper{background:#fff!important;border:3px solid #1d2433!important;border-radius:0!important;box-shadow:4px 4px 0 #1d2433!important;color:#1d2433!important}
+.mat-speaker .speech-paper small{color:#e8341f!important;font-weight:800;letter-spacing:.04em}
+.mat-speaker .speech-lead{color:#1d2433!important;font-weight:800}
+.mat-speaker .speech-detail summary{color:#17375e!important;font-weight:800}
+.mat-speaker .speech-detail div{background:transparent!important;border:0!important;border-top:2px solid #d5dbe4!important;border-radius:0!important;padding:8px 0 0!important;color:#46506a!important}
+.mat-speaker .speech-portrait{border-radius:0!important;border:3px solid #1d2433!important}
+.mat-speaker .bt button{border-radius:0!important;border:3px solid #1d2433!important;box-shadow:3px 3px 0 #1d2433!important;font-weight:800}
+.mat-speaker .bt .ghost{background:#fff!important;color:#1d2433!important}
+.mat-speaker .bt .pri{background:#e8341f!important;background-image:none!important;color:#fff!important}
+.mat-speaker .bt button:hover{transform:translate(-1px,-1px)}
+
+/* R2: 고정 '로비로' 버튼과 겹침 방지, 세로 공간 절약 */
+.lesson-top{margin-top:14px!important;margin-bottom:8px!important;padding:5px 14px!important}
+.lesson-top a::before{content:none}
+.lesson-primer-tip{padding:6px 14px!important;margin-bottom:8px!important}
+
+/* R3: 코치 보조문구 대비 */
+.mat-speaker .bt .mut{color:#cdd5e2!important;font-weight:700}
