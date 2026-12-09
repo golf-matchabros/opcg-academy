@@ -43,10 +43,11 @@ function hasBatchim(word) {
 }
 export const josa = (w, a, b) => w + (hasBatchim(w) ? a : b);
 
-const names = arr => (arr || []).map(n => `「${n}」`).join(' 또는 ');
+const names = arr => (Array.isArray(arr) ? arr : arr ? [arr] : []).map(n => `「${n}」`).join(' 또는 ');
 
 export function filterText(f = {}) {
   const p = [];
+  if (f.notThis) p.push('이 카드 이외의');
   if (f.notName) p.push(names(f.notName) + ' 말고');
   if (f.state === 'rested') p.push('레스트(옆으로 눕힌) 상태인');
   if (f.state === 'active') p.push('액티브(세워진) 상태인');
@@ -85,7 +86,7 @@ export function targetText(t) {
   if (t.filterAppliesTo === 'character') return `${side}리더 또는 ${ft} 캐릭터 ${cnt(t)}`.replace(/\s+/g, ' ').trim();
   return `${side}${ft ? ft + ' ' : ''}${zone} ${cnt(t)}`.replace(/\s+/g, ' ').trim();
 }
-const cnt = t => t.all ? '전부' : t.upTo ? `최대 ${t.count}장` : `${t.count}장`;
+const cnt = t => t.all ? '전부' : t.upTo ? `최대 ${t.count}장` : t.count == null ? '' : `${t.count}장`;
 
 export function condText(c) {
   if (!c) return '';
@@ -123,7 +124,7 @@ export function condText(c) {
     oppCharCountAtMost: () => v.n === 0 ? `상대 필드에 ${filterText(v.filter)} 캐릭터가 없을 때` : `상대 캐릭터가 ${v.n}장 이하일 때`,
     oppCharCountExactly: () => `상대 캐릭터가 딱 ${v.n}장일 때`,
   }[k];
-  return (m ? m() : JSON.stringify(c)).replace(/\s+/g, ' ');
+  return (m ? m() : '카드에 적힌 조건을 만족할 때').replace(/\s+/g, ' ');
 }
 
 const REST = { bottom: '나머지는 원하는 순서로 덱 맨 아래에 넣어요', top: '나머지는 원하는 순서로 덱 맨 위에 올려요', topOrBottom: '나머지는 원하는 순서로 덱 맨 위나 아래에 넣어요', trash: '나머지는 트래시에 버려요' };
@@ -150,6 +151,8 @@ export function actionText(a) {
     case 'toDeckBottom': s = `${josa(tt, '을', '를')} 주인의 덱 맨 아래로 보내요`; break;
     case 'toDeckTop': s = `${josa(tt, '을', '를')} 주인의 덱 맨 위로 보내요`; break;
     case 'toTrash': s = `${josa(tt, '을', '를')} 트래시에 놓아요`; break;
+    case 'g2_playFromDeck': s = `내 덱에서 ${f ? f + ' ' : ''}${cardWord}를 최대 1장${a.state === 'rested' ? ' 눕혀서' : ''} 필드에 내고 덱을 섞어요`; break;
+    case 'g5_trashToLifeFaceUp': s = `내 트래시에서 ${f} 캐릭터를 최대 1장 라이프 맨 위에 앞면으로 놓아요`; break;
     case 'startingDonDeck': return `게임을 시작할 때 내 두웅!! 덱은 ${a.n}장이에요`;
     case 'addDon': s = `두웅!! 덱에서 두웅!!을 ${a.upTo ? '최대 ' : ''}${a.n}장 ${a.state === 'active' ? '세운(액티브) 상태로' : '눕힌(레스트) 상태로'} 가져와요`; break;
     case 'returnDon': s = `내 필드의 두웅!! ${a.n}장을 두웅!! 덱으로 되돌려요`; break;
@@ -174,7 +177,7 @@ export function actionText(a) {
       else if (a.from === 'deckTop') s = `내 덱 맨 위 ${a.look}장 중에서 ${josa((f ? f + ' ' : '') + cardWord, '을', '를')} ${a.upTo ? '최대 ' : ''}${a.n}장 코스트 없이 ${a.state === 'rested' ? '눕힌 상태로 ' : ''}필드에 내요. ${REST[a.rest] || ''}`;
       else s = `${{ hand: '내 패', trash: '내 트래시', handOrTrash: '내 패나 트래시' }[a.from]}에서 ${josa((f ? f + ' ' : '') + cardWord, '을', '를')} ${a.upTo ? '최대 ' : ''}${a.n}장 코스트 없이 ${a.state === 'rested' ? '눕힌 상태로 ' : ''}필드에 내요`;
       break;
-    case 'grant': s = `${dur}${josa(tt, '은', '는')} ${KW[a.keyword] || a.keyword}${KW_DESC[a.keyword] ? ' 능력을 얻어요 (' + KW_DESC[a.keyword] + ')' : ' 상태가 돼요'}`; break;
+    case 'grant': s = `${dur}${josa(tt, '은', '는')} ${KW[a.keyword] || '카드에 적힌 능력'}${KW_DESC[a.keyword] ? ' 능력을 얻어요 (' + KW_DESC[a.keyword] + ')' : ' 상태가 돼요'}`; break;
     case 'activateMainOf': s = '이 카드에 적힌 【메인】 효과를 그대로 발동해요'; break;
     case 'activateAbilityOf': s = `이 카드에 적힌 다른 효과를 그대로 발동해요`; break;
     case 'thisToHand': s = '이 카드를 내 패에 넣어요'; break;
@@ -190,7 +193,7 @@ export function actionText(a) {
     case 'rule': s = `덱 규칙: ${a.text}`; break;
     case 'choose': s = '아래 중 하나를 골라요: ' + a.options.map((o, i) => `(${i + 1}) ${o.map(actionText).join(', ')}`).join(' / '); break;
     case 'manual': s = `미지원 효과: "${a.text}"`; break;
-    default: s = JSON.stringify(a);
+    default: return '카드에 적힌 효과를 적용해요';
   }
   if (a.at === 'endOfThisTurn') s = '이번 턴이 끝날 때 ' + s;
   if (a.condition) s = `${condText(a.condition)}만 ${s}`;
@@ -203,11 +206,11 @@ export function whenText(ab) {
   if (ab.during === 'yourTurn') p.push('내 턴 동안');
   if (ab.during === 'oppTurn') p.push('상대 턴 동안');
   if (ab.donReq) p.push(`이 카드에 두웅!!이 ${ab.donReq}장 이상 붙어 있으면`);
-  if (ab.timing === 'replacement' && ab.replace && !ab.replace.raw) p.push(`${josa(targetText(ab.replace.target), '이', '가')} ${REPL[ab.replace.event] || ab.replace.event} 때, 그 대신`);
+  if (ab.timing === 'replacement' && ab.replace && !ab.replace.raw) p.push(`${josa(targetText(ab.replace.target), '이', '가')} ${REPL[ab.replace.event] || '카드에 적힌 일이 일어날'} 때, 그 대신`);
   else if (ab.timing === 'replacement' && ab.replace) p.push(`"${ab.replace.raw}" 때 (직접 확인해요), 그 대신`);
   else if (ab.timing === 'static') p.push(p.length ? '항상' : '조건이 맞으면 항상');
-  else if (ab.timing !== 'onEvent') p.push(TIMING[ab.timing] || ab.timing);
-  if (ab.timing2) p.push('또는 ' + (TIMING[ab.timing2] || ab.timing2));
+  else if (ab.timing !== 'onEvent') p.push(TIMING[ab.timing] || '카드에 적힌 발동 시점에');
+  if (ab.timing2) p.push('또는 ' + (TIMING[ab.timing2] || '카드에 적힌 다른 발동 시점에'));
   if (ab.eventWhen && ab.timing === 'onEvent') p.push(`"${ab.eventWhen}" (이 상황인지 직접 확인해요)`);
   if (ab.oncePerTurn) p.push('(한 턴에 한 번만)');
   return p.join(', ').replace(', (', ' (').replace(/동안, 항상/, '동안 항상');
@@ -219,7 +222,12 @@ export function explainAbility(ab, card) {
   const cost = ab.cost.length ? ab.cost.map(actionText).map(s => s.replace(/ \(안 해도 돼요\)$/, '')).join(', ') : '';
   const first = ab.steps.find(s => s.target);
   const target = first ? targetText(first.target) : '';
-  const results = ab.steps.map(actionText);
+  let results = ab.steps.map(actionText);
+  // Preserve the printed instructions in full instead of inventing a translation of an extension.
+  if ([condition,cost,when,...results].some(t=>/카드에 적힌 (?:효과를 적용|조건을 만족|발동 시점|능력)|undefined|\[object Object\]/.test(t))) {
+    const source=ab.src || card?.text || card?.trigger;
+    if(source)results=[source];
+  }
   const durStep = ab.steps.find(s => s.duration && DURATION[s.duration]);
   const duration = durStep ? DURATION[durStep.duration] : '';
   const optional = !!(ab.optional || ab.steps.some(s => s.optional));
@@ -237,7 +245,7 @@ export function explainAbility(ab, card) {
 }
 
 export function explainKeyword(k) {
-  return { keyword: k, name: KW[k] || k, text: KW_DESC[k] || '' };
+  return { keyword: k, name: KW[k] || '카드에 적힌 키워드', text: KW_DESC[k] || '' };
 }
 
 export function explainCard(cardNo, effects, cards) {

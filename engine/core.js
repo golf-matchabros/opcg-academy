@@ -937,7 +937,7 @@ function execAction(G, db, item) {
     default: {
       const ext = EXT.steps[a.do];
       if (ext) return ext(G, db, item, { ...extHelpers(), P, ctx, a, tgt, each, exitTargets, moveTargets, pickFrom });
-      return unsupportedStep(G, ctx, a.text || a.src || ctx.abText || JSON.stringify(a));
+      return unsupportedStep(G, ctx, a.text || a.src || ctx.abText || '카드에 적힌 효과를 확인해 주세요.');
     }
   }
 }
