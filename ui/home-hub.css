@@ -1,0 +1,224 @@
+.hub-menu{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:0 0 14px}
+.hub-card{position:relative;display:flex;align-items:center;gap:12px;padding:14px 14px 14px 12px;min-height:84px;border:3px solid #1b3a5c;border-radius:16px;text-decoration:none;color:#1b2a3a;box-shadow:0 5px 0 #1b3a5c,0 10px 18px #0a2a4a44;transition:transform .12s ease,box-shadow .12s ease;overflow:hidden}
+.hub-card::before{content:"";position:absolute;inset:0;background:radial-gradient(circle at 1px 1px,#ffffff55 1.2px,transparent 1.6px) 0 0/9px 9px;opacity:.5;pointer-events:none}
+.hub-card:hover,.hub-card:focus-visible{transform:translateY(-3px);box-shadow:0 8px 0 #1b3a5c,0 14px 22px #0a2a4a55;outline:0}
+.hub-card:active{transform:translateY(3px);box-shadow:0 2px 0 #1b3a5c}
+.hub-card:focus-visible{outline:3px solid #fff;outline-offset:2px}
+.hub-ico{position:relative;flex:none;display:grid;place-items:center;width:54px;height:54px;border-radius:50%;background:#fffaf0;border:3px solid #1b3a5c}
+.hub-ico svg{width:34px;height:34px}
+.hub-txt{position:relative;display:grid;gap:3px;min-width:0}
+.hub-txt b{font-size:clamp(18px,1.9vw,23px);font-weight:900;line-height:1.1;letter-spacing:-.01em}
+.hub-txt small{font-size:12.5px;font-weight:700;line-height:1.3;opacity:.85}
+.hub-arrow{position:relative;margin-left:auto;font-size:30px;font-weight:900;line-height:1;opacity:.7}
+.hub-learn{background:linear-gradient(135deg,#ffe27a,#ffc533)}
+.hub-lobby{background:linear-gradient(135deg,#ff8f84,#f2483f);color:#fff}
+.hub-lobby small,.hub-lobby b{text-shadow:0 1px 0 #7a0d12}
+.hub-deck{background:linear-gradient(135deg,#9fd3ff,#4aa3ee)}
+.hub-deco{background:linear-gradient(135deg,#a8f0d6,#3fcaa0)}
+@media(max-width:560px){.hub-menu{gap:9px}.hub-card{flex-direction:column;align-items:flex-start;gap:8px;min-height:0;padding:12px}.hub-arrow{display:none}.hub-ico{width:44px;height:44px}.hub-ico svg{width:28px;height:28px}}
+@media(prefers-reduced-motion:reduce){.hub-card{transition:none}}
+/* 첫 화면에서는 상단 바를 숨김: 메인 메뉴 카드가 그 역할을 대신한다 */
+body.is-home>header,body.is-home .site-header,body.is-home>#app>header:first-child{display:none!important}
+body.is-home main{padding-top:14px}
+
+/* ---- 메인 메뉴: 단계 번호 + 보조 칩 ---- */
+.hub-step{position:absolute;top:-1px;left:-1px;z-index:1;display:grid;place-items:center;width:26px;height:26px;border-radius:14px 0 12px 0;background:#1b3a5c;color:#fff;font-size:14px;font-weight:900}
+.hub-friend{background:linear-gradient(135deg,#d9c2ff,#a67cf0)}
+.hub-chips{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.hub-chip{display:flex;flex-direction:column;gap:1px;padding:9px 14px;border:2px solid #1b3a5c;border-radius:12px;background:#fffaf0;color:#1b2a3a;text-decoration:none;box-shadow:0 3px 0 #1b3a5c;transition:transform .12s}
+.hub-chip:hover,.hub-chip:focus-visible{transform:translateY(-2px);outline:0;background:#fff}
+.hub-chip b{font-size:15px;font-weight:900}.hub-chip small{font-size:12px;font-weight:700;opacity:.7}
+
+/* ---- 공통: 보조 화면(친구 대전·규칙)을 밝은 종이 카드로 ---- */
+body[data-route=room],body[data-route=rules]{background:linear-gradient(180deg,#3a8fd0,#1d5f94 60%,#154a78)!important}
+body[data-route=room] main,body[data-route=rules] main{box-sizing:border-box;width:min(960px,calc(100% - 32px));margin:26px auto 40px!important;padding:28px 32px 34px!important;background:#fffaf0;color:#1b2a3a;border:3px solid #1b3a5c;border-radius:20px;box-shadow:0 6px 0 #1b3a5c,0 18px 36px #0a2a4a55}
+body[data-route=room] main>a:first-child{display:inline-block;margin-bottom:6px;color:#1b5fa0;font-weight:800;text-decoration:none}
+body[data-route=room] main h1,body[data-route=rules] main h1{margin:0 0 6px;font-size:clamp(28px,3.4vw,38px);font-weight:900;color:#1b2a3a}
+body[data-route=room] main>p{margin:0 0 14px;font-size:16px;color:#3b4b5c}
+
+/* ---- 친구와 대전 ---- */
+.room-steps{list-style:none;display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin:18px 0 22px;padding:0;counter-reset:s}
+.room-steps li{display:flex;gap:12px;align-items:center;padding:12px 14px;border-radius:14px;background:#eaf4ff;border:2px solid #b9d6f5;font-weight:700;line-height:1.4;font-size:14.5px}
+.room-steps li b{flex:none;display:grid;place-items:center;width:34px;height:34px;border-radius:50%;background:#1b3a5c;color:#fff;font-size:17px}
+.room-steps em{font-style:normal;font-weight:900;color:#c4161c}
+body[data-route=room] .filters{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,2fr);gap:14px;padding:16px;margin:0 0 18px;border:2px solid #e3d5ae;border-radius:14px;background:#fff3cf}
+body[data-route=room] .filters label{display:grid;gap:5px;font-weight:900;font-size:14px;color:#1b2a3a}
+body[data-route=room] .filters input,body[data-route=room] .filters select,body[data-route=room] .room-roles input,body[data-route=room] .room-adv select,body[data-route=room] .room-adv input{width:100%!important;max-width:none!important;box-sizing:border-box;height:46px;padding:0 12px;border:2px solid #1b3a5c;border-radius:10px;background:#fff;color:#1b2a3a;font-size:16px;font-weight:700}
+.room-roles{display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:0}
+.room-roles>div{display:grid;align-content:start;gap:10px;padding:20px;border:3px solid #1b3a5c;border-radius:16px;box-shadow:0 4px 0 #1b3a5c}
+.room-roles>div:first-child{background:linear-gradient(180deg,#ffe9a8,#ffd25a)}
+.room-roles>div:last-child{background:linear-gradient(180deg,#d9ecff,#a8d2ff)}
+.room-roles small{font-size:13px;font-weight:900;letter-spacing:.04em;color:#7a3b00}
+.room-roles>div:last-child small{color:#124a85}
+.room-roles b{font-size:20px;font-weight:900;color:#1b2a3a}
+.room-roles label{display:grid;gap:5px;font-weight:800;font-size:14px;color:#1b2a3a}
+.room-roles button{height:50px;border:3px solid #1b3a5c;border-radius:12px;background:#fff;color:#1b2a3a;font-size:17px;font-weight:900;cursor:pointer;box-shadow:0 3px 0 #1b3a5c}
+.room-roles button.pri{background:#d7191f;color:#fff}
+.room-roles button:active{transform:translateY(2px);box-shadow:0 1px 0 #1b3a5c}
+.room-status{min-height:22px;margin:14px 2px 0;font-weight:800;color:#c4161c}
+#bd{margin-top:10px}
+body[data-route=room] #bd:not(:empty){padding:16px;border:3px solid #1d2433;border-radius:14px;background:#eef1f5}
+.room-adv{margin-top:18px;padding:10px 14px;border:2px solid #d3d9e0;border-radius:12px;background:#f5f7fa;color:#3b4b5c}
+.room-adv summary{cursor:pointer;font-weight:800;font-size:14px}
+.room-adv label{display:grid;gap:5px;margin-top:10px;font-weight:800;font-size:14px}
+.room-adv .mode-note{margin:8px 0 0;font-size:13px;color:#5a6877}
+@media(max-width:700px){.room-steps,.room-roles,body[data-route=room] .filters{grid-template-columns:1fr}}
+
+/* ---- 규칙 · 용어: 위키 글 → 읽기 쉬운 카드 ---- */
+body[data-route=rules] main{font-size:16px;line-height:1.65}
+body[data-route=rules] main h2{display:flex;align-items:center;gap:10px;margin:30px 0 12px;padding:8px 14px;border-radius:12px;background:#1b3a5c;color:#fff;font-size:20px;font-weight:900}
+body[data-route=rules] main h2::before{content:"";width:8px;height:22px;border-radius:4px;background:#ffd23f}
+body[data-route=rules] main h3{margin:18px 0 8px;font-size:17px;font-weight:900;color:#c4161c}
+body[data-route=rules] main a{color:#1b5fa0;font-weight:700}
+body[data-route=rules] main .mut{color:#5a6877}
+body[data-route=rules] main ul{display:grid;gap:8px;margin:12px 0;padding:0;list-style:none}
+body[data-route=rules] main ul li{padding:10px 14px 10px 40px;position:relative;border-radius:10px;background:#eaf4ff;border:2px solid #cfe3f7;font-weight:700}
+body[data-route=rules] main ul li::before{content:"✓";position:absolute;left:14px;top:9px;color:#1b8a4a;font-weight:900}
+body[data-route=rules] main .chip{display:inline-block;margin:3px 4px 3px 0;padding:5px 11px;border-radius:999px;background:#fde4e2;border:2px solid #f2a39d;color:#7a1218;font-size:13.5px;font-weight:800}
+body[data-route=rules] main table.simple{width:100%;margin:10px 0;border-collapse:separate;border-spacing:0 8px}
+body[data-route=rules] main table.simple th{padding:4px 12px;text-align:left;font-size:13px;color:#5a6877}
+body[data-route=rules] main table.simple td{padding:12px 14px;background:#fff;border-top:2px solid #e3d5ae;border-bottom:2px solid #e3d5ae;font-weight:600}
+body[data-route=rules] main table.simple td:first-child{width:130px;border-left:2px solid #e3d5ae;border-radius:12px 0 0 12px;background:#ffe9a8;font-weight:900;color:#1b2a3a;white-space:nowrap}
+body[data-route=rules] main table.simple td:last-child{border-right:2px solid #e3d5ae;border-radius:0 12px 12px 0}
+@media(max-width:600px){body[data-route=rules] main table.simple td:first-child{width:auto;white-space:normal}body[data-route=room] main,body[data-route=rules] main{padding:20px 16px!important}}
+body[data-route=room] main>p.mut{display:none}
+body[data-route=room] .room-roles{width:100%!important;max-width:none!important;grid-template-columns:repeat(2,minmax(0,1fr))!important}
+body[data-route=room] .room-roles>div{width:auto!important;max-width:none!important;margin:0!important}
+.room-code{display:grid;grid-template-columns:1fr auto;align-items:center;gap:6px 16px;margin:0 0 16px;padding:16px 20px;border:3px solid #1b3a5c;border-radius:16px;background:#1b3a5c;color:#fff;box-shadow:0 4px 0 #0f2238}
+.room-code[hidden]{display:none}
+.room-code small{display:block;font-size:13px;font-weight:800;color:#ffd23f}
+.room-code b{font-size:clamp(34px,5vw,48px);letter-spacing:.18em;font-weight:900;line-height:1.1}
+.room-code .copy{height:46px;padding:0 20px;border:3px solid #fff;border-radius:12px;background:#ffd23f;color:#1b2a3a;font-size:16px;font-weight:900;cursor:pointer}
+.room-code p{grid-column:1/-1;margin:0;font-size:14px;font-weight:700;color:#cfe3f7}
+body[data-route=room] .room-status{display:none}
+/* 공개 방 목록 · 빠른 매칭 제거: 첫 화면은 메인 메뉴만 */
+body.is-home .port-mast,body.is-home .port-paths{display:none!important}
+body.is-home .journey-bar{display:none!important}
+
+/* ===== 디자인 시스템 v2: 바다 모험 (딥 네이비 + 골드 + 코랄, 유리 패널) ===== */
+:root{--ink:#0b2239;--navy:#0b3c5d;--gold:#f6b93b;--coral:#e4572e;--glass:rgba(255,255,255,.88);--glass-line:rgba(255,255,255,.7);--shadow:0 10px 30px rgba(6,30,56,.35)}
+body.is-home{background:#1a7fc1 url('../img/home-sea.jpg?v=2') center/cover no-repeat fixed!important}
+body.is-home main::before,body.is-home main::after{display:none!important}
+body.is-home main{padding-left:calc(min(50vw,760px) + 24px)!important;padding-right:clamp(14px,2.4vw,44px)!important;max-width:none!important}
+@media(max-width:1090px){body.is-home main{padding-left:clamp(10px,3vw,24px)!important;padding-top:34vw!important}}
+/* 메뉴 타일: 모두 같은 유리 패널, 아이콘만 색으로 구분 */
+body.is-home .hub-card{background:var(--glass)!important;color:var(--ink)!important;border:2px solid var(--glass-line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(10px)}
+body.is-home .hub-card::before{display:none}
+body.is-home .hub-card b{color:var(--navy)!important;text-shadow:none!important}
+body.is-home .hub-card small{color:#4a6076!important;text-shadow:none!important}
+body.is-home .hub-card:hover{transform:translateY(-3px);background:#fff!important}
+body.is-home .hub-ico{border:0!important;color:#fff;box-shadow:inset 0 -3px 0 #0003}
+body.is-home .hub-learn .hub-ico{background:var(--gold)!important}
+body.is-home .hub-deck .hub-ico{background:#2f8fd8!important}
+body.is-home .hub-lobby .hub-ico{background:var(--coral)!important}
+body.is-home .hub-friend .hub-ico{background:#3fb68b!important}
+body.is-home .hub-learn{outline:3px solid var(--gold);outline-offset:-3px}
+body.is-home .hub-step{background:var(--navy)!important}
+body.is-home .hub-chip{background:var(--glass)!important;border:2px solid var(--glass-line)!important;box-shadow:var(--shadow)!important;color:var(--navy)!important;border-radius:14px!important}
+/* 공개 게임방 패널 */
+body.is-home .port-hall{background:var(--glass)!important;border:2px solid var(--glass-line)!important;border-radius:18px!important;box-shadow:var(--shadow)!important;backdrop-filter:blur(10px);overflow:hidden;color:var(--ink)}
+body.is-home .port-hall h2{color:var(--navy)}
+body.is-home .port-hall small{color:#4a6076}
+body.is-home .port-hall button,body.is-home .port-hall a.btn,body.is-home .port-hall .port-empty a{border-radius:12px}
+
+/* ===== 안쪽 페이지도 같은 바다 + 유리 패널로 통일 ===== */
+body:is([data-route=learn],[data-route=workshop],[data-route=cards],[data-route=rules],[data-route=room]){background:#1a7fc1 linear-gradient(180deg,#0b3c5d66,#0b3c5d99) fixed!important;background-image:linear-gradient(180deg,rgba(11,60,93,.35),rgba(11,60,93,.6)),url('../img/home-sea.jpg?v=2')!important;background-size:cover!important;background-position:center!important;background-attachment:fixed!important}
+body:is([data-route=learn],[data-route=workshop],[data-route=cards],[data-route=rules],[data-route=room]) main{box-sizing:border-box;width:min(1120px,calc(100% - 32px));margin:22px auto 40px!important;padding:26px 28px 32px!important;background:rgba(255,255,255,.92)!important;border:2px solid #fff;border-radius:22px;box-shadow:0 14px 40px rgba(6,30,56,.45);backdrop-filter:blur(12px);color:var(--ink)}
+body[data-route=cards] main{width:min(1320px,calc(100% - 32px))}
+body[data-route=workshop] main{padding:0!important;overflow:hidden}
+body[data-route=workshop] .deck-workshop{border-radius:0;box-shadow:none;background:transparent}
+body[data-route=workshop] .dw-head{background:linear-gradient(135deg,#0b3c5d,#1b6aa5)!important}
+body[data-route=workshop] .md-shelf{padding:22px 26px 28px}
+body:is([data-route=learn],[data-route=cards]) main>*:first-child{color:inherit}
+/* 상단 바: 딥 네이비 유리 */
+body>header,body>#app>header:first-child,.site-header{background:rgba(11,60,93,.82)!important;backdrop-filter:blur(10px);border-bottom:2px solid rgba(246,185,59,.7)!important}
+/* 버튼 통일: 주요=골드, 보조=흰색+네이비 선 */
+body:is([data-route=learn],[data-route=cards]) main :is(a.btn,button){border-radius:12px}
+.md-deck,.md-add{border-color:#0b3c5d!important;box-shadow:0 4px 0 #0b3c5d!important}
+.md-deck[data-main]{background:#fff0c2}
+.md-add{box-shadow:none!important}
+:root{--ac-navy:#0b3c5d;--ac-yellow:#f6b93b}
+
+/* 아이콘: 게임풍 3D 배지 */
+body.is-home .hub-ico{width:68px!important;height:68px!important;background:none!important;box-shadow:none!important;overflow:visible}
+.hub-ico img{width:100%;height:100%;border-radius:50%;object-fit:cover;transform:scale(1.04);filter:drop-shadow(0 4px 5px rgba(6,30,56,.4));transition:transform .15s}
+.hub-card:hover .hub-ico img{transform:scale(1.12) rotate(-4deg)}
+body.is-home .hub-card{min-height:88px}
+body.is-home .hub-card b{font-size:22px!important}
+.hub-chip{flex-direction:row!important;align-items:center;gap:10px!important}
+.hub-chip img{flex:none;width:44px;height:44px;border-radius:50%;filter:drop-shadow(0 3px 4px rgba(6,30,56,.35))}
+.hub-chip span{display:flex;flex-direction:column;gap:1px}
+.hub-chip:hover img{transform:rotate(-6deg) scale(1.08)}
+body.is-home{background-position:left center!important}
+em.opt{font-style:normal;font-size:12px;font-weight:700;color:#5a6877}
+
+/* ===== 만화(2D) 버튼: 굵은 잉크 외곽선 + 평면 색 + 하드 섀도 + 약간 기울기 ===== */
+:root{--ink2:#1a1230;--strawy:#ffcf33;--opred:#e8341f}
+.op-arr{width:1.15em;height:1.15em;vertical-align:-.2em;margin-left:.35em;flex:none}
+body :is(a.port-practice-cta,.journey-bar a,.journey-bar button,main a.btn,a.rm-go){
+  display:inline-flex;align-items:center;justify-content:center;gap:2px;
+  padding:12px 24px!important;border:3px solid var(--ink2)!important;border-radius:14px!important;
+  background:linear-gradient(180deg,#ffe066 0 55%,var(--strawy) 55%)!important;color:var(--ink2)!important;
+  font-weight:900!important;font-size:17px!important;letter-spacing:-.01em;text-decoration:none!important;
+  box-shadow:4px 5px 0 var(--ink2)!important;transform:rotate(-1.5deg);transition:transform .12s,box-shadow .12s;position:relative;overflow:hidden}
+body :is(a.port-practice-cta,.journey-bar a,.journey-bar button,main a.btn,a.rm-go)::before{content:"";position:absolute;inset:0;background:radial-gradient(circle,#ffffff80 1.2px,transparent 1.7px) 0 0/8px 8px;opacity:.35;pointer-events:none}
+body :is(a.port-practice-cta,.journey-bar a,.journey-bar button,main a.btn,a.rm-go):hover{transform:rotate(1deg) translateY(-3px) scale(1.04);box-shadow:6px 8px 0 var(--ink2)!important}
+body :is(a.port-practice-cta,.journey-bar a,.journey-bar button,main a.btn,a.rm-go):active{transform:translate(3px,4px);box-shadow:1px 1px 0 var(--ink2)!important}
+/* 메뉴 카드 화살표: 빨간 원형 만화 아이콘 */
+.hub-arrow{display:grid!important;place-items:center;flex:none;width:34px;height:34px;border-radius:50%;background:var(--opred);color:#fff!important;border:3px solid var(--ink2);box-shadow:2px 3px 0 var(--ink2);font-size:0!important;transition:transform .15s}
+.hub-arrow .op-arr{width:18px;height:18px;margin:0}
+.hub-card:hover .hub-arrow{transform:translateX(4px) rotate(-8deg) scale(1.1)}
+/* 방 목록 탭·새로고침·방 만들기/참가 */
+body.is-home .port-hall button{border:2.5px solid var(--ink2)!important;border-radius:12px!important;font-weight:900;box-shadow:2px 3px 0 var(--ink2);background:#fff}
+body.is-home .port-hall button[aria-selected=true],body.is-home .port-hall button.on,body.is-home .port-hall button.active{background:var(--opred)!important;color:#fff!important}
+body[data-route=room] .room-roles button{border:3px solid var(--ink2)!important;border-radius:14px!important;box-shadow:4px 5px 0 var(--ink2)!important;font-weight:900;transition:transform .12s}
+body[data-route=room] .room-roles button:hover{transform:rotate(-1deg) translateY(-2px)}
+body[data-route=room] .room-roles button.pri{background:linear-gradient(180deg,#ff6a4d 0 55%,var(--opred) 55%)!important;color:#fff!important;text-shadow:0 2px 0 #7a1208}
+.hub-arrow{opacity:1!important}
+a.rm-go{font-size:16px!important;padding:10px 20px!important;white-space:nowrap}
+.rm-step:not(.now) a.rm-go{background:#fff!important}
+.rm-sub a{border:2px solid var(--ink2);border-radius:10px;padding:3px 12px;font-weight:800;color:var(--ink2);background:#fff;text-decoration:none;box-shadow:2px 2px 0 var(--ink2)}
+/* 2D 캐릭터 아이콘: 그림자 대신 잉크 느낌의 링 */
+.hub-ico img{filter:none!important;box-shadow:0 0 0 2px #fff,3px 4px 0 var(--ink2);transform:none!important}
+.hub-card:hover .hub-ico img{transform:rotate(-6deg) scale(1.08)!important}
+.hub-chip img{filter:none!important;box-shadow:0 0 0 2px #fff,2px 3px 0 var(--ink2)}
+
+/* ===== 컬러 시스템 v3: 잉크(#1a1230) · 바다 네이비(#0b3c5d) · 밀짚 노랑(#ffcf33) · 원피스 빨강(#e8341f) · 따뜻한 종이(#fff6dc) ===== */
+:root{--paper:#fff6dc;--paper-2:#fdebb8;--paper-line:#e6cf8e;--ink-soft:#5b4a2e;--glass:rgba(255,246,220,.94);--glass-line:#fff;--sea:#1f9fd6}
+/* 패널 표면: 차가운 흰색 → 따뜻한 종이색 */
+body.is-home .hub-card,body.is-home .hub-chip,body.is-home .port-hall{background:var(--glass)!important;border:3px solid var(--ink2)!important;box-shadow:4px 5px 0 var(--ink2)!important}
+body.is-home .hub-card:hover,body.is-home .hub-chip:hover{background:#fffbea!important}
+body.is-home .hub-card small,body.is-home .hub-chip small{color:var(--ink-soft)!important}
+body.is-home .hub-card b,body.is-home .hub-chip b{color:var(--ink2)!important}
+body.is-home .hub-learn{outline:0;background:linear-gradient(180deg,#fff0b0,#ffe27a)!important}
+/* 공개 게임방 */
+body.is-home .port-hall{backdrop-filter:none}
+body.is-home .port-hall small{color:var(--opred)!important;font-weight:900;letter-spacing:.08em}
+body.is-home .port-hall h2{color:var(--ink2)!important;font-weight:900}
+body.is-home .port-live{color:var(--ink-soft)!important;font-weight:800}
+body.is-home .port-bar{background:var(--paper-2)!important;border-top:2px solid var(--ink2);border-bottom:2px solid var(--ink2)}
+body.is-home .port-hall button{background:#fff!important;color:var(--ink2)!important;border:2.5px solid var(--ink2)!important;box-shadow:2px 3px 0 var(--ink2)!important;font-weight:900}
+body.is-home .port-hall button:hover{background:#fffbea!important;transform:translateY(-2px)}
+body.is-home .port-hall button[aria-pressed=true]{background:var(--opred)!important;color:#fff!important;text-shadow:0 1px 0 #7a1208}
+body.is-home .port-hall .port-reload{background:var(--strawy)!important;color:var(--ink2)!important}
+body.is-home .port-list{color:var(--ink2)!important}
+body.is-home .port-list b{color:var(--ink2)!important}
+body.is-home .port-list span{color:var(--ink-soft)!important}
+body.is-home .port-foot{background:var(--paper-2)!important;color:var(--ink-soft)!important;border-top:2px solid var(--ink2)}
+/* 안쪽 페이지 패널도 같은 종이색 */
+body:is([data-route=learn],[data-route=workshop],[data-route=cards],[data-route=rules],[data-route=room]) main{background:var(--glass)!important;border:3px solid var(--ink2)!important;box-shadow:6px 8px 0 var(--ink2),0 16px 40px rgba(6,30,56,.4)!important;backdrop-filter:none}
+body[data-route=workshop] .md-shelf{background:var(--paper)}
+.room-steps li{background:var(--paper-2)!important;border:2px solid var(--ink2)!important;color:var(--ink2)}
+.room-steps li b{background:var(--opred)!important}
+.room-steps li em{color:var(--opred)}
+.room-roles>div:first-child{background:linear-gradient(180deg,#ffe9a8,#ffcf33)!important;border:3px solid var(--ink2)!important}
+.room-roles>div:last-child{background:linear-gradient(180deg,#bfe6fa,#6ec3ec)!important;border:3px solid var(--ink2)!important}
+body[data-route=room] .filters{background:var(--paper-2)!important;border:2px solid var(--ink2)!important}
+.rm-step{background:var(--paper)!important;border:2px solid var(--ink2)!important}
+.rm-step.now{background:linear-gradient(180deg,#fff0b0,#ffe27a)!important}
+.md-deck{background:var(--paper)!important}
+.md-deck[data-main]{background:#ffe27a!important;outline-color:var(--opred)}
+.md-badge.main{background:var(--opred)}
+.md-add{background:var(--paper-2)!important}
+.md-add .md-plus{background:var(--ink2);color:var(--strawy)}
+body>header,body>#app>header:first-child,.site-header{background:rgba(26,18,48,.88)!important;border-bottom:3px solid var(--strawy)!important}
